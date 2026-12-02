@@ -150,6 +150,38 @@ test('旧自作問題を補完して保存、再読み込み後に問題と真�
   await expect(page.locator('#answer-box')).toContainText('友達を迎えるため。');
 });
 
+async function selectMaxWerewolfPlayers(page) {
+  const slider = page.locator('#range-ww-players');
+  const probe = await slider.evaluateHandle(range => {
+    const events = { endOnRange: false, inputOnRange: false };
+    const controller = new AbortController();
+    const options = { capture: true, signal: controller.signal };
+    range.addEventListener('keydown', event => { if (event.key === 'End') events.endOnRange = true; }, options);
+    range.addEventListener('input', () => { events.inputOnRange = true; }, options);
+    return {
+      stop: () => controller.abort(),
+      read: () => {
+        const current = document.getElementById('range-ww-players');
+        return { ...events, sameRange: current === range, focused: document.activeElement === current,
+          players: current?.valueAsNumber ?? null, max: current?.max ?? null,
+          cards: document.getElementById('ww-deck-count')?.textContent ?? null };
+      },
+    };
+  });
+  try {
+    await slider.press('End');
+    await expect(page.locator('#ww-deck-count')).toHaveText('9');
+    await expect(slider).toHaveValue('7');
+  } catch (error) {
+    const state = await probe.evaluate(probe => probe.read()).catch(() => ({ contextLost: true }));
+    console.error('人狼の上限人数操作', JSON.stringify(state));
+    throw error;
+  } finally {
+    await probe.evaluate(probe => probe.stop()).catch(() => {});
+    await probe.dispose();
+  }
+}
+
 test('紹介された上限人数で全員に配る',async ({page})=>{
   await open(page,'word-wolf');
   await page.locator('#range-player-count').press('End');
@@ -162,8 +194,7 @@ test('紹介された上限人数で全員に配る',async ({page})=>{
   await expect(page.locator('#btn-finish-talk')).toBeVisible();
   await open(page,'one-night-werewolf');
   await page.clock.install();
-  await page.locator('#range-ww-players').press('End');
-  await expect(page.locator('#ww-deck-count')).toHaveText('9');
+  await selectMaxWerewolfPlayers(page);
   await page.locator('#btn-start-ww').click();
   for (let i=1;i<=7;i++) {
     await expect(page.locator('.pass-indicator')).toContainText(i+' / 7');
