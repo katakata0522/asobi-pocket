@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { acceptGameExits } from './game-navigation';
+import { acceptGameExits, favoritesFilter } from './game-navigation';
 
 test.describe.configure({ timeout: 60000 });
 
@@ -12,6 +12,17 @@ const tool = '#tool-mount-point';
 async function press(locator, info) {
   if (info.project.use.hasTouch) await locator.tap();
   else await locator.click();
+}
+
+async function openWithSavedFavorites(page, baseURL, saved) {
+  await page.context().setStorageState({
+    cookies: [],
+    origins: [{
+      origin: new URL(baseURL).origin,
+      localStorage: [{ name: 'asobi_favorites', value: saved }],
+    }],
+  });
+  await page.goto(home);
 }
 
 async function play(page, id, info) {
@@ -94,30 +105,34 @@ test('以前のURLと記事の選択お題を直接開いて遊べる', async ({
   await expect(page.locator('.the-word')).toHaveText(/^(うどん|そば)$/);
 });
 
-test('旧版のお気に入り全件から元のゲームを選べる',async ({page},info)=>{
-  await page.goto(home);
-  await page.evaluate(saved=>localStorage.setItem('asobi_favorites',saved),info.project.metadata.savedFavorites ?? JSON.stringify(all));
-  await page.reload();
-  await acceptGameExits(page);
-  const mobile=page.locator('#btm-nav-fav');
-  await press(await mobile.isVisible()?mobile:page.locator('#btn-toggle-fav-filter'),info);
-  for(const id of all){
-    await expect(page.locator('#filter-result-count')).toHaveText('お気に入り 11件');
-    await press(page.locator('#games-grid a[href="#game/'+id+'"]'),info);
-    await play(page,id,info);await press(page.locator('#btn-back-home'),info);
+test('旧版のお気に入り全件から元のゲームを選べる',async ({page, baseURL},info)=>{
+  await openWithSavedFavorites(page, baseURL, info.project.metadata.savedFavorites ?? JSON.stringify(all));
+  const favorites = favoritesFilter(page);
+  const resultCount = page.locator('#filter-result-count');
+  const confirmExit = page.getByRole('button', { name: '終了して移動', exact: true });
+  await expect(favorites.locator('.badge-counter')).toHaveText(String(all.length));
+  await press(favorites, info);
+  await expect(resultCount).toHaveText('お気に入り 11件');
+  for (const id of all) {
+    await test.step(id, async () => {
+      await press(page.locator(`#games-grid a[href="#game/${id}"]`), info);
+      await play(page, id, info);
+      await press(page.getByRole('button', { name: 'ゲーム一覧に戻る' }), info);
+      await expect(favorites.or(confirmExit)).toBeVisible();
+      if (await confirmExit.isVisible()) await press(confirmExit, info);
+      await expect(favorites).toHaveAttribute('aria-pressed', 'true');
+      await expect(resultCount).toHaveText('お気に入り 11件');
+    });
   }
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('asobi_favorites')));
   expect(saved).toEqual(all);
 });
 
-test('モード別の★、旧別名と統合済みURLのお気に入りを保持する',async ({page},info)=>{
-  await page.goto(home);
-  await page.evaluate(()=>localStorage.setItem('asobi_favorites','["gem-tap","duel-reflex","stroop-effect","two-choices"]'));
-  await page.reload();
+test('モード別の★、旧別名と統合済みURLのお気に入りを保持する',async ({page, baseURL},info)=>{
+  await openWithSavedFavorites(page, baseURL, JSON.stringify(['gem-tap', 'duel-reflex', 'stroop-effect', 'two-choices']));
   const mash=page.locator('.duel-hub [data-action="fav"][data-id="duel-mash"]');
   await press(mash,info); await expect(mash).toHaveAttribute('aria-pressed','true');
-  const fav=page.locator('#btm-nav-fav');
-  await press(await fav.isVisible()?fav:page.locator('#btn-toggle-fav-filter'),info);
+  await press(favoritesFilter(page), info);
   await expect(page.locator('#filter-result-count')).toHaveText('お気に入り 4件');
   for(const id of [...duels,'two-choices'])await expect(page.locator('#games-grid a[href="#game/'+id+'"]')).toBeVisible();
   await press(page.locator('.btn-card-fav[data-id="duel-color"]'),info);

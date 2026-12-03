@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openDetailScores } from './game-navigation';
+import { favoritesFilter, openDetailScores } from './game-navigation';
 test.beforeEach(async ({ page }) => {
   await page.route('https://www.googletagmanager.com/**', route => route.fulfill({ body: '', contentType: 'application/javascript' }));
 });
@@ -93,8 +93,7 @@ test('an active round is kept when exit is cancelled and browser Back also respe
 
 test('favorites teach first-time use and labels match the selected view', async ({ page }) => {
   await page.goto('/');
-  const favorites = await page.locator('#btm-nav-fav').isVisible()
-    ? page.locator('#btm-nav-fav') : page.locator('#btn-toggle-fav-filter');
+  const favorites = favoritesFilter(page);
   await favorites.click();
   await expect(page.locator('#empty-state')).toContainText('お気に入りは、まだありません');
   await expect(page.locator('#empty-state')).toContainText('★を押す');
