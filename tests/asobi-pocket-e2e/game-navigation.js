@@ -10,3 +10,7 @@ export async function openDetailScores(page) {
   await page.locator('#btn-detail-menu').click();
   await page.getByRole('button', { name: /スコアボード/ }).click();
 }
+
+export function favoritesFilter(page) {
+  return page.locator('#btm-nav-fav, #btn-toggle-fav-filter').filter({ visible: true });
+}
