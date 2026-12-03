@@ -105,6 +105,24 @@ test('favorites teach first-time use and labels match the selected view', async 
   await expect(page.locator('#games-grid .game-card')).toHaveCount(1);
 });
 
+test('reading topics keeps the ongoing round and the list within reach', async ({ page }) => {
+  await page.goto('/?asobi_test=1#game/katakana-ban');
+  await page.locator('#btn-kata-correct').click();
+  const playTab = page.locator('.detail-tab-btn[data-tab="tool"]');
+  const returnToGame = page.getByRole('button', { name: '遊びに戻る' });
+  await expect(returnToGame).toBeHidden();
+  await page.locator('.detail-tab-btn[data-tab="presets"]').click();
+  await page.locator('#pane-presets .preset-item-card').last().scrollIntoViewIfNeeded();
+  await expect(returnToGame).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'ゲーム一覧に戻る' })).toBeInViewport();
+  await returnToGame.click();
+  await expect(playTab).toBeFocused();
+  await expect(page.locator('#tool-mount-point')).toContainText(/正解数:\s*1/);
+  await page.getByRole('button', { name: 'ゲーム一覧に戻る' }).click();
+  await page.getByRole('button', { name: 'ゲームを続ける' }).click();
+  await expect(page.locator('#tool-mount-point')).toContainText(/正解数:\s*1/);
+});
+
 test('card widths and heights match and support controls do not cover the play button', async ({ page }) => {
   await page.goto('/');
   const rects = await page.locator('#games-grid .game-card:not(.party-pick)').evaluateAll(cards => cards.map(card => { const r = card.getBoundingClientRect(); return { w: r.width, h: r.height }; }));

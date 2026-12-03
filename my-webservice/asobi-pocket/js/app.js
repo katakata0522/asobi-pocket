@@ -1982,8 +1982,9 @@ document.addEventListener("DOMContentLoaded", () => {
         <nav class="detail-nav-bar" aria-label="詳細ナビゲーション">
           <button class="btn-nav-back" id="btn-back-home" aria-label="ゲーム一覧に戻る">
             <svg class="ui-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg>
-            <span>一覧</span>
+            <span>ゲーム一覧</span>
           </button>
+          ${hasTool ? '<button type="button" class="btn-nav-back btn-resume-game" id="btn-resume-game">遊びに戻る</button>' : ''}
           <div class="detail-nav-title">
             <span class="nav-name">${renderGameTitle(game)}</span>
           </div>
@@ -2304,6 +2305,13 @@ document.addEventListener("DOMContentLoaded", () => {
         viewDetail.querySelector(`#pane-${state.activeTab}`).classList.add("active");
         syncToolTabHeader();
       });
+    });
+
+    viewDetail.querySelector('#btn-resume-game')?.addEventListener('click', () => {
+      const playTab = viewDetail.querySelector('.detail-tab-btn[data-tab="tool"]');
+      playTab.click();
+      playTab.focus({ preventScroll: true });
+      detailContainer.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
 
     // ツールマウント（宣言的ディスパッチテーブル）
