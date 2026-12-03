@@ -1900,11 +1900,18 @@ details[open] > summary > .disclosure-arrow {
 }
 
 .detail-nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 8px 12px;
   box-shadow: var(--shadow-sm);
+}
+
+.detail-container.is-tool-tab .btn-resume-game {
+  display: none;
 }
 
 .btn-nav-back {
