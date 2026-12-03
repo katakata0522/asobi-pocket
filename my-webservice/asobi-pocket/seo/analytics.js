@@ -1,6 +1,7 @@
 (() => {
+  const gamePage = document.currentScript?.hasAttribute('data-game-analytics') === true;
   try {
-    if (window.localStorage && window.localStorage.getItem('asobi_theme_dark') === 'true') {
+    if (!gamePage && window.localStorage && window.localStorage.getItem('asobi_theme_dark') === 'true') {
       document.documentElement?.classList?.add('dark-mode');
     }
   } catch { /* ローカル保存不可でも記事表示を継続する。 */ }
@@ -15,13 +16,75 @@
   analyticsTest = analyticsTest || window.location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
   // 記事からゲームへ移動しても、同じタブのテスト操作は送信しない。
   if (analyticsTest) window['ga-disable-' + measurementId] = true;
-  const articleSlug = window.location.pathname.split('/').filter(Boolean).pop() || 'seo-index';
-  const seoHubUrl = 'https://katakatalab.com/asobi-pocket/seo/';
-  const analyticsOnly = document.currentScript?.hasAttribute('data-analytics-only') === true;
+  const campaignKeys = new Set([
+    'utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_content', 'utm_term',
+    'utm_source_platform', 'utm_creative_format', 'utm_marketing_tactic', 'gclid', 'dclid', 'gbraid', 'wbraid'
+  ]);
+  const gameIds = new Set(gamePage && typeof GAMES_DATA !== 'undefined' ? GAMES_DATA.map(game => game.id) : []);
+  function safeReferrer() {
+    try {
+      const url = new URL(document.referrer);
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+      return url.origin === window.location.origin ? url.origin + url.pathname : url.origin + '/';
+    } catch { return ''; }
+  }
+  function pageFields(rawUrl = window.location.href) {
+    const source = new URL(rawUrl, window.location.href);
+    const url = new URL(window.location.href);
+    url.username = ''; url.password = ''; url.search = ''; url.hash = '';
+    for (const [key, value] of source.searchParams) {
+      if (campaignKeys.has(key)) url.searchParams.append(key, value);
+    }
+    if (gamePage) {
+      const gameId = /^#game\/([a-z0-9-]+)(?:\?|$)/.exec(source.hash)?.[1];
+      url.hash = gameIds.has(gameId) ? 'game/' + gameId : 'home';
+    }
+    return { page_location: url.href, page_path: url.pathname + url.search + url.hash, page_referrer: safeReferrer() };
+  }
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function gtag(){ window.dataLayer.push(arguments); };
   window.gtag('js', new Date());
-  window.gtag('config', measurementId, { anonymize_ip: true, content_group: 'Asobi Pocket' });
+  // 最初の自動イベントにも、自作のお題や未知のURLパラメータを含めない。
+  window.gtag('set', pageFields());
+  window.gtag('config', measurementId, { anonymize_ip: true, content_group: 'Asobi Pocket', send_page_view: !gamePage });
+
+  let loaded = false;
+  const loadAnalytics = () => {
+    if (loaded || analyticsTest || window['ga-disable-' + measurementId]) return;
+    loaded = true;
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+    document.head.appendChild(script);
+  };
+  ['pointerdown','keydown','scroll'].forEach((eventName) => {
+    window.addEventListener(eventName, loadAnalytics, { once: true, passive: true });
+  });
+  window.addEventListener('load', () => window.setTimeout(loadAnalytics, 2500), { once: true });
+
+  if (gamePage) {
+    const trackPageView = (path, title = document.title) => {
+      const fields = pageFields(path);
+      window.gtag('set', fields);
+      window.gtag('event', 'page_view', { ...fields, page_title: title });
+      const gameId = new URL(fields.page_location).hash.slice('#game/'.length);
+      if (gameIds.has(gameId)) window.gtag('event', 'asobi_game_view', { game_id: gameId });
+    };
+    window.Analytics = {
+      track(eventName, params = {}) {
+        if (Object.hasOwn(params, 'game_id') && !gameIds.has(params.game_id)) return;
+        window.gtag('event', eventName, { ...params, ...pageFields() });
+      },
+      trackPageView
+    };
+    window.addEventListener('load', () => trackPageView(), { once: true });
+    window.addEventListener('hashchange', () => trackPageView());
+    return;
+  }
+
+  const articleSlug = window.location.pathname.split('/').filter(Boolean).pop() || 'seo-index';
+  const seoHubUrl = 'https://katakatalab.com/asobi-pocket/seo/';
+  const analyticsOnly = document.currentScript?.hasAttribute('data-analytics-only') === true;
 
   const isSeoHub =
     window.location.pathname.endsWith('/seo/') ||
@@ -129,21 +192,6 @@
   }
 
   if (!analyticsOnly) ensureVisibleArticleMetadata();
-
-  let loaded = false;
-  const loadAnalytics = () => {
-    if (loaded || analyticsTest || window['ga-disable-' + measurementId]) return;
-    loaded = true;
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-    document.head.appendChild(script);
-  };
-
-  ['pointerdown','keydown','scroll'].forEach((eventName) => {
-    window.addEventListener(eventName, loadAnalytics, { once: true, passive: true });
-  });
-  window.addEventListener('load', () => window.setTimeout(loadAnalytics, 2500), { once: true });
 
   // Analytics must never sit on the critical path from an SEO article to a
   // playable game. Queue the event with beacon transport and let the browser

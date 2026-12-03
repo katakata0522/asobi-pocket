@@ -25,28 +25,6 @@ const AFFILIATE_CONFIG = {
 };
 window.AFFILIATE_CONFIG = AFFILIATE_CONFIG;
 
-// GA4 イベントトラッカー（防御的）
-const Analytics = {
-  track(eventName, params = {}) {
-    try {
-      if (typeof window.gtag === "function") {
-        window.gtag("event", eventName, params);
-      }
-    } catch (e) {}
-  },
-  trackPageView(pagePath, pageTitle) {
-    try {
-      if (typeof window.gtag === "function") {
-        window.gtag("event", "page_view", {
-          page_path: pagePath,
-          page_title: pageTitle
-        });
-      }
-    } catch (e) {}
-  }
-};
-window.Analytics = Analytics;
-
 document.addEventListener("DOMContentLoaded", () => {
   // HTMLエスケープ（tools.jsと安全に共有・フォールバック付き）
   const escapeHTML = window.escapeHTML || function (str) {
@@ -1369,7 +1347,7 @@ document.addEventListener("DOMContentLoaded", () => {
         state.filter.exactPlayers = "all";
       }
       renderGrid();
-      Analytics.track("asobi_quick_players", { players: state.filter.quickPlayers });
+      window.Analytics?.track("asobi_quick_players", { players: state.filter.quickPlayers });
     });
   });
 
@@ -1444,7 +1422,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (fitPlayers.value !== "all") state.filter.quickPlayers = "all";
     state.filter.maxDuration = fitDuration.value;
     renderGrid();
-    Analytics.track("asobi_filter", { players: fitPlayers.value, duration: fitDuration.value });
+    window.Analytics?.track("asobi_filter", { players: fitPlayers.value, duration: fitDuration.value });
   };
   fitPlayers?.addEventListener("change", syncFit);
   fitDuration?.addEventListener("change", syncFit);
