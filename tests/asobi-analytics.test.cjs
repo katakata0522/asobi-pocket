@@ -13,7 +13,7 @@ const games = vm.runInNewContext(fs.readFileSync(path.join(root, 'data/games.js'
 
 test('ゲーム本体もゲーム一覧の読み込み後に共通の計測処理を使う', () => {
   const sources = [...html.matchAll(/<script defer src="([^"]+)"([^>]*)>/g)];
-  const catalog = sources.findIndex(match => match[1] === 'data/games.js');
+  const catalog = sources.findIndex(match => /^data\/games\.js(?:\?v=[0-9A-Za-z_-]+)?$/.test(match[1]));
   const tracking = sources.findIndex(match => match[1] === 'seo/analytics.js' && match[2].includes('data-game-analytics'));
   assert.ok(catalog >= 0 && tracking > catalog);
   assert.doesNotMatch(html, /gtag\(\s*['"]config['"]/);
