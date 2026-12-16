@@ -1702,6 +1702,12 @@ const GameTools = {
       countdownInterval: null
     };
 
+    function stopCountdown() {
+      if (state.countdownInterval !== null) safeClearInterval(state.countdownInterval);
+      state.countdownInterval = null;
+      state.countingDown = false;
+    }
+
     function startCountdown() {
       if (state.countingDown) return;
       state.countingDown = true;
@@ -1715,9 +1721,7 @@ const GameTools = {
           Sound.playTick(800 + (3 - state.countdownNum) * 200);
           updateCountdownDisplay();
         } else {
-          safeClearInterval(state.countdownInterval);
-          state.countdownInterval = null;
-          state.countingDown = false;
+          stopCountdown();
           Sound.playJajan();
           Sound.hapticMedium();
           if (typeof window !== "undefined" && window.StampRally) {
@@ -1897,6 +1901,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-next-choice").addEventListener("click", () => {
+        stopCountdown();
         Sound.playClick();
         currentItem = drawShuffledTopic(game.id, game.presets);
         state.votesA = 0;
@@ -1909,9 +1914,7 @@ const GameTools = {
 
     render();
 
-    return () => {
-      if (state.countdownInterval) safeClearInterval(state.countdownInterval);
-    };
+    return stopCountdown;
   },
 
   // ===================================================
@@ -2295,7 +2298,13 @@ const GameTools = {
       votesB: 0
     };
 
+    function stopChoiceCountdown() {
+      if (choiceState.countdownInterval !== null) safeClearInterval(choiceState.countdownInterval);
+      choiceState.countdownInterval = null;
+    }
+
     function drawChoiceItem() {
+      stopChoiceCountdown();
       const next = DeckManager.getNext("talk-gacha_two-choices", twoChoicesPresets);
       choiceState.item = next || twoChoicesPresets[0] || { a: "選択肢A", b: "選択肢B" };
       choiceState.votesA = 0;
@@ -2304,7 +2313,7 @@ const GameTools = {
     }
 
     function startChoiceCountdown() {
-      if (choiceState.countdownInterval) safeClearInterval(choiceState.countdownInterval);
+      stopChoiceCountdown();
       choiceState.countdown = 3;
       Sound.playTick(800);
       render();
@@ -2314,8 +2323,7 @@ const GameTools = {
         if (choiceState.countdown > 0) {
           Sound.playTick(800 + (3 - choiceState.countdown) * 200);
         } else {
-          safeClearInterval(choiceState.countdownInterval);
-          choiceState.countdownInterval = null;
+          stopChoiceCountdown();
           Sound.playJajan();
           Sound.hapticMedium();
           if (typeof window !== "undefined" && window.StampRally) {
@@ -2396,7 +2404,12 @@ const GameTools = {
       container.querySelectorAll("[data-talkmode]").forEach(btn => {
         btn.onclick = () => {
           Sound.playClick();
-          mode = btn.dataset.talkmode;
+          const nextMode = btn.dataset.talkmode;
+          if (nextMode !== mode && choiceState.countdownInterval !== null) {
+            stopChoiceCountdown();
+            choiceState.countdown = -1;
+          }
+          mode = nextMode;
           render();
         };
       });
@@ -2446,9 +2459,7 @@ const GameTools = {
     }
 
     render();
-    return () => {
-      if (choiceState.countdownInterval) safeClearInterval(choiceState.countdownInterval);
-    };
+    return stopChoiceCountdown;
   },
 
   // ===================================================

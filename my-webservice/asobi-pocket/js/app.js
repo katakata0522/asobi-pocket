@@ -2649,9 +2649,13 @@ document.addEventListener("DOMContentLoaded", () => {
       state.kidsMode = e.target.checked;
       Storage.set("asobi_kids_mode", state.kidsMode);
       renderGrid();
-      if (state.activeGameId) {
-        const game = state.games.find(g => g.id === state.activeGameId);
-        if (game) showGameDetail(game);
+      const game = state.games.find(g => g.id === state.activeGameId);
+      if (game) {
+        // タイトルだけを更新し、開いているタブやゲームの進行は作り直さない。
+        const title = renderGameTitle(game);
+        viewDetail.querySelectorAll(".detail-nav-title .nav-name, .detail-compact-title").forEach(node => {
+          node.innerHTML = title;
+        });
       }
     });
   }
