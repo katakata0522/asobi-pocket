@@ -473,7 +473,85 @@ const GameTools = {
 
     state.selectedTopic = game.articleTopic?.text || getRandomTopic();
 
+    let activePeek = null;
+
+    function stopPeek() {
+      const hold = activePeek;
+      if (!hold) return;
+      activePeek = null;
+      if (hold.timer !== null) safeClearTimeout(hold.timer);
+      hold.listeners.abort();
+      if (hold.pointerId !== undefined && hold.button.hasPointerCapture(hold.pointerId)) {
+        hold.button.releasePointerCapture(hold.pointerId);
+      }
+      hold.mask.textContent = "伏せカード";
+      hold.button.classList.remove("btn-warning");
+    }
+
+    function startPeek(button, mask, number, input) {
+      if (activePeek || state.step !== "talk" || state.isOpening || document.hidden) return;
+      const hold = { button, mask, timer: null, listeners: new AbortController(), ...input };
+      const signal = hold.listeners.signal;
+      activePeek = hold;
+
+      button.addEventListener("blur", stopPeek, { signal });
+      window.addEventListener("blur", stopPeek, { signal });
+      window.addEventListener("pagehide", stopPeek, { signal });
+      window.addEventListener("scroll", stopPeek, { capture: true, signal });
+      window.addEventListener("resize", stopPeek, { signal });
+      window.addEventListener("click", stopPeek, { capture: true, signal });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopPeek();
+      }, { signal });
+
+      if (hold.pointerId !== undefined) {
+        const stopForPointer = (event) => {
+          if (event.pointerId === hold.pointerId) stopPeek();
+        };
+        const eventOptions = { capture: true, signal };
+        window.addEventListener("pointerup", stopForPointer, eventOptions);
+        window.addEventListener("pointercancel", stopForPointer, eventOptions);
+        button.addEventListener("lostpointercapture", stopForPointer, { signal });
+        window.addEventListener("pointerdown", (event) => {
+          if (event.pointerId !== hold.pointerId) stopPeek();
+        }, eventOptions);
+        window.addEventListener("pointermove", (event) => {
+          if (event.pointerId !== hold.pointerId) return;
+          const rect = button.getBoundingClientRect();
+          const x = event.clientX, y = event.clientY;
+          if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom ||
+              Math.hypot(x - hold.x, y - hold.y) > 12 ||
+              (event.pointerType === "mouse" && (event.buttons & 1) === 0)) stopPeek();
+        }, eventOptions);
+        try {
+          button.setPointerCapture(hold.pointerId);
+        } catch {
+          // Window listeners still handle release if capture isn't available.
+        }
+      } else {
+        window.addEventListener("keyup", (event) => {
+          if (event.key !== hold.key) return;
+          event.preventDefault();
+          stopPeek();
+        }, { capture: true, signal });
+        window.addEventListener("pointerdown", stopPeek, { capture: true, signal });
+      }
+
+      hold.timer = safeSetTimeout(() => {
+        if (activePeek !== hold) return;
+        hold.timer = null;
+        if (document.hidden || !button.isConnected || !button.getClientRects().length) {
+          stopPeek();
+          return;
+        }
+        mask.innerHTML = `<span class="badge badge-warning font-bold text-sm animate-scale">数字: ${number}</span>`;
+        button.classList.add("btn-warning");
+        if (typeof Sound !== "undefined") Sound.hapticLight?.();
+      }, 400);
+    }
+
     function update() {
+      stopPeek();
       if (state.step === "setup") {
         container.innerHTML = `
           <div class="tool-card">
@@ -722,37 +800,24 @@ const GameTools = {
           const idx = parseInt(btn.dataset.peepIdx, 10);
           const maskedEl = container.querySelector(`#ito-card-masked-${idx}`);
           if (!maskedEl) return;
-          const cardNum = state.placedOrder[idx].number;
-          let isPeeping = false;
-          const showNum = (e) => {
-            if (e.cancelable) e.preventDefault();
-            if (isPeeping) return;
-            isPeeping = true;
-            maskedEl.innerHTML = `<span class="badge badge-warning font-bold text-sm animate-scale">数字: ${cardNum}</span>`;
-            btn.classList.add("btn-warning");
-            if (typeof Sound !== "undefined" && typeof Sound.hapticLight === "function") {
-              Sound.hapticLight();
-            }
-          };
-          const hideNum = () => {
-            if (!isPeeping) return;
-            isPeeping = false;
-            maskedEl.textContent = "伏せカード";
-            btn.classList.remove("btn-warning");
-          };
-          btn.addEventListener("mousedown", showNum);
-          btn.addEventListener("mouseup", hideNum);
-          btn.addEventListener("mouseleave", hideNum);
-          btn.addEventListener("touchstart", showNum, { passive: false });
-          btn.addEventListener("touchend", hideNum);
-          btn.addEventListener("touchcancel", hideNum);
+          const number = state.placedOrder[idx].number;
+          btn.addEventListener("pointerdown", (event) => {
+            if (!event.isPrimary || event.button !== 0) return;
+            startPeek(btn, maskedEl, number, {
+              pointerId: event.pointerId, x: event.clientX, y: event.clientY
+            });
+          });
+          btn.addEventListener("contextmenu", (event) => event.preventDefault());
           btn.addEventListener("keydown", (event) => {
-            if (event.key === " " || event.key === "Enter") showNum(event);
+            if (event.key === "Escape") {
+              stopPeek();
+              return;
+            }
+            if ((event.key !== " " && event.key !== "Enter") ||
+                event.altKey || event.ctrlKey || event.metaKey) return;
+            event.preventDefault();
+            if (!event.repeat) startPeek(btn, maskedEl, number, { key: event.key });
           });
-          btn.addEventListener("keyup", (event) => {
-            if (event.key === " " || event.key === "Enter") hideNum();
-          });
-          btn.addEventListener("blur", hideNum);
         });
 
         const focusBtn = container.querySelector("#btn-ito-focus-mode");
@@ -797,6 +862,7 @@ const GameTools = {
         const openBtn = container.querySelector("#btn-ito-open-cards");
         openBtn.addEventListener("click", () => {
           if (state.isOpening) return;
+          stopPeek();
           state.isOpening = true;
           openBtn.disabled = true;
           openBtn.textContent = "カードをオープン中…";
@@ -893,6 +959,7 @@ const GameTools = {
     }
 
     update();
+    return stopPeek;
   },
 
   // ===================================================
@@ -2618,6 +2685,7 @@ const GameTools = {
       if (state.mode === 'duel') {
         const btnToggleTimer = container.querySelector("#btn-duel-timer-toggle");
         if (btnToggleTimer) {
+          updateDuelTimerDisplay();
           btnToggleTimer.onclick = () => {
             if (state.duelTimerRunning) {
               stopDuelTimer();
@@ -3711,6 +3779,12 @@ const GameTools = {
     }
 
     function update() {
+      const problemHtml = state.currentProblem ? `
+        <div class="color-target-word" style="color: ${state.currentProblem.colorHex}">
+          ${state.currentProblem.word}
+        </div>
+        <small class="text-muted">文字の意味と色は一致している？</small>
+      ` : "";
       const winnerNum = state.scoreP1 >= 5 ? 1 : 2;
       const resultOverlayHtml = state.phase === "result"
         ? (typeof GameResult !== "undefined"
@@ -3750,12 +3824,8 @@ const GameTools = {
           </div>
 
           <div class="color-center-card">
-            ${state.currentProblem ? `
-              <div class="color-target-word" style="color: ${state.currentProblem.colorHex}">
-                ${state.currentProblem.word}
-              </div>
-              <small class="text-muted">文字の意味と色は一致している？</small>
-            ` : '準備完了'}
+            ${state.phase === "playing" ? `<div class="rotate-180" aria-hidden="true">${problemHtml}</div>` : ""}
+            ${problemHtml || '準備完了'}
           </div>
 
           <div class="duel-half duel-bottom">
@@ -4910,11 +4980,12 @@ const GameTools = {
       questionDraft: "",
       secretTopic: null,
       showSecret: false,
-      outcome: null // null | "solved" | "giveup" | "out"
+      outcome: null // null | "solved" | "giveup"
     };
 
     function update() {
       const usedCount = 20 - state.remaining;
+      const awaitingGuess = state.remaining === 0 && !state.outcome;
       const secretText = state.secretTopic ? extractTopicText(state.secretTopic) : "";
       const finishCard = state.outcome && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
@@ -4922,7 +4993,7 @@ const GameTools = {
             eyebrow: state.outcome === "solved" ? "正解クリア" : "ラウンド終了",
             title: state.outcome === "solved"
               ? `${usedCount}問で正解に到達しました`
-              : (state.outcome === "out" ? "20回の質問を使い切りました" : "答えを公開して終了"),
+              : (state.remaining === 0 ? "20回の質問を使い切りました" : "答えを公開して終了"),
             subtitle: secretText ? `秘密のお題：「${secretText}」` : "次の問題に切り替えられます",
             metrics: [
               { label: "使った質問", value: `${usedCount} / 20` },
@@ -4935,8 +5006,8 @@ const GameTools = {
       container.innerHTML = `
         <div class="tool-card text-center">
           <div class="remaining-badge-box my-3">
-            <span class="badge badge-info">残り質問可能数</span>
-            <div class="remaining-count ${state.remaining <= 5 ? 'text-danger' : 'text-primary'} font-black font-mono">
+            <span class="badge badge-info" id="twenty-count-label">残り質問可能数</span>
+            <div id="twenty-count-number" class="remaining-count ${state.remaining <= 5 ? 'text-danger' : 'text-primary'} font-black font-mono">
               ${state.remaining} / 20
             </div>
           </div>
@@ -4946,7 +5017,7 @@ const GameTools = {
               <div class="flex gap-2 justify-center flex-wrap">
                 <button class="btn btn-sm btn-outline" id="btn-draw-secret">${state.secretTopic || state.logs.length ? "別のお題で新しい局を始める" : "出題者用：お題を引く"}</button>
                 ${state.secretTopic ? `
-                  <button class="btn btn-sm btn-secondary" id="btn-toggle-secret">
+                  <button class="btn btn-sm btn-secondary" id="btn-toggle-secret" ${awaitingGuess ? "disabled" : ""}>
                     ${state.showSecret ? 'お題を隠す' : 'お題を見る'}
                   </button>
                 ` : ''}
@@ -4963,7 +5034,7 @@ const GameTools = {
 
           ${!state.outcome ? `<div class="setting-group text-left">
             <label for="input-twenty-question">質問メモ（任意）</label>
-            <input type="text" id="input-twenty-question" maxlength="120" value="${escapeHTML(state.questionDraft)}">
+            <input type="text" id="input-twenty-question" ${awaitingGuess ? "disabled" : ""} maxlength="120" value="${escapeHTML(state.questionDraft)}">
           </div>` : ""}
           <div class="flex gap-2 justify-center my-3">
             <button class="btn btn-success flex-1" id="btn-log-yes" aria-label="はい (YES)" ${state.remaining === 0 || state.outcome ? "disabled" : ""}>はい</button>
@@ -4972,7 +5043,7 @@ const GameTools = {
           </div>
 
           ${!state.outcome ? `
-            <div class="flex gap-2 my-2">
+            <div class="flex gap-2 my-2" id="twenty-verdict" role="group" tabindex="-1" aria-labelledby="twenty-count-label twenty-count-number">
               <button class="btn btn-primary btn-sm flex-1" id="btn-twenty-solved">正解した！</button>
               <button class="btn btn-outline btn-sm flex-1" id="btn-twenty-giveup">答えを見て終了</button>
             </div>
@@ -5025,6 +5096,7 @@ const GameTools = {
 
       if (container.querySelector("#btn-toggle-secret")) {
         container.querySelector("#btn-toggle-secret").addEventListener("click", () => {
+          if (state.remaining === 0 && !state.outcome) return;
           Sound.playClick();
           state.showSecret = !state.showSecret;
           update();
@@ -5039,6 +5111,7 @@ const GameTools = {
       container.querySelector("#btn-log-irrelevant").addEventListener("click", () => addLog("IRRELEVANT"));
 
       container.querySelector("#btn-twenty-solved")?.addEventListener("click", () => {
+        if (state.outcome) return;
         state.outcome = "solved";
         if (state.secretTopic) state.showSecret = true;
         Sound.playFanfare();
@@ -5048,6 +5121,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-twenty-giveup")?.addEventListener("click", () => {
+        if (state.outcome) return;
         state.outcome = "giveup";
         if (state.secretTopic) state.showSecret = true;
         Sound.playClick();
@@ -5074,12 +5148,9 @@ const GameTools = {
       if (typeof window !== "undefined" && window.StampRally) {
         window.StampRally.markPlayed("twenty-questions");
       }
-      if (state.remaining === 0) {
-        state.outcome = "out";
-        if (state.secretTopic) state.showSecret = true;
-        if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
-        else Sound.playWrong();
-      } else if (type === "YES") {
+      // Only questions are exhausted. The host still judges the final spoken guess.
+      if (state.remaining === 0) state.showSecret = false;
+      if (type === "YES") {
         Sound.playCorrect();
       } else if (type === "NO") {
         Sound.playWrong();
@@ -5087,6 +5158,8 @@ const GameTools = {
         Sound.playClick();
       }
       update();
+      // A repeated Enter must not reveal the answer by activating a verdict button.
+      if (state.remaining === 0) container.querySelector("#twenty-verdict")?.focus();
     }
 
     update();
@@ -5389,6 +5462,7 @@ const GameTools = {
         state.timerInterval = null;
       }
       state.foulMessage = "";
+      container.querySelector("#word-chain-result")?.remove();
       state.timerSec = state.timerMax;
       state.timerRunning = true;
       Sound.playTick(1000);
@@ -5446,13 +5520,11 @@ const GameTools = {
     function render() {
       const logOpen = container.querySelector("#chain-word-details")?.open;
       const lastNextKana = state.words.length > 0 && typeof GameResult !== "undefined" && typeof GameResult.validateWordChainEntry === "function"
-        ? (() => {
-            const prev = toHiragana(state.words[state.words.length - 1]).replace(/[ー〜～・\s、。！？!?]+$/g, "");
-            return prev ? prev[prev.length - 1] : "";
-          })()
+        ? GameResult.validateWordChainEntry(state.words[state.words.length - 1], [], toHiragana).nextKana
         : "";
       const foulCard = state.foulMessage && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
+            id: "word-chain-result",
             tone: "danger",
             compact: true,
             eyebrow: "ラウンド終了",

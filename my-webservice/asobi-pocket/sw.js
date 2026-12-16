@@ -1,4 +1,4 @@
-const CACHE_NAME = "asobi-pocket-20261203-game-nav-v18";
+const CACHE_NAME = "asobi-pocket-20261216-game-fixes-v19";
 
 // 起動に必要な資産を一括で保存し、欠けた版を有効化しない。
 const CORE_ASSETS = [
@@ -7,7 +7,7 @@ const CORE_ASSETS = [
   "./terms.html",
   "./privacy.html",
   "./style.css",
-  "./style.css?v=20261126-ux7",
+  "./style.css?v=20261216-game-fixes",
   "./evolution.css?v=20261203-game-nav",
   "./js/evolution.js",
   "./assets/pocket-mark.svg",
@@ -37,4 +37,9 @@ const QUALITY_ASSETS = [
 
 // 自分の範囲だけを扱い、インストール済みの画面を通信待ちで止めない。
 importScripts('./pwa-runtime.js');
-self.PwaRuntime.configure({ cacheName: CACHE_NAME, cachePrefix: 'asobi-pocket-', assets: [...CORE_ASSETS, ...QUALITY_ASSETS, "./pwa-runtime.js", "./assets/pocket-192.png", "./assets/pocket-512.png", "./seo/seo-guide.css", "./seo/analytics.js"] });
+self.PwaRuntime.configure({
+  cacheName: CACHE_NAME,
+  cachePrefix: 'asobi-pocket-',
+  fallbackOnlyAtEntry: true,
+  assets: [...CORE_ASSETS, ...QUALITY_ASSETS, "./pwa-runtime.js", "./assets/pocket-192.png", "./assets/pocket-512.png", "./seo/seo-guide.css", "./seo/analytics.js"]
+});

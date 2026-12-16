@@ -3,8 +3,9 @@
 // 同一オリジンにある複数PWAの通信・保存障害を、各アプリの範囲内で扱う。
 self.PwaRuntime = {
   configure({ cacheName, cachePrefix, assets, fallbackAsset = './index.html',
-    excludedPaths = [], autoUpdate = true, timeoutMs = 4000 }) {
+    fallbackOnlyAtEntry = false, excludedPaths = [], autoUpdate = true, timeoutMs = 4000 }) {
     const scope = self.registration.scope;
+    const fallbackUrl = new URL(fallbackAsset, scope).href;
     const coreUrls = new Set(assets.map(asset => {
       const url = new URL(asset, scope); url.search = ''; return url.href;
     }));
@@ -85,6 +86,7 @@ self.PwaRuntime = {
       if (/\/(?:sw|service-worker|sw-hardened)\.js$/.test(url.pathname)
         || (url.pathname.endsWith('/pwa-runtime.js') && !coreUrls.has(key))) return;
       const navigation = request.mode === 'navigate';
+      const appEntry = navigation && (key === scope || key === fallbackUrl);
       const inScope = url.href.startsWith(scope);
       const known = coreUrls.has(key);
       if (!inScope && !known) return;
@@ -105,8 +107,11 @@ self.PwaRuntime = {
         } catch {
           complete();
           if (navigation) {
-            const fallback = await safeMatch(cache, new URL(fallbackAsset, scope).href);
-            if (fallback) return fallback;
+            // 記事のURLでトップHTMLを返すと、相対パスが記事の階層を参照する。
+            if (!fallbackOnlyAtEntry || appEntry) {
+              const fallback = await safeMatch(cache, fallbackUrl);
+              if (fallback) return fallback;
+            }
             return new Response('<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>接続を確認してください</title><h1>画面を読み込めませんでした</h1><p>通信が戻ったら、もう一度開いてください。</p><button onclick="location.reload()">再読み込み</button></html>',
               { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
           }
@@ -115,7 +120,6 @@ self.PwaRuntime = {
       })();
       // ページの版は実際にこのナビゲーションへ応答したワーカーが付ける。
       // 更新がHTMLの読み込みと同時に起きても、新旧を区別できる。
-      const appEntry = navigation && (key === scope || key === new URL(fallbackAsset, scope).href);
       event.respondWith(appEntry ? result.then(async response => {
         if (!response.ok || !response.headers?.get('Content-Type')?.toLowerCase().includes('text/html')) return response;
         const html = await response.text();

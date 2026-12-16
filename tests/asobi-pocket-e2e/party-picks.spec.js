@@ -52,7 +52,9 @@ async function play(page, id, info) {
       await expect(page.locator('.duel-score').filter({hasText:'1 / 3'})).toBeVisible(); break;
     case 'duel-color': {
       await button('#btn-color-start');
-      const match=await page.locator('.color-target-word').evaluate(el=>{
+      const cue = page.locator('.color-center-card .color-target-word');
+      await expect(cue).toHaveCount(2);
+      const prompts = await cue.evaluateAll(nodes => nodes.map(el => {
         const colors = {
           'あか': 'rgb(239, 68, 68)', 'あお': 'rgb(59, 130, 246)', 'みどり': 'rgb(34, 197, 94)',
           'きいろ': 'rgb(202, 138, 4)', 'むらさき': 'rgb(147, 51, 234)',
@@ -60,9 +62,10 @@ async function play(page, id, info) {
         const ink = getComputedStyle(el).color;
         const word = el.textContent.trim();
         if (!(word in colors) || !Object.values(colors).includes(ink)) throw new Error('未定義の色です');
-        return ink === colors[word];
-      });
-      await button(match?'#btn-p1-yes':'#btn-p1-no');
+        return { word, ink, match: ink === colors[word] };
+      }));
+      expect(prompts[0]).toEqual(prompts[1]);
+      await button(prompts[0].match?'#btn-p1-yes':'#btn-p1-no');
       await expect(page.locator('.duel-score').filter({hasText:'1 / 5'})).toBeVisible(); break;
     }
     case 'duel-mash':

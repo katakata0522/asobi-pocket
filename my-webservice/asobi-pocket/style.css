@@ -3703,6 +3703,12 @@ html.dark-mode .smart-tag-chip.active {
   flex-direction: column;
 }
 
+/* Keep the gauge above both tap zones without intercepting a tap. */
+.mash-battle.playing .mash-gauge-track {
+  z-index: 1;
+  pointer-events: none;
+}
+
 .mash-gauge-p1 {
   background: #38BDF8;
   transition: height 0.05s ease;
@@ -3750,6 +3756,33 @@ html.dark-mode .smart-tag-chip.active {
 .color-target-word {
   font-size: 2.2rem;
   font-weight: 900;
+}
+
+/* Keep the two views in normal flow so the prompt never covers either row of buttons. */
+.color-battle.playing {
+  min-height: min-content;
+}
+
+.color-battle.playing .color-center-card {
+  position: static;
+  transform: none;
+  align-self: center;
+  flex: none;
+  max-width: calc(100% - 8px);
+  padding: 8px 12px;
+}
+
+.color-battle.playing .color-center-card > .rotate-180 {
+  margin-bottom: 8px;
+}
+
+.color-battle.playing .color-target-word {
+  line-height: 1.25;
+}
+
+.color-battle.playing .color-center-card small {
+  display: block;
+  line-height: 1.4;
 }
 
 .color-btn-group {

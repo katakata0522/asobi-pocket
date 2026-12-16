@@ -93,14 +93,14 @@ if (index) {
     'js/app.js',
     'js/quality/product-ux.js'
   ];
+  // Keep the exact local script path and allow only its static cache-version suffix.
+  const sources = [...index.matchAll(/<script\b[^<>]*?\ssrc="([^"]+)"[^<>]*>/g)]
+    .map(match => match[1].replace(/\?v=[0-9A-Za-z_-]+$/, ''));
   for (const script of requiredScripts) {
-    if (!index.includes(`src="${script}"`)) fail(`index.html does not load ${script}`);
+    if (!sources.includes(script)) fail(`index.html does not load ${script}`);
   }
 
-  const contractPos = index.indexOf('js/quality/data-contract.js');
-  const toolFixPos = index.indexOf('js/quality/tool-fixes.js');
-  const appPos = index.indexOf('js/app.js');
-  const uxPos = index.indexOf('js/quality/product-ux.js');
+  const [contractPos, toolFixPos, appPos, uxPos] = requiredScripts.map(script => sources.indexOf(script));
   if (!(contractPos >= 0 && toolFixPos > contractPos && appPos > toolFixPos && uxPos > appPos)) {
     fail('quality scripts are not loaded in the required order: data contract -> tool fixes -> app -> product UX');
   }
