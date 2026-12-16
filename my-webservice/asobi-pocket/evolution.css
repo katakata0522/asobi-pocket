@@ -5534,3 +5534,14 @@ html.dark-mode .btn-choice-b:hover {
 
 
 
+
+/* Keep rule navigation reachable when the existing controls need two rows. */
+@media (max-width: 386px) {
+  .detail-container:not(.is-tool-tab) .detail-nav-bar:has(> .btn-resume-game) {
+    flex-wrap: wrap;
+  }
+
+  .detail-container:not(.is-tool-tab) .detail-nav-bar:has(> .btn-resume-game) > .detail-nav-right {
+    margin-inline-start: auto;
+  }
+}
