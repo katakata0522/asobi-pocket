@@ -42,6 +42,26 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
+      - name: Check PWA cache version against the event base
+        env:
+          CACHE_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          CACHE_HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "Manual run: no push/PR baseline; PWA release comparison not performed."
+            exit 0
+          fi
+          if [[ ! "$CACHE_BASE_SHA" =~ ^[a-f0-9]{40}$ || "$CACHE_BASE_SHA" == 0000000000000000000000000000000000000000 || ! "$CACHE_HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "No valid event baseline for the PWA release comparison." >&2
+            exit 1
+          fi
+          test "$(git rev-parse HEAD)" = "$CACHE_HEAD_SHA"
+          if ! git cat-file -e "$CACHE_BASE_SHA^{commit}" 2>/dev/null; then
+            git fetch --no-tags --no-recurse-submodules --depth=1 origin "$CACHE_BASE_SHA"
+          fi
+          node scripts/public-qa/cache-release-gate.cjs "$CACHE_BASE_SHA" "$CACHE_HEAD_SHA" "$GITHUB_EVENT_NAME"
+
       - name: Prepare published CI dependencies
         run: |
           set -euo pipefail
