@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-async function enterTalk(page) {
+async function enterTalk(page, prepare) {
   await page.route('https://**', route => route.abort());
   await page.goto('/?asobi_test=1#game/ito');
   await page.locator('#btn-start-ito').click();
@@ -13,6 +13,7 @@ async function enterTalk(page) {
   const peeks = page.locator('.btn-ito-peep');
   const masks = page.locator('.ito-card-masked');
   await expect(masks).toHaveText(Array(4).fill('伏せカード'));
+  await prepare?.(peeks);
   const now = new Date('2026-01-01T00:00:00Z');
   await page.clock.install({ time: now });
   await page.clock.pauseAt(new Date(now.getTime() + 60000));
@@ -42,8 +43,16 @@ test('itoの短いクリックでは数字を出さず、400ms経ってから離
 });
 
 test('itoはキーボード長押しを解除し、画面切替後に開示を持ち越さない', async ({ page }) => {
-  const { peeks, masks } = await enterTalk(page);
-  await peeks.first().focus();
+  const { peeks, masks } = await enterTalk(page, async peeks => {
+    const first = peeks.first();
+    await first.evaluate(async button => {
+      button.scrollIntoView({ block: 'center', behavior: 'instant' });
+      button.focus({ preventScroll: true });
+      // Flush pending native scroll/focus events before the hold starts.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    await expect(first).toBeFocused();
+  });
   await page.keyboard.down('Space');
   await page.clock.runFor(399);
   await expect(masks.first()).toHaveText('伏せカード');
