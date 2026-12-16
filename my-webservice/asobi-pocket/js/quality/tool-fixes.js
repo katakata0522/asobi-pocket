@@ -619,8 +619,9 @@
 
     const syncTouches = (event) => {
       event.preventDefault();
-      if (phase === "decided" && event.touches.length === 0) {
-        reset();
+      if (phase === "decided") {
+        // Keep the decided participants and their positions until everyone lets go.
+        if (event.touches.length === 0) reset();
         return;
       }
       const prevTouchCount = [...points.keys()].filter((id) => String(id).startsWith("t-")).length;
@@ -633,7 +634,7 @@
           color: colors[index % colors.length]
         });
       });
-      if (phase !== "decided") maybeStart(event.touches.length !== prevTouchCount);
+      maybeStart(event.touches.length !== prevTouchCount);
     };
 
     area.addEventListener("touchstart", syncTouches, { passive: false });
