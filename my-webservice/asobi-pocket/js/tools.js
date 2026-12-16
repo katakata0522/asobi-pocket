@@ -3581,10 +3581,10 @@ const GameTools = {
       if (inp) {
         inp.addEventListener("input", updateCount);
         inp.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            container.querySelector(`#${submitId}`)?.click();
-          }
+          // IMEの変換確定は手渡しではない。229は変換中を示す互換値。
+          if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
+          e.preventDefault();
+          container.querySelector(`#${submitId}`)?.click();
         });
         updateCount();
       }
@@ -4520,9 +4520,9 @@ const GameTools = {
 
     const words = ["ピン", "ポン", "パン（誰かを指名）"];
 
-    function nextStep() {
+    function nextStep(advance = true) {
       state.lastSummary = null;
-      state.step = (state.step + 1) % 3;
+      if (advance) state.step = (state.step + 1) % words.length;
       state.combo++;
       if (state.step === 2) {
         Sound.playJajan();
@@ -4560,7 +4560,8 @@ const GameTools = {
       if (state.beatInterval) safeClearInterval(state.beatInterval);
       const intervalMs = (60 / state.bpm) * 1000;
       state.beatInterval = safeSetInterval(() => {
-        nextStep();
+        // まだ一度も合図していないときは、表示済みの「ピン」から鳴らす。
+        nextStep(state.combo > 0);
       }, intervalMs);
     }
 
@@ -4918,8 +4919,10 @@ const GameTools = {
 
       container.querySelectorAll("[data-range]").forEach(btn => {
         btn.addEventListener("click", () => {
+          const maxRange = parseInt(btn.dataset.range, 10);
+          if (maxRange === state.maxRange) return;
           Sound.playClick();
-          state.maxRange = parseInt(btn.dataset.range, 10);
+          state.maxRange = maxRange;
           resetGame();
           update();
         });
