@@ -5635,13 +5635,17 @@ const GameTools = {
         }, 600);
       });
 
-      container.querySelectorAll("[data-timer-sec]").forEach(btn => {
+      const timerPresets = container.querySelectorAll("[data-timer-sec]");
+      timerPresets.forEach(btn => {
         btn.addEventListener("click", () => {
           Sound.playClick();
           state.timerMax = parseInt(btn.dataset.timerSec, 10);
           state.timerSec = state.timerMax;
           if (state.timerRunning) startTimer();
-          render();
+          else updateTimerDisplay();
+          // 制限時間の変更だけでは、入力中の言葉や記録欄を作り直さない。
+          timerPresets.forEach(preset => preset.classList.toggle("active", preset === btn));
+          container.querySelector("#btn-timer-toggle")?.classList.add("mt-2");
         });
       });
 
