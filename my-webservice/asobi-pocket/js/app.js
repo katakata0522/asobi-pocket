@@ -466,18 +466,34 @@ document.addEventListener("DOMContentLoaded", () => {
       return state.games.filter(g => !g.section || g.section === "main").length;
     },
     markPlayed(gameId) {
-      if (!this.played.includes(gameId)) {
-        this.played.push(gameId);
-        Storage.set("asobi_played_games", this.played);
-        const total = this.getActiveTotal();
-        const activeCount = this.getActivePlayedCount();
-        this.render();
-        renderGrid();
-
-        if (activeCount >= total && total > 0) {
-          if (typeof Confetti !== "undefined") Confetti.launch(56);
-          Toast.success("すべてのゲームをプレイしました");
+      let saved = null;
+      try {
+        const raw = localStorage.getItem("asobi_played_games");
+        const latest = raw === null ? [] : JSON.parse(raw);
+        if (Array.isArray(latest)) saved = latest;
+      } catch {}
+      const next = new Set(saved ?? this.played);
+      const added = !next.has(gameId);
+      next.add(gameId);
+      // 読めた最新版と今の1件だけを書き戻す。以前の画面を混ぜると、初期化した記録が復活する。
+      if (saved && added) {
+        try {
+          localStorage.setItem("asobi_played_games", JSON.stringify([...next]));
+        } catch {
+          // 保存できない間は、この画面内のスタンプを保つ。次回に再保存はしない。
+          this.played.forEach(id => next.add(id));
         }
+      }
+      const ids = [...next];
+      if (ids.length === this.played.length && ids.every((id, index) => id === this.played[index])) return;
+      this.played = ids;
+      const total = this.getActiveTotal();
+      const activeCount = this.getActivePlayedCount();
+      this.render();
+      renderGrid();
+      if (added && activeCount >= total && total > 0) {
+        if (typeof Confetti !== "undefined") Confetti.launch(56);
+        Toast.success("すべてのゲームをプレイしました");
       }
     },
     getRank(count) {
