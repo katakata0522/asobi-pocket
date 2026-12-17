@@ -58,22 +58,34 @@ document.addEventListener("DOMContentLoaded", () => {
   // 画面自動スリープ防止マネージャー (Wake Lock API) - デフォルトOFF
   const WakeLockManager = {
     sentinel: null,
+    generation: 0,
+    pendingGeneration: null,
     isEnabled: Storage.get("asobi_wakelock_enabled", false),
     async request() {
-      if (!this.isEnabled) return;
-      if ("wakeLock" in navigator) {
-        try {
-          this.sentinel = await navigator.wakeLock.request("screen");
-        } catch (err) {
-          console.warn("WakeLock request:", err);
+      const generation = this.generation;
+      if (!this.isEnabled || !("wakeLock" in navigator) || this.pendingGeneration === generation
+          || (this.sentinel && !this.sentinel.released)) return;
+      this.pendingGeneration = generation;
+      try {
+        const sentinel = await navigator.wakeLock.request("screen");
+        if (generation !== this.generation) {
+          await sentinel.release();
+          return;
         }
+        this.sentinel = sentinel;
+      } catch (err) {
+        console.warn("WakeLock request:", err);
+      } finally {
+        if (this.pendingGeneration === generation) this.pendingGeneration = null;
       }
     },
     async release() {
-      if (this.sentinel) {
+      this.generation++;
+      const sentinel = this.sentinel;
+      this.sentinel = null;
+      if (sentinel) {
         try {
-          await this.sentinel.release();
-          this.sentinel = null;
+          await sentinel.release();
         } catch (err) {
           console.warn("WakeLock release:", err);
         }
