@@ -372,7 +372,31 @@
 
   const setupScoreboard = () => {
     const KEY = "asobi_scoreboard_players";
-    const players = normalizeScorePlayers(storageGet(KEY, null));
+    const stableId = (id) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id);
+    const boardRows = (saved) => {
+      const old = Array.isArray(saved) ? saved.filter(row => row && typeof row === "object" && !Array.isArray(row)) : [];
+      const counts = new Map();
+      for (const row of old) {
+        if (stableId(row.id)) counts.set(row.id, (counts.get(row.id) || 0) + 1);
+      }
+      return normalizeScorePlayers(old).map((player, index) => ({
+        ...player,
+        id: counts.get(old[index]?.id) === 1 ? old[index].id : null
+      }));
+    };
+
+    const read = () => {
+      try {
+        const raw = localStorage.getItem(KEY);
+        const parsed = raw === null ? [] : JSON.parse(raw);
+        if (!Array.isArray(parsed)) return null;
+        return { raw, rows: boardRows(parsed) };
+      } catch {
+        return null;
+      }
+    };
+
+    let displayed = read() ?? { raw: null, rows: boardRows([]) };
     const drawer = document.getElementById("scoreboard-drawer");
     const backdrop = document.getElementById("scoreboard-backdrop");
     const list = document.getElementById("scoreboard-players-list");
@@ -386,9 +410,9 @@
       toggleButton?.setAttribute("aria-expanded", String(Boolean(open)));
     };
 
-    const save = () => storageSet(KEY, players);
     const render = () => {
       if (!list) return;
+      const players = displayed.rows;
       const add = document.getElementById("btn-add-player");
       if (add) {
         add.disabled = players.length >= MAX_SCORE_PLAYERS;
@@ -406,12 +430,53 @@
         </div>`).join("");
     };
 
+    const rowIndex = (rows, before, index, unchanged) => before?.id
+      ? rows.findIndex(row => row.id === before.id)
+      : unchanged && before ? index : -1;
+
+    const change = (apply, expected = displayed) => {
+      const saved = read();
+      if (!saved) {
+        render();
+        return;
+      }
+      const newest = saved.rows.map(row => ({ ...row }));
+      // 「全データの初期化」の前に開いた画面から、元の記録は書き戻さない。
+      const resetElsewhere = expected.raw !== null && saved.raw === null;
+      if (resetElsewhere || !apply(newest, saved.raw === expected.raw)) {
+        displayed = saved;
+        render();
+        return;
+      }
+      try {
+        const ids = new Set(newest.map(row => row.id).filter(Boolean));
+        for (const row of newest) {
+          if (row.id) continue;
+          const id = globalThis.crypto?.randomUUID?.();
+          if (!stableId(id) || ids.has(id)) throw new Error("Scoreboard row identifier unavailable");
+          ids.add(id);
+          row.id = id;
+        }
+        // localStorageにはCASがないので、書く直前までに更新された値だけを検出する。
+        if (localStorage.getItem(KEY) === saved.raw) {
+          const raw = JSON.stringify(newest);
+          localStorage.setItem(KEY, raw);
+          displayed = { raw, rows: newest };
+        } else {
+          displayed = read() ?? saved;
+        }
+      } catch {
+        displayed = saved;
+      }
+      render();
+    };
+
     const interceptClick = (event) => {
       const targetEl = event.target instanceof Element ? event.target : null;
       const control = targetEl ? targetEl.closest("#btn-toggle-scoreboard, #btn-close-scoreboard, #scoreboard-backdrop, #btn-reset-scores, #btn-add-player") : null;
       const id = control ? control.id : "";
       const scoreAction = targetEl ? targetEl.closest("[data-quality-score]") : null;
-      const managed = Boolean(id || scoreAction);
+      const managed = Boolean(id || (scoreAction && list?.contains(scoreAction)));
       if (!managed) return;
 
       event.preventDefault();
@@ -420,11 +485,13 @@
 
       if (id === "btn-toggle-scoreboard") {
         const willOpen = Boolean(drawer?.classList.contains("hidden"));
+        if (willOpen) displayed = read() ?? displayed;
         setDrawerOpen(willOpen);
         render();
       } else if (id === "btn-close-scoreboard" || id === "scoreboard-backdrop") {
         setDrawerOpen(false);
       } else if (id === "btn-reset-scores") {
+        const expected = displayed;
         const ask = typeof window.GameResult !== "undefined" && typeof window.GameResult.confirmAction === "function"
           ? window.GameResult.confirmAction({
               title: "スコアをリセットしますか？",
@@ -436,24 +503,35 @@
           : Promise.resolve(true);
         ask.then((ok) => {
           if (!ok) return;
-          players.forEach((player) => { player.score = 0; });
-          save();
-          render();
+          change((rows, unchanged) => {
+            if (!unchanged) return false;
+            rows.forEach(player => { player.score = 0; });
+            return true;
+          }, expected);
         });
       } else if (id === "btn-add-player") {
-        if (players.length >= MAX_SCORE_PLAYERS) return;
-        players.push({ name: `プレイヤー${players.length + 1}`, score: 0 });
-        save();
-        render();
+        change(rows => {
+          if (rows.length >= MAX_SCORE_PLAYERS) return false;
+          rows.push({ name: `プレイヤー${rows.length + 1}`, score: 0 });
+          return true;
+        });
       } else if (scoreAction) {
         const index = Number(scoreAction.dataset.idx);
-        if (!players[index]) return;
+        if (!Number.isInteger(index) || index < 0) return;
+        const before = displayed.rows[index];
         const action = scoreAction.dataset.qualityScore;
-        if (action === "plus") players[index].score = scoreboardPoints(players[index].score + 1);
-        if (action === "minus") players[index].score = scoreboardPoints(players[index].score - 1);
-        if (action === "del" && players.length > 1) players.splice(index, 1);
-        save();
-        render();
+        change((rows, unchanged) => {
+          const target = rowIndex(rows, before, index, unchanged);
+          const player = rows[target];
+          if (!player) return false;
+          if (action === "plus" || action === "minus") {
+            player.score = scoreboardPoints(player.score + (action === "plus" ? 1 : -1));
+            return true;
+          }
+          if (action !== "del" || rows.length <= 1 || before.name !== player.name || before.score !== player.score) return false;
+          rows.splice(target, 1);
+          return true;
+        });
       }
     };
 
@@ -469,10 +547,14 @@
       event.stopPropagation();
       event.stopImmediatePropagation();
       const index = Number(input.dataset.idx);
-      if (!players[index]) return;
-      players[index].name = input.value.trim() || `プレイヤー${index + 1}`;
-      save();
-      render();
+      if (!Number.isInteger(index) || index < 0) return;
+      const before = displayed.rows[index];
+      change((rows, unchanged) => {
+        const target = rowIndex(rows, before, index, unchanged);
+        if (!rows[target] || rows[target].name !== before.name) return false;
+        rows[target].name = input.value.trim() || `プレイヤー${target + 1}`;
+        return true;
+      });
     }, true);
 
     const updateVisibility = () => {
