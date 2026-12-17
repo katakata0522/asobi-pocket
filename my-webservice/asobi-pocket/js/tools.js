@@ -336,6 +336,18 @@ function drawShuffledTopic(gameId, presets, selectedScene = "all") {
   return DeckManager.getNext(`${gameId}_${selectedScene}`, list);
 }
 
+// 保存した文字列は対象の抽選だけに合流させ、追加・削除後は古い山札を使わない。
+const savedTextDeckSignatures = new Map();
+function drawSavedTextTopic(gameId, deckId, presets, fallbackDeckId = deckId) {
+  const custom = (typeof window !== "undefined" && window.TopicManager?.getCustomTopics?.(gameId)) || [];
+  const signature = JSON.stringify(custom);
+  if ((savedTextDeckSignatures.get(deckId) ?? "[]") !== signature) {
+    DeckManager.reset(deckId);
+    savedTextDeckSignatures.set(deckId, signature);
+  }
+  return DeckManager.getNext(custom.length ? deckId : fallbackDeckId, custom.length ? [...presets, ...custom] : presets);
+}
+
 function extractTopicText(item) {
   if (!item) return "";
   if (typeof item === "string") return item;
@@ -2280,7 +2292,13 @@ const GameTools = {
         const filtered = presets.filter(p => p.category === cat || p.scene === cat);
         if (filtered.length > 0) list = filtered;
       }
-      return DeckManager.getNext(`talk-gacha_${cat}`, list) || presets[0] || { q: "人生で一番大笑いしたハプニングは？", category: "ライト" };
+      const deckId = `talk-gacha_${cat}`;
+      const item = cat === "all"
+        ? drawSavedTextTopic("talk-gacha", deckId, list)
+        : DeckManager.getNext(deckId, list);
+      return typeof item === "string"
+        ? { q: item }
+        : item || presets[0] || { q: "人生で一番大笑いしたハプニングは？", category: "ライト" };
     }
 
     const initGachaText = game && game.articleTopic
@@ -3998,7 +4016,10 @@ const GameTools = {
     ];
 
     function getYamanoteTopic() {
-      const item = drawShuffledTopic("rhythm-yamanote", yamanoteSource);
+      const item = game?.id === "yamanote-game"
+        ? drawSavedTextTopic("yamanote-game", "yamanote-game_local_all",
+            getActiveTopicsForGame("rhythm-yamanote", yamanoteSource), "rhythm-yamanote_all")
+        : drawShuffledTopic("rhythm-yamanote", yamanoteSource);
       return extractTopicText(item) || "日本の都道府県";
     }
     yamanoteState.currentTopic = getYamanoteTopic();
