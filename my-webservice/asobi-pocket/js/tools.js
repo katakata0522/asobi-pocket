@@ -1579,6 +1579,7 @@ const GameTools = {
         container.querySelector("#btn-katakana-retry").addEventListener("click", () => {
           Sound.playClick();
           isFinished = false;
+          showHint = false;
           score = 0;
           foulCount = 0;
           kataTimer.reset(60);
@@ -4147,6 +4148,7 @@ const GameTools = {
           </div>
         `;
       } else if (currentSubTab === "magical-banana") {
+        const showFirstBeat = game?.id === "magical-banana" && bananaState.isPlaying && bananaState.beatStep === 0;
         subMarkup = `
           <div class="p-3 my-3 border rounded text-center rhythm-accent-panel rhythm-accent-amber">
             <span class="topic-tag">最初のお題ワード</span>
@@ -4165,8 +4167,8 @@ const GameTools = {
           </div>
 
           <div class="my-2">
-            <div id="banana-beat-indicator" class="rhythm-beat-indicator ${bananaState.isPlaying ? 'is-playing' : 'is-idle'}">
-              ${bananaState.isPlaying ? 'リズムに合わせて連想しよう' : '「リズムスタート」で開始'}
+            <div id="banana-beat-indicator" class="${showFirstBeat ? 'banana-beat-box active-clap' : `rhythm-beat-indicator ${bananaState.isPlaying ? 'is-playing' : 'is-idle'}`}">
+              ${showFirstBeat ? '1拍目（パン）' : bananaState.isPlaying ? 'リズムに合わせて連想しよう' : '「リズムスタート」で開始'}
             </div>
           </div>
 
@@ -4184,6 +4186,7 @@ const GameTools = {
           </div>
         `;
       } else if (currentSubTab === "doremi") {
+        const showFirstBeat = game?.id === "doremi-song" && doremiState.isPlaying && doremiState.beatStep === 0;
         const note = noteDefs[doremiIndex];
         subMarkup = `
           <div class="my-3 p-3 rounded border text-center rhythm-accent-panel rhythm-accent-blue">
@@ -4202,8 +4205,8 @@ const GameTools = {
           </div>
 
           <div class="my-2">
-            <div id="doremi-beat-indicator" class="rhythm-beat-indicator ${doremiState.isPlaying ? 'is-playing' : 'is-idle'}">
-              ${doremiState.isPlaying ? 'テンポを刻み中…' : '「リズム開始」でスタート'}
+            <div id="doremi-beat-indicator" class="${showFirstBeat ? 'doremi-beat-box active-beat' : `rhythm-beat-indicator ${doremiState.isPlaying ? 'is-playing' : 'is-idle'}`}">
+              ${showFirstBeat ? '1拍目（パン）' : doremiState.isPlaying ? 'テンポを刻み中…' : '「リズム開始」でスタート'}
             </div>
           </div>
 
