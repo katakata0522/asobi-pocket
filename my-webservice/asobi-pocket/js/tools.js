@@ -330,10 +330,20 @@ function getActiveTopicsForGame(gameId, presets, selectedScene = "all") {
   return list;
 }
 
+const activeTopicDeckSignatures = new Map();
+function drawFromActiveDeck(key, list) {
+  const signature = JSON.stringify(list);
+  if (activeTopicDeckSignatures.get(key) !== signature) {
+    DeckManager.decks.delete(key);
+    activeTopicDeckSignatures.set(key, signature);
+  }
+  return DeckManager.getNext(key, list);
+}
+
 function drawShuffledTopic(gameId, presets, selectedScene = "all") {
   const list = getActiveTopicsForGame(gameId, presets, selectedScene);
   if (list.length === 0) return null;
-  return DeckManager.getNext(`${gameId}_${selectedScene}`, list);
+  return drawFromActiveDeck(`${gameId}_${selectedScene}`, list);
 }
 
 // 保存した文字列は対象の抽選だけに合流させ、追加・削除後は古い山札を使わない。

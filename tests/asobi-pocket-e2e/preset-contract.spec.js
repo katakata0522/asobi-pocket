@@ -134,3 +134,59 @@ test('penalty roulette is safe-by-default and always skippable', async ({ page }
   expect(typeof before).toBe('string');
   expect(errors).toEqual([]);
 });
+
+
+test('active topic decks discard excluded pending topics without changing scene rules', async ({ page }) => {
+  await page.goto('/');
+  const results = await page.evaluate(() => {
+    const ids = ['ito', 'asa-sore', 'bomb-timer', 'two-choices', 'ng-word',
+      'twenty-questions', 'good-and-bad-news', 'word-chain-limit', 'two-truths-one-lie', 'magical-banana'];
+    const key = t => typeof t === 'string' ? t : (t.text || t.title || t.question || t.q || t.word || t.citizen || t.common || JSON.stringify(t));
+    const failures = [];
+    let checked = 0;
+    for (const id of ids) {
+      const presets = GAMES_DATA.find(g => g.id === id).presets;
+      for (const scene of id === 'ito' ? ['all', 'friends', 'family', 'party'] : ['all']) {
+        const deckKey = id + '_' + scene;
+        DeckManager.reset(deckKey);
+        drawShuffledTopic(id, presets, scene);
+        const next = DeckManager.decks.get(deckKey)?.at(-1);
+        if (next === undefined) continue;
+        TopicManager.excludeTopic(id, key(next));
+        const check = count => {
+          for (let i = 0; i < count; i++) {
+            const drawn = drawShuffledTopic(id, presets, scene);
+            checked++;
+            if (!getActiveTopicsForGame(id, presets, scene).some(t => JSON.stringify(t) === JSON.stringify(drawn))) failures.push(deckKey);
+          }
+        };
+        check(12);
+        TopicManager.addCustomTopic(id, 'DOT SYNTHETIC TOPIC');
+        check(8);
+        TopicManager.removeCustomTopic(id, 0);
+        check(14);
+        TopicManager.clearExcludedTopics(id);
+      }
+    }
+    return { checked, failures };
+  });
+  expect(results.checked).toBeGreaterThanOrEqual(340);
+  expect(results.failures).toEqual([]);
+});
+
+test('silent gesture excludes a pending topic on the next pass and keeps score behavior', async ({ page }) => {
+  await page.goto('/#game/silent-gesture');
+  await page.locator('#btn-gesture-start').click();
+  const excluded = await page.evaluate(() => {
+    const pending = DeckManager.decks.get('gesture-fixed_silent-gesture')?.at(-1);
+    if (pending === undefined) throw Error('Expected pending gesture');
+    const key = typeof pending === 'string' ? pending : (pending.text || pending.title || JSON.stringify(pending));
+    TopicManager.excludeTopic('silent-gesture', key);
+    return key;
+  });
+  await page.locator('#btn-gesture-pass').click();
+  await expect(page.locator('.topic-box .topic-text')).not.toHaveText(excluded);
+  await expect(page.locator('.gesture-score-badge .badge-num')).toHaveText('0');
+  await page.locator('#btn-gesture-correct').click();
+  await expect(page.locator('.gesture-score-badge .badge-num')).toHaveText('1');
+});

@@ -1,4 +1,4 @@
-const CACHE_NAME = "asobi-pocket-20261218-standalone-cues-retry-v28";
+const CACHE_NAME = "asobi-pocket-20261220-active-topic-deck-v29";
 
 // 起動に必要な資産を一括で保存し、欠けた版を有効化しない。
 const CORE_ASSETS = [

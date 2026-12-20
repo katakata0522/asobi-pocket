@@ -958,7 +958,9 @@
         ? getActiveTopicsForGame(game.id, game.presets)
         : (Array.isArray(game.presets) ? game.presets : []);
       if (!source.length) return "ゴリラがバナナを食べているところ";
-      const item = typeof window !== "undefined" && window.DeckManager && typeof window.DeckManager.getNext === "function"
+      const item = typeof drawFromActiveDeck === "function"
+        ? drawFromActiveDeck(`gesture-fixed_${game.id || "gesture"}`, source)
+        : typeof window !== "undefined" && window.DeckManager && typeof window.DeckManager.getNext === "function"
         ? window.DeckManager.getNext(`gesture-fixed_${game.id || "gesture"}`, source)
         : source[Math.floor(Math.random() * source.length)];
       return typeof extractTopicText === "function" ? extractTopicText(item) : (typeof item === "string" ? item : item.text || item.title || "お題");
