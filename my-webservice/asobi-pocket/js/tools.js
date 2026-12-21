@@ -1484,7 +1484,8 @@ const GameTools = {
   // 3. カタカナ禁止ゲーム（ボブジテン風）
   // ===================================================
   renderKatakanaBan(container, game) {
-    let presets = [...game.presets];
+    const custom = window.TopicManager?.getCustomTopics?.("katakana-ban") || [];
+    let presets = [...game.presets, ...custom.map(word => ({ word }))];
     let currentIndex = 0;
     let score = 0;
     let foulCount = 0;
