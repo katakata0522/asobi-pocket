@@ -5258,8 +5258,9 @@ const GameTools = {
       state.timerRunning = true;
       updateTimerDisplay();
 
+      const deadline = performance.now() + state.timerSec * 1000;
       state.timerInterval = safeSetInterval(() => {
-        state.timerSec--;
+        state.timerSec = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
         if (state.timerSec <= 5 && state.timerSec > 0) {
           Sound.playTick(900);
         } else if (state.timerSec <= 0) {
