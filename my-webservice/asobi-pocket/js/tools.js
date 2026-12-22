@@ -1717,7 +1717,7 @@ const GameTools = {
     };
 
     function stopCountdown() {
-      if (state.countdownInterval !== null) safeClearInterval(state.countdownInterval);
+      if (state.countdownInterval !== null) safeClearTimeout(state.countdownInterval);
       state.countdownInterval = null;
       state.countingDown = false;
     }
@@ -1729,21 +1729,33 @@ const GameTools = {
       Sound.playTick(800);
       updateCountdownDisplay();
 
-      state.countdownInterval = safeSetInterval(() => {
-        state.countdownNum--;
-        if (state.countdownNum > 0) {
-          Sound.playTick(800 + (3 - state.countdownNum) * 200);
-          updateCountdownDisplay();
-        } else {
-          stopCountdown();
-          Sound.playJajan();
-          Sound.hapticMedium();
-          if (typeof window !== "undefined" && window.StampRally) {
-            window.StampRally.markPlayed("two-choices");
+      const deadline = performance.now() + 3 * 800;
+      function scheduleTick(delay) {
+        const id = safeSetTimeout(() => {
+          if (state.countdownInterval !== id || !state.countingDown) return;
+          const remaining = Math.max(0, deadline - performance.now());
+          const next = Math.ceil(remaining / 800);
+          if (next > 0) {
+            if (next !== state.countdownNum) {
+              state.countdownNum = next;
+              Sound.playTick(800 + (3 - next) * 200);
+              updateCountdownDisplay();
+            }
+            scheduleTick(Math.max(1, remaining - (next - 1) * 800));
+          } else {
+            state.countdownNum = 0;
+            stopCountdown();
+            Sound.playJajan();
+            Sound.hapticMedium();
+            if (typeof window !== "undefined" && window.StampRally) {
+              window.StampRally.markPlayed("two-choices");
+            }
+            updateCountdownDisplay("せーの、指差し！");
           }
-          updateCountdownDisplay("せーの、指差し！");
-        }
-      }, 800);
+        }, delay);
+        state.countdownInterval = id;
+      }
+      scheduleTick(800);
     }
 
     function updateCountdownDisplay(finalText) {
@@ -2319,7 +2331,7 @@ const GameTools = {
     };
 
     function stopChoiceCountdown() {
-      if (choiceState.countdownInterval !== null) safeClearInterval(choiceState.countdownInterval);
+      if (choiceState.countdownInterval !== null) safeClearTimeout(choiceState.countdownInterval);
       choiceState.countdownInterval = null;
     }
 
@@ -2338,21 +2350,34 @@ const GameTools = {
       Sound.playTick(800);
       render();
 
-      choiceState.countdownInterval = safeSetInterval(() => {
-        choiceState.countdown--;
-        if (choiceState.countdown > 0) {
-          Sound.playTick(800 + (3 - choiceState.countdown) * 200);
-        } else {
-          stopChoiceCountdown();
-          Sound.playJajan();
-          Sound.hapticMedium();
-          if (typeof window !== "undefined" && window.StampRally) {
-            window.StampRally.markPlayed("talk-gacha");
-            window.StampRally.markPlayed("two-choices");
+      const deadline = performance.now() + 3 * 800;
+      function scheduleTick(delay) {
+        const id = safeSetTimeout(() => {
+          if (choiceState.countdownInterval !== id) return;
+          const remaining = Math.max(0, deadline - performance.now());
+          const next = Math.ceil(remaining / 800);
+          if (next > 0) {
+            if (next !== choiceState.countdown) {
+              choiceState.countdown = next;
+              Sound.playTick(800 + (3 - next) * 200);
+              render();
+            }
+            scheduleTick(Math.max(1, remaining - (next - 1) * 800));
+          } else {
+            choiceState.countdown = 0;
+            stopChoiceCountdown();
+            Sound.playJajan();
+            Sound.hapticMedium();
+            if (typeof window !== "undefined" && window.StampRally) {
+              window.StampRally.markPlayed("talk-gacha");
+              window.StampRally.markPlayed("two-choices");
+            }
+            render();
           }
-        }
-        render();
-      }, 800);
+        }, delay);
+        choiceState.countdownInterval = id;
+      }
+      scheduleTick(800);
     }
 
     function render() {
