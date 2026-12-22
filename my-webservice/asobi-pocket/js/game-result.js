@@ -464,11 +464,13 @@
         area.style.position = "fixed";
         area.style.top = "-9999px";
         area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        const ok = document.execCommand("copy");
-        document.body.removeChild(area);
-        return Boolean(ok);
+        try {
+          document.body.appendChild(area);
+          area.select();
+          return Boolean(document.execCommand("copy"));
+        } finally {
+          area.remove();
+        }
       }
     } catch {}
     return false;

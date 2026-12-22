@@ -4,10 +4,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-function loadGameResult() {
+function loadGameResult(globals = {}) {
   const filePath = path.resolve(__dirname, "../my-webservice/asobi-pocket/js/game-result.js");
   const source = fs.readFileSync(filePath, "utf8");
-  const sandbox = {};
+  const sandbox = { ...globals };
   sandbox.globalThis = sandbox;
   vm.runInNewContext(source, sandbox, { filename: filePath });
   return sandbox.GameResult;
@@ -263,3 +263,47 @@ test("pickSpotlightTopic returns real, emoji-free presets across multiple games 
 });
 
 
+
+for (const [name, branch, result, commandRuns, fallback] of [
+  ["modern success", "modern", true, 0, false],
+  ["modern rejection with fallback", "rejected", true, 1, true],
+  ["legacy success", "success", true, 1, true],
+  ["legacy returns false", "false", false, 1, true],
+  ["legacy throws", "command-error", false, 1, true],
+  ["selection throws", "select-error", false, 0, true],
+  ["attachment throws after insertion", "append-error", false, 0, true]
+]) {
+  test("copyText removes its temporary field: " + name, async () => {
+    const attached = new Set();
+    let calls = 0, created = 0, copied = null;
+    const area = {
+      style: {}, setAttribute() {},
+      select() { if (branch === "select-error") throw new Error("selection failed"); },
+      remove() { attached.delete(this); }
+    };
+    const document = {
+      createElement(tag) { assert.equal(tag, "textarea"); created += 1; return area; },
+      body: {
+        appendChild(node) { attached.add(node); if (branch === "append-error") throw new Error("attachment failed"); },
+        removeChild(node) { assert.ok(attached.delete(node)); }
+      },
+      execCommand(command) {
+        assert.equal(command, "copy"); calls += 1;
+        if (branch === "command-error") throw new Error("copy failed");
+        if (branch === "false") return false;
+        copied = area.value;
+        return true;
+      }
+    };
+    const navigator = branch === "modern" || branch === "rejected" ? {
+      clipboard: { async writeText(text) { if (branch === "rejected") throw new Error("clipboard denied"); copied = text; } }
+    } : {};
+    const impl = loadGameResult({ document, navigator });
+    const text = "結果：3件\nおつかれさま！";
+    assert.equal(await impl.copyText(text), result);
+    assert.equal(calls, commandRuns);
+    assert.equal(created, fallback ? 1 : 0);
+    assert.equal(copied, result ? text : null);
+    assert.equal(attached.size, 0, "temporary textarea must never remain in the DOM");
+  });
+}
