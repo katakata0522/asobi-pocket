@@ -31,7 +31,8 @@ function play(kind) {
       const next = Array.from(callbacks.values()).sort((a, b) => a.time - b.time)[0];
       if (!next || next.time > end) break;
       now = next.time;
-      next.time += next.period;
+      if (next.period === null) callbacks.delete(next.id);
+      else next.time += next.period;
       next.fn();
     }
     now = end;
@@ -41,10 +42,12 @@ function play(kind) {
     { id: 'talk-gacha', presets: [{ q: '空は何色？', category: 'ライト' }] },
   ];
   source.runInNewContext({
-    window, GAMES_DATA: games,
+    window, GAMES_DATA: games, performance: { now: () => now },
     Sound: new Proxy({}, { get: (_, method) => (...args) => effects.push([method, args]) }),
     setInterval(fn, period) { callbacks.set(++seq, { fn, period, time: now + period }); return seq; },
     clearInterval(id) { callbacks.delete(id); },
+    setTimeout(fn, delay) { const id = ++seq; callbacks.set(id, { id, fn, period: null, time: now + delay }); return id; },
+    clearTimeout(id) { callbacks.delete(id); },
   });
   const isTalk = kind === 'talk-gacha';
   const cleanup = isTalk
@@ -54,6 +57,16 @@ function play(kind) {
   if (isTalk) mode('choices');
   return {
     mode, tick, cleanup, stamps,
+    delay(ms) {
+      now += ms;
+      for (const [id, timer] of [...callbacks]) {
+        if (callbacks.get(id) !== timer || timer.time > now) continue;
+        if (timer.period === null) callbacks.delete(id);
+        else timer.time = now + timer.period;
+        timer.fn();
+      }
+    },
+    currentCallback() { return [...callbacks.values()][0]?.fn; },
     terminalEffects: () => effects.map(e => e[0]).filter(method => ['playJajan', 'hapticMedium'].includes(method)),
     renderCount: () => renders, activeTimers: () => callbacks.size,
     click(id) { container.querySelector('#' + id).onclick(); },
@@ -159,3 +172,37 @@ test('talk gacha keeps deliberate countdown restart as before', () => {
   b.tick(1);
   assert.deepEqual(b.stamps, ['talk-gacha','two-choices']);
 });
+
+for (const kind of ['two-choices', 'talk-gacha']) {
+  test(kind + ': delayed callbacks use elapsed time without a duplicate final cue', () => {
+    const board = play(kind);
+    board.start();
+    const first = board.currentCallback();
+    board.delay(1650);
+    assert.equal(board.text(), '1');
+    first();
+    assert.equal(board.text(), '1', 'duplicate callback at same moment does not consume an extra count');
+    assert.deepEqual(board.stamps, []);
+    board.delay(750);
+    assert.equal(board.text(), final);
+    board.delay(5000);
+    first();
+    assert.deepEqual(board.terminalEffects(), ['playJajan', 'hapticMedium']);
+    assert.deepEqual(board.stamps, kind === 'two-choices' ? [kind] : [kind,'two-choices']);
+  });
+  test(kind + ': canceled countdown callback cannot consume a new countdown', () => {
+    const board = play(kind);
+    board.start();
+    board.tick(799);
+    const obsolete = board.currentCallback();
+    board.next();
+    board.start();
+    obsolete();
+    assert.equal(board.text(), '3');
+    assert.equal(board.activeTimers(), 1);
+    board.delay(4000);
+    assert.equal(board.text(), final);
+    assert.deepEqual(board.terminalEffects(), ['playJajan', 'hapticMedium']);
+    assert.deepEqual(board.stamps, kind === 'two-choices' ? [kind] : [kind,'two-choices']);
+  });
+}
