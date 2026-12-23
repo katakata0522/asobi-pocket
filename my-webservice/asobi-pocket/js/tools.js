@@ -5526,10 +5526,31 @@ const GameTools = {
       words: [],
       foulMessage: "",
       timerRunning: false,
-      timerInterval: null
+      timerInterval: null,
+      timerDeadline: 0,
+      expiryRevision: 0
     };
 
+    function expireIfDue() {
+      if (!state.timerRunning || Date.now() < state.timerDeadline) return false;
+      state.timerSec = 0;
+      safeClearInterval(state.timerInterval);
+      state.timerInterval = null;
+      state.timerRunning = false;
+      state.expiryRevision++;
+      if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
+      else Sound.playWrong();
+      Sound.hapticMedium();
+      if (typeof window !== "undefined" && window.StampRally) {
+        window.StampRally.markPlayed("word-chain-limit");
+      }
+      state.foulMessage = `制限時間（${state.timerMax}秒）オーバーでアウト`;
+      render();
+      return true;
+    }
+
     function startTimer() {
+      if (expireIfDue()) return;
       if (state.timerInterval) {
         safeClearInterval(state.timerInterval);
         state.timerInterval = null;
@@ -5541,25 +5562,12 @@ const GameTools = {
       Sound.playTick(1000);
       updateTimerDisplay();
 
-      const deadline = Date.now() + state.timerMax * 1000;
+      state.timerDeadline = Date.now() + state.timerMax * 1000;
       state.timerInterval = safeSetInterval(() => {
-        state.timerSec = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-        if (state.timerSec > 0) {
-          Sound.playTick(800 + (state.timerMax - state.timerSec) * 50);
-          updateTimerDisplay();
-        } else {
-          safeClearInterval(state.timerInterval);
-          state.timerInterval = null;
-          state.timerRunning = false;
-          if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
-          else Sound.playWrong();
-          Sound.hapticMedium();
-          if (typeof window !== "undefined" && window.StampRally) {
-            window.StampRally.markPlayed("word-chain-limit");
-          }
-          state.foulMessage = `制限時間（${state.timerMax}秒）オーバーでアウト`;
-          render();
-        }
+        if (expireIfDue()) return;
+        state.timerSec = Math.max(0, Math.ceil((state.timerDeadline - Date.now()) / 1000));
+        Sound.playTick(800 + (state.timerMax - state.timerSec) * 50);
+        updateTimerDisplay();
       }, 1000);
     }
 
@@ -5664,8 +5672,11 @@ const GameTools = {
       `;
 
       container.querySelector("#btn-next-rule").addEventListener("click", () => {
+        if (expireIfDue()) return;
+        const expiryRevision = state.expiryRevision;
         Sound.playDrumRoll(0.6);
         safeSetTimeout(() => {
+          if (expireIfDue() || state.expiryRevision !== expiryRevision) return;
           Sound.playJajan();
           state.currentRule = extractTopicText(drawShuffledTopic(game.id || "word-chain", state.rules)) || "3文字固定";
           state.foulMessage = "";
@@ -5676,6 +5687,7 @@ const GameTools = {
       const timerPresets = container.querySelectorAll("[data-timer-sec]");
       timerPresets.forEach(btn => {
         btn.addEventListener("click", () => {
+          if (expireIfDue()) return;
           Sound.playClick();
           state.timerMax = parseInt(btn.dataset.timerSec, 10);
           state.timerSec = state.timerMax;
@@ -5692,6 +5704,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-timer-stop").addEventListener("click", () => {
+        if (expireIfDue()) return;
         Sound.playClick();
         stopTimer();
       });
@@ -5699,6 +5712,7 @@ const GameTools = {
       const history = container.querySelector("#chain-word-list");
       container.querySelector("#chain-word-form").addEventListener("submit", event => {
         event.preventDefault();
+        if (expireIfDue()) return;
         const field = container.querySelector("#chain-word");
         const word = field.value.trim();
         if (!word) return;
@@ -5736,6 +5750,7 @@ const GameTools = {
         render();
       });
       container.querySelector("#btn-chain-foul").addEventListener("click", () => {
+        if (expireIfDue()) return;
         stopTimer();
         Sound.playWrong();
         Sound.hapticMedium();
