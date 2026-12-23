@@ -225,6 +225,8 @@
       if (state.step === "timer") {
         let remaining = state.timerSec;
         let running = true;
+        let remainingMs = remaining * 1000;
+        let deadline = performance.now() + remainingMs;
         container.innerHTML = `
           <div class="tool-card text-center">
             <div class="timer-badge">トークタイム中</div>
@@ -240,25 +242,34 @@
         const toggle = container.querySelector("#btn-toggle-timer");
         const finish = container.querySelector("#btn-finish-talk");
 
-        state.timerInterval = setInterval(() => {
-          if (!running) return;
-          remaining -= 1;
+        const sync = (playTick = false) => {
+          if (!running || state.step !== "timer" || !state.timerInterval) return false;
+          remainingMs = Math.max(0, deadline - performance.now());
+          const next = Math.ceil(remainingMs / 1000);
+          const changed = remaining !== next;
+          remaining = next;
           display.textContent = formatTime(remaining);
           if (remaining <= 10 && remaining > 0) {
             display.classList.add("pulse-red");
-            play("playTick", 1000);
+            if (changed && playTick) play("playTick", 1000);
           }
-          if (remaining <= 0) {
+          if (remaining === 0) {
             clearTimer();
             play("playTimeUp");
             state.step = "vote";
             render();
+            return false;
           }
-        }, 1000);
+          return true;
+        };
 
+        state.timerInterval = setInterval(() => sync(true), 1000);
         toggle.addEventListener("click", () => {
+          if (state.step !== "timer" || !state.timerInterval) return;
+          if (running && !sync()) return;
           play("playClick");
           running = !running;
+          if (running) deadline = performance.now() + remainingMs;
           toggle.textContent = running ? "一時停止" : "再開";
         });
         finish.addEventListener("click", () => {
@@ -929,6 +940,8 @@
       if (retry) retry.addEventListener("click", () => {
         cleanup();
         state.phase = "ready";
+        state.p1Taps = 0;
+        state.p2Taps = 0;
         state.timeLeft = 15;
         state.gauge = 50;
         render();

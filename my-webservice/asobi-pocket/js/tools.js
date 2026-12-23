@@ -498,6 +498,7 @@ const GameTools = {
       }
       hold.mask.textContent = "伏せカード";
       hold.button.classList.remove("btn-warning");
+      if (hold.anchorRoot) hold.anchorRoot.style.overflowAnchor = hold.previousOverflowAnchor;
     }
 
     function startPeek(button, mask, number, input) {
@@ -505,6 +506,11 @@ const GameTools = {
       const hold = { button, mask, timer: null, listeners: new AbortController(), ...input };
       const signal = hold.listeners.signal;
       activePeek = hold;
+      hold.anchorRoot = document.scrollingElement;
+      if (hold.anchorRoot) {
+        hold.previousOverflowAnchor = hold.anchorRoot.style.overflowAnchor;
+        hold.anchorRoot.style.overflowAnchor = "none";
+      }
 
       button.addEventListener("blur", stopPeek, { signal });
       window.addEventListener("blur", stopPeek, { signal });
@@ -1142,9 +1148,11 @@ const GameTools = {
       container.querySelectorAll("[data-asa-sec]").forEach(btn => {
         btn.addEventListener("click", () => {
           Sound.playClick();
+          const draft = container.querySelector("#input-asa-answer")?.value ?? "";
           timerPreset = parseInt(btn.dataset.asaSec, 10);
           asaTimer.reset(timerPreset);
           render();
+          container.querySelector("#input-asa-answer").value = draft;
         });
       });
 
