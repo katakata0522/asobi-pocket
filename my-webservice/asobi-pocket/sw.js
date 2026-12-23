@@ -1,4 +1,4 @@
-const CACHE_NAME = "asobi-pocket-20261223-mash-retry-v39";
+const CACHE_NAME = "asobi-pocket-20261223-truths-copy-v40";
 
 // 起動に必要な資産を一括で保存し、欠けた版を有効化しない。
 const CORE_ASSETS = [

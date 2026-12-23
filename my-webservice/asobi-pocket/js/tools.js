@@ -5884,9 +5884,9 @@ const GameTools = {
                   ${!revealedAll ? `
                     <div class="flex gap-2 justify-center items-center mt-2 flex-wrap">
                       <button class="btn btn-xs btn-outline btn-vote-minus" data-idx="${idx}" ${item.votes === 0 ? "disabled" : ""}>-</button>
-                      <span class="text-xs font-bold">疑い票: ${item.votes}票</span>
+                      <span class="text-xs font-bold">投票数: ${item.votes}票</span>
                       <button class="btn btn-xs btn-secondary btn-vote-plus" data-idx="${idx}">怪しい (+1)</button>
-                      ${!item.opened ? `<button class="btn btn-xs btn-outline btn-check-lie" data-idx="${idx}">これだけ開示</button>` : ''}
+                      ${!item.opened ? `<button class="btn btn-xs btn-outline btn-check-lie" data-idx="${idx}">答えを見る</button>` : ''}
                     </div>
                   ` : ''}
                   ${item.opened ? `
@@ -5904,7 +5904,7 @@ const GameTools = {
               </button>
             ` : ''}
 
-            <button class="btn btn-outline btn-block" id="btn-restart-truths">次の人のエピソードを作成</button>
+            <button class="btn btn-outline btn-block" id="btn-restart-truths">次の人の話を入力</button>
           </div>
         `;
 
