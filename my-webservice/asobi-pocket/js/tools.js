@@ -5055,7 +5055,7 @@ const GameTools = {
       outcome: null // null | "solved" | "giveup"
     };
 
-    function update() {
+    function update(keyboardFocusSelector = "") {
       const usedCount = 20 - state.remaining;
       const awaitingGuess = state.remaining === 0 && !state.outcome;
       const secretText = state.secretTopic ? extractTopicText(state.secretTopic) : "";
@@ -5134,7 +5134,7 @@ const GameTools = {
         </div>
       `;
 
-      const resetBoard = (drawNew) => {
+      const resetBoard = (drawNew, focusSelector = "") => {
         state.remaining = 20;
         state.logs = [];
         state.questionDraft = "";
@@ -5145,11 +5145,12 @@ const GameTools = {
         } else if (!drawNew) {
           state.secretTopic = null;
         }
-        update();
+        update(focusSelector);
       };
 
       if (container.querySelector("#btn-draw-secret")) {
-        container.querySelector("#btn-draw-secret").addEventListener("click", async () => {
+        container.querySelector("#btn-draw-secret").addEventListener("click", async (event) => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
           Sound.playSelect();
           if (state.logs.length && !state.outcome) {
             const ok = typeof GameResult !== "undefined" && typeof GameResult.confirmAction === "function"
@@ -5162,57 +5163,77 @@ const GameTools = {
               : true;
             if (!ok) return;
           }
-          resetBoard(true);
+          resetBoard(true, keyboardFocus ? "#btn-toggle-secret" : "");
         });
       }
 
       if (container.querySelector("#btn-toggle-secret")) {
-        container.querySelector("#btn-toggle-secret").addEventListener("click", () => {
+        container.querySelector("#btn-toggle-secret").addEventListener("click", (event) => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
           if (state.remaining === 0 && !state.outcome) return;
           Sound.playClick();
           state.showSecret = !state.showSecret;
-          update();
+          update(keyboardFocus ? "#btn-toggle-secret" : "");
         });
       }
 
       container.querySelector("#input-twenty-question")?.addEventListener("input", event => {
         state.questionDraft = event.target.value;
       });
-      container.querySelector("#btn-log-yes").addEventListener("click", () => addLog("YES"));
-      container.querySelector("#btn-log-no").addEventListener("click", () => addLog("NO"));
-      container.querySelector("#btn-log-irrelevant").addEventListener("click", () => addLog("IRRELEVANT"));
+      container.querySelector("#btn-log-yes").addEventListener("click", event => addLog("YES", event));
+      container.querySelector("#btn-log-no").addEventListener("click", event => addLog("NO", event));
+      container.querySelector("#btn-log-irrelevant").addEventListener("click", event => addLog("IRRELEVANT", event));
 
-      container.querySelector("#btn-twenty-solved")?.addEventListener("click", () => {
+      container.querySelector("#btn-twenty-solved")?.addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         if (state.outcome) return;
         state.outcome = "solved";
         if (state.secretTopic) state.showSecret = true;
         Sound.playFanfare();
         if (typeof Confetti !== "undefined") Confetti.burst(48);
         window.StampRally?.markPlayed("twenty-questions");
-        update();
+        update(keyboardFocus ? "#btn-twenty-next-round" : "");
       });
 
-      container.querySelector("#btn-twenty-giveup")?.addEventListener("click", () => {
+      container.querySelector("#btn-twenty-giveup")?.addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         if (state.outcome) return;
         state.outcome = "giveup";
         if (state.secretTopic) state.showSecret = true;
         Sound.playClick();
         window.StampRally?.markPlayed("twenty-questions");
-        update();
+        update(keyboardFocus ? "#btn-twenty-next-round" : "");
       });
 
-      container.querySelector("#btn-twenty-next-round")?.addEventListener("click", () => {
+      container.querySelector("#btn-twenty-next-round")?.addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         Sound.playSelect();
-        resetBoard(Boolean(state.secretTopic));
+        resetBoard(Boolean(state.secretTopic), keyboardFocus ? "#input-twenty-question" : "");
       });
 
-      container.querySelector("#btn-reset-twenty").addEventListener("click", () => {
+      container.querySelector("#btn-reset-twenty").addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         Sound.playClick();
-        resetBoard(false);
+        resetBoard(false, keyboardFocus ? "#input-twenty-question" : "");
       });
+      container.querySelectorAll("#btn-draw-secret, #btn-toggle-secret, #btn-log-yes, #btn-log-no, #btn-log-irrelevant, #btn-twenty-solved, #btn-twenty-giveup, #btn-twenty-next-round, #btn-reset-twenty").forEach(btn => {
+        btn.addEventListener("keydown", event => {
+          if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+        });
+      });
+      if (keyboardFocusSelector) {
+        const next = container.querySelector(keyboardFocusSelector);
+        if (next) {
+          next.focus({ preventScroll: true });
+          const rect = next.getBoundingClientRect();
+          if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        }
+      }
     }
 
-    function addLog(type) {
+    function addLog(type, event) {
+      const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
+      const focusSelector = "#"+event.currentTarget.id;
       if (state.remaining <= 0 || state.outcome) return;
       state.remaining--;
       state.logs.push({ type, question: state.questionDraft.trim().slice(0, 120) });
@@ -5229,7 +5250,7 @@ const GameTools = {
       } else {
         Sound.playClick();
       }
-      update();
+      update(keyboardFocus && state.remaining > 0 ? focusSelector : "");
       // A repeated Enter must not reveal the answer by activating a verdict button.
       if (state.remaining === 0) container.querySelector("#twenty-verdict")?.focus();
     }
