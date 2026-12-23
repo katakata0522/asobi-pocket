@@ -4085,12 +4085,15 @@ const GameTools = {
     }
     bananaState.currentWord = getNextBananaWord();
 
+    const bananaBeatLabels = ["1拍目（パン）", "2拍目（パン）", "3拍目（言う）", "4拍目（言う）"];
+    const bananaBeatClass = () => "banana-beat-box " + (bananaState.beatStep < 2 ? "active-clap" : "active-voice");
+
     function playBananaStep() {
       bananaState.beatStep = (bananaState.beatStep + 1) % 4;
       const beatEl = container.querySelector("#banana-beat-indicator");
       if (beatEl) {
-        beatEl.textContent = bananaState.beatStep === 0 ? "1拍目（パン）" : (bananaState.beatStep === 1 ? "2拍目（パン）" : (bananaState.beatStep === 2 ? "3拍目（言う）" : "4拍目（言う）"));
-        beatEl.className = "banana-beat-box " + (bananaState.beatStep < 2 ? "active-clap" : "active-voice");
+        beatEl.textContent = bananaBeatLabels[bananaState.beatStep];
+        beatEl.className = bananaBeatClass();
       }
       if (bananaState.beatStep < 2) Sound.playTick(1000); else Sound.playTick(600);
     }
@@ -4105,12 +4108,15 @@ const GameTools = {
       bananaState.beatInterval = safeSetInterval(() => { playBananaStep(); }, intervalMs);
     }
 
+    const doremiBeatLabels = ["1拍目（パン）", "2拍目", "3拍目", "4拍目（歌う）"];
+    const doremiBeatClass = () => "doremi-beat-box " + (doremiState.beatStep === 3 ? "active-sing" : "active-beat");
+
     function playDoremiStep() {
       doremiState.beatStep = (doremiState.beatStep + 1) % 4;
       const beatEl = container.querySelector("#doremi-beat-indicator");
       if (beatEl) {
-        beatEl.textContent = doremiState.beatStep === 0 ? "1拍目（パン）" : (doremiState.beatStep === 1 ? "2拍目" : (doremiState.beatStep === 2 ? "3拍目" : "4拍目（歌う）"));
-        beatEl.className = "doremi-beat-box " + (doremiState.beatStep === 3 ? "active-sing" : "active-beat");
+        beatEl.textContent = doremiBeatLabels[doremiState.beatStep];
+        beatEl.className = doremiBeatClass();
       }
       if (doremiState.beatStep === 0) Sound.playTick(1200); else Sound.playTick(800);
     }
@@ -4143,7 +4149,7 @@ const GameTools = {
       return `<div class="topic-box mt-2"><p class="font-bold text-danger">${escapeHTML(message)}</p></div>`;
     }
 
-    function render() {
+    function render(preserveBeat = false) {
       let subMarkup = "";
 
       if (currentSubTab === "yamanote") {
@@ -4182,7 +4188,7 @@ const GameTools = {
           </div>
         `;
       } else if (currentSubTab === "magical-banana") {
-        const showFirstBeat = game?.id === "magical-banana" && bananaState.isPlaying && bananaState.beatStep === 0;
+        const showCurrentBeat = bananaState.isPlaying && (preserveBeat || (game?.id === "magical-banana" && bananaState.beatStep === 0));
         subMarkup = `
           <div class="p-3 my-3 border rounded text-center rhythm-accent-panel rhythm-accent-amber">
             <span class="topic-tag">最初のお題ワード</span>
@@ -4201,8 +4207,8 @@ const GameTools = {
           </div>
 
           <div class="my-2">
-            <div id="banana-beat-indicator" class="${showFirstBeat ? 'banana-beat-box active-clap' : `rhythm-beat-indicator ${bananaState.isPlaying ? 'is-playing' : 'is-idle'}`}">
-              ${showFirstBeat ? '1拍目（パン）' : bananaState.isPlaying ? 'リズムに合わせて連想しよう' : '「リズムスタート」で開始'}
+            <div id="banana-beat-indicator" class="${showCurrentBeat ? bananaBeatClass() : `rhythm-beat-indicator ${bananaState.isPlaying ? 'is-playing' : 'is-idle'}`}">
+              ${showCurrentBeat ? bananaBeatLabels[bananaState.beatStep] : bananaState.isPlaying ? 'リズムに合わせて連想しよう' : '「リズムスタート」で開始'}
             </div>
           </div>
 
@@ -4220,8 +4226,8 @@ const GameTools = {
           </div>
         `;
       } else if (currentSubTab === "doremi") {
-        const showFirstBeat = game?.id === "doremi-song" && doremiState.isPlaying && doremiState.beatStep === 0;
         const note = noteDefs[doremiIndex];
+        const showCurrentBeat = doremiState.isPlaying && (preserveBeat || (game?.id === "doremi-song" && doremiState.beatStep === 0));
         subMarkup = `
           <div class="my-3 p-3 rounded border text-center rhythm-accent-panel rhythm-accent-blue">
             <span class="topic-tag">指定された音階</span>
@@ -4239,8 +4245,8 @@ const GameTools = {
           </div>
 
           <div class="my-2">
-            <div id="doremi-beat-indicator" class="${showFirstBeat ? 'doremi-beat-box active-beat' : `rhythm-beat-indicator ${doremiState.isPlaying ? 'is-playing' : 'is-idle'}`}">
-              ${showFirstBeat ? '1拍目（パン）' : doremiState.isPlaying ? 'テンポを刻み中…' : '「リズム開始」でスタート'}
+            <div id="doremi-beat-indicator" class="${showCurrentBeat ? doremiBeatClass() : `rhythm-beat-indicator ${doremiState.isPlaying ? 'is-playing' : 'is-idle'}`}">
+              ${showCurrentBeat ? doremiBeatLabels[doremiState.beatStep] : doremiState.isPlaying ? 'テンポを刻み中…' : '「リズム開始」でスタート'}
             </div>
           </div>
 
@@ -4354,7 +4360,7 @@ const GameTools = {
           Sound.playClick();
           bananaState.currentWord = getNextBananaWord();
           bananaState.foulMessage = "";
-          render();
+          render(true);
         });
 
         container.querySelectorAll("[data-banana-bpm]").forEach(btn => {
@@ -4407,7 +4413,7 @@ const GameTools = {
           doremiIndex = (doremiIndex + Math.floor(Math.random() * (noteDefs.length - 1)) + 1) % noteDefs.length;
           doremiState.foulMessage = "";
           playTone(noteDefs[doremiIndex].freq);
-          render();
+          render(true);
         });
 
         container.querySelectorAll("[data-doremi-bpm]").forEach(btn => {
