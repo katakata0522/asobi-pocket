@@ -804,8 +804,8 @@
         render();
       });
       if (["waiting", "go"].includes(state.phase)) {
-        container.querySelector("#duel-p1-area").addEventListener("pointerdown", (event) => { event.preventDefault(); handleTap(1); }, { passive: false });
-        container.querySelector("#duel-p2-area").addEventListener("pointerdown", (event) => { event.preventDefault(); handleTap(2); }, { passive: false });
+        container.querySelector("#duel-p1-area").addEventListener("pointerdown", (event) => { event.preventDefault(); if (event.button !== 0) return; handleTap(1); }, { passive: false });
+        container.querySelector("#duel-p2-area").addEventListener("pointerdown", (event) => { event.preventDefault(); if (event.button !== 0) return; handleTap(2); }, { passive: false });
       }
     }
 
