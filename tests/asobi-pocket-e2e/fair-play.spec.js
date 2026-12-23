@@ -287,6 +287,25 @@ test('Mash duel ignores secondary clicks and preserves normal input', async ({ p
 });
 
 
+test('Asa-sore preserves an unsaved answer when changing timer duration', async ({ page }) => {
+  await open(page, 'asa-sore');
+  const field = page.locator('#input-asa-answer');
+  const topic = await page.locator('.asa-topic-main').innerText();
+  await field.fill('テストの回答');
+  await page.locator('[data-asa-sec="30"]').click();
+  await expect(field).toHaveValue('テストの回答');
+  await expect(page.locator('.asa-topic-main')).toHaveText(topic);
+  await expect(page.locator('.asa-timer-num')).toContainText('30');
+  await page.locator('[data-asa-sec="60"]').click();
+  await expect(field).toHaveValue('テストの回答');
+  await page.locator('#btn-save-asa-answer').click();
+  await expect(page.locator('.history-a').first()).toHaveText('テストの回答');
+  await page.locator('#btn-asa-next-round').click();
+  await expect(field).toHaveValue('');
+  await expect(page.locator('.history-a').first()).toHaveText('テストの回答');
+});
+
+
 test('Word Wolf deadline follows elapsed time through pause and resume', async ({ page }) => {
   await open(page, 'word-wolf');
   const now = new Date('2026-01-01T00:00:00Z');
