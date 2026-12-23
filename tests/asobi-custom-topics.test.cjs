@@ -21,7 +21,7 @@ function makeTopicsHarness(sources,{random=0}={}){
    set(key,value){storage.set(key,JSON.stringify(value));},
  };
  const window={addEventListener(){},removeEventListener(){}};
- new Function('Storage','window',block(sources.app,'  const TopicManager = {','\n\n  // 万能ミニスコアボード'))(Storage,window);
+ new Function('Storage','window',block(sources.app,'  const sameCustomTopic = ','\n\n  // 万能ミニスコアボード'))(Storage,window);
  const sound=new Proxy({ isMuted:true },{get(o,key){return o[key]??(()=>{});}});
  const math=Object.create(Math);math.random=()=>random;
  const gameResult=new Function(block(sources.result,'  function splitRhythmBoxTopics(', '\n\n  /**')+'\nreturn {splitRhythmBoxTopics};')();
@@ -72,7 +72,7 @@ function makeTopicsHarness(sources,{random=0}={}){
      set(attr,value){const button=container.querySelectorAll(attr==='cat'?'.btn-filter-tag':'[data-'+attr+']').find(e=>e.dataset[attr]===value);if(!button?.onclick)throw Error(attr+' '+value);button.onclick();},
      html:()=>html, cleanup };
  }
- return {board,game,save(id,value){return window.TopicManager.addCustomTopic(id,value);},get(id){return window.TopicManager.getCustomTopics(id);},remove(id,index){return window.TopicManager.removeCustomTopic(id,index);},
+ return {board,game,save(id,value,index=null,expected){return window.TopicManager.addCustomTopic(id,value,index,expected);},get(id){return window.TopicManager.getCustomTopics(id);},remove(id,index,expected){return window.TopicManager.removeCustomTopic(id,index,expected);},
   snapshot(){return JSON.parse(storage.get('asobi_custom_topics')||'{}');}};
 }
 
@@ -145,3 +145,36 @@ const tests=[
  }],
 ];
 for(const [name,fn] of tests)test(name,()=>fn(sources,assert));
+
+test('stale topic indices follow unique expected topic without removing the neighbor', () => {
+  const h = makeTopicsHarness(sources), id='katakana-ban';
+  for(const s of ['A','B','C']) assert.equal(h.save(id,s),true);
+  h.remove(id,0);
+  h.remove(id,1,'B');
+  assert.deepEqual(h.get(id),['C']);
+});
+test('stale deletion of an already deleted topic is a no-op', () => {
+  const h = makeTopicsHarness(sources), id='katakana-ban';
+  for(const s of ['A','B','C']) h.save(id,s);
+  h.remove(id,1);
+  h.remove(id,1,'B');
+  assert.deepEqual(h.get(id),['A','C']);
+});
+test('stale quiz edit tracks the original question plus answer', () => {
+  const h = makeTopicsHarness(sources), id='sea-turtle';
+  const a={question:'A',answer:'a'}, b={question:'B',answer:'b'}, c={question:'B',answer:'c'}, edit={question:'B-2',answer:'b-2'};
+  for(const s of [a,b,c]) h.save(id,s);
+  h.remove(id,0);
+  assert.equal(h.save(id,edit,1,b),true);
+  assert.deepEqual(h.get(id),[edit,c]);
+  assert.equal(h.save(id,a,0,b),false);
+  assert.deepEqual(h.get(id),[edit,c]);
+});
+test('ambiguous moved duplicates never rewrite a different displayed item', () => {
+  const h = makeTopicsHarness(sources), id='sea-turtle';
+  const a={question:'A',answer:'a'}, b={question:'B',answer:'b'}, c={question:'C',answer:'c'}, edit={question:'B-2',answer:'b-2'};
+  for(const s of [b,c,b,a]) h.save(id,s);
+  assert.equal(h.save(id,edit,1,b),false);
+  h.remove(id,1,b);
+  assert.deepEqual(h.get(id),[b,c,b,a]);
+});
