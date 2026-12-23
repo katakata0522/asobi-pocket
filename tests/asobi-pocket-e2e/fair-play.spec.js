@@ -242,3 +242,27 @@ test('問題文・真相・ヒントと記事のお題を照合する',async ({p
   expect(new Set(hints).size).toBe(60);
   expect(hints.join('')).not.toMatch(/[ァ-ヶー]/);
 });
+
+
+test('Reflex ignores secondary buttons while preserving primary input', async ({ page, hasTouch }) => {
+  await open(page, 'duel-reflex');
+  const time = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time });
+  await page.clock.pauseAt(new Date(time.getTime()+1000));
+  const score = p => page.locator('#duel-p'+p+'-area .duel-score');
+  const input = page.locator('#duel-p1-area');
+  const press = loc => hasTouch ? loc.tap() : loc.click();
+  await press(page.locator('#btn-duel-start'));
+  await expect(page.locator('.duel-container')).toHaveClass(/waiting/);
+  await input.click({button:'right'});
+  await expect(score(2)).toContainText('0 / 3');
+  await press(input);
+  await expect(score(2)).toContainText('1 / 3');
+  await page.clock.fastForward(1100);
+  await page.clock.fastForward(4000);
+  await expect(page.locator('.duel-container')).toHaveClass(/go/);
+  await input.click({button:'middle'});
+  await expect(score(1)).toContainText('0 / 3');
+  await press(input);
+  await expect(score(1)).toContainText('1 / 3');
+});
