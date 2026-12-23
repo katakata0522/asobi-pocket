@@ -1713,7 +1713,17 @@ const GameTools = {
   // 5. 究極の2択 ＆ トークガチャ
   // ===================================================
   renderTwoChoices(container, game) {
-    let currentItem = drawShuffledTopic(game.id, game.presets);
+    const drawChoice = () => {
+      const items = getActiveTopicsForGame(game.id, game.presets);
+      const deckId = game.id + "_all";
+      const signature = JSON.stringify(items);
+      if (savedTextDeckSignatures.get(deckId) !== signature) {
+        DeckManager.reset(deckId);
+        savedTextDeckSignatures.set(deckId, signature);
+      }
+      return DeckManager.getNext(deckId, items);
+    };
+    let currentItem = drawChoice();
     let state = {
       votesA: 0,
       votesB: 0,
@@ -1778,7 +1788,8 @@ const GameTools = {
     }
 
     function render() {
-      const item = currentItem || { a: "選択肢A", b: "選択肢B" };
+      const raw = currentItem || { a: "選択肢A", b: "選択肢B" };
+      const item = typeof raw === "string" ? { text: raw } : raw;
       let aText = item.a;
       let bText = item.b;
       if (!aText && item.text) {
@@ -1937,7 +1948,7 @@ const GameTools = {
       container.querySelector("#btn-next-choice").addEventListener("click", () => {
         stopCountdown();
         Sound.playClick();
-        currentItem = drawShuffledTopic(game.id, game.presets);
+        currentItem = drawChoice();
         state.votesA = 0;
         state.votesB = 0;
         state.selectedSide = null;
