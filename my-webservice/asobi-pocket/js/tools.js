@@ -5324,7 +5324,7 @@ const GameTools = {
           </div>
 
           <div class="topic-box my-3">
-            <span class="topic-tag">導入シチュエーション</span>
+            <span class="topic-tag">お話のはじまり</span>
             <div class="topic-text font-bold">${escapeHTML(state.current)}</div>
             <button class="btn btn-sm btn-outline mt-2" id="btn-next-situation">お題を変える</button>
           </div>
@@ -5332,13 +5332,13 @@ const GameTools = {
           ${state.finished ? finishedCard : `
             <div class="p-3 my-3 rounded" style="background: ${isGood ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)'}; border: 2px solid ${isGood ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'};">
               <div class="text-xs font-bold ${isGood ? 'text-success' : 'text-danger'} mb-1">
-                ${isGood ? 'ポジティブに受ける番' : 'ハプニングを起こす番'}
+                ${isGood ? '良いことを話す番' : '悪いことを話す番'}
               </div>
               <div class="font-black text-xl ${isGood ? 'text-success' : 'text-danger'} animate-scale">
                 ${isGood ? '「良いニュースは、〇〇です！」' : '「しかし悪いニュースは、〇〇です！」'}
               </div>
               <div class="mt-2 flex justify-between items-center px-2">
-                <span class="text-xs text-muted">シンキングタイム</span>
+                <span class="text-xs text-muted">考える時間</span>
                 <span id="goodbad-timer" class="font-mono font-bold text-sm text-sub">${state.timerSec}秒</span>
               </div>
             </div>
