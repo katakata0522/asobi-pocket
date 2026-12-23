@@ -1631,6 +1631,12 @@ const GameTools = {
         </div>
       `;
 
+      const finishIfExpired = () => {
+        if (!kataTimer.isRunning || kataTimer.remaining > 0) return false;
+        kataTimer.tick();
+        return true;
+      };
+
       const ensureTimerRunning = () => {
         if (!kataTimer.isRunning && kataTimer.remaining === 60) {
           kataTimer.start();
@@ -1644,6 +1650,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-kata-correct").addEventListener("click", () => {
+        if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playCorrect();
         score++;
@@ -1654,6 +1661,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-kata-fail").addEventListener("click", () => {
+        if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playWrong();
         foulCount++;
@@ -1665,6 +1673,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-kata-pass").addEventListener("click", () => {
+        if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playClick();
         nextWord();
