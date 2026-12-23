@@ -854,6 +854,7 @@
       if (state.phase !== "playing") return;
       event.preventDefault();
       if (Date.now() >= deadline) return finish();
+      if (event.button !== 0) return;
       if (player === 1) {
         state.p1Taps += 1;
         state.gauge = Math.max(0, state.gauge - 1.2);

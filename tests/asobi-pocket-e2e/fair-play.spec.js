@@ -266,3 +266,22 @@ test('Reflex ignores secondary buttons while preserving primary input', async ({
   await press(input);
   await expect(score(1)).toContainText('1 / 3');
 });
+
+
+test('Mash duel ignores secondary clicks and preserves normal input', async ({ page, hasTouch }) => {
+  await open(page, 'duel-mash');
+  const time = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({time});
+  await page.clock.pauseAt(new Date(time.getTime()+1000));
+  const press = loc => hasTouch ? loc.tap() : loc.click();
+  await press(page.locator('#btn-mash-start'));
+  for (const player of [1, 2]) {
+    const input = page.locator('#mash-p'+player+'-btn');
+    const count = input.locator('.mash-count');
+    await input.click({button:'right'});
+    await input.click({button:'middle'});
+    await expect(count).toContainText('0');
+    await press(input);
+    await expect(count).toContainText('1');
+  }
+});
