@@ -310,6 +310,15 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("keydown", (e) => ModalManager.handleKeyDown(e));
 
   // カスタムお題 ＆ スキップ除外マネージャー
+  const sameCustomTopic = (a, b) => typeof a === "string" || typeof b === "string" ? a === b :
+    Boolean(a && b && a.question === b.question && a.answer === b.answer);
+  function resolveCustomTopicIndex(list, index, expected) {
+    if (!Number.isInteger(index) || index < 0) return -1;
+    if (expected === undefined) return index < list.length ? index : -1;
+    if (sameCustomTopic(list[index], expected)) return index;
+    const matches = list.map((item, i) => sameCustomTopic(item, expected) ? i : -1).filter(i => i >= 0);
+    return matches.length === 1 ? matches[0] : -1;
+  }
   const TopicManager = {
     getCustomTopics(gameId) {
       const data = Storage.get("asobi_custom_topics", {});
@@ -319,7 +328,7 @@ document.addEventListener("DOMContentLoaded", () => {
           gameId === "sea-turtle" && typeof topic?.question === "string" && typeof topic?.answer === "string"
       );
     },
-    addCustomTopic(gameId, topic, index = null) {
+    addCustomTopic(gameId, topic, index = null, expected = undefined) {
       const isQuiz = gameId === "sea-turtle" && topic && typeof topic === "object";
       if (isQuiz && (typeof topic.question !== "string" || typeof topic.answer !== "string")) return false;
       if (!isQuiz && typeof topic !== "string") return false;
@@ -329,16 +338,20 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = Storage.get("asobi_custom_topics", {});
       data[gameId] = this.getCustomTopics(gameId);
       if (index === null) data[gameId].push(value);
-      else if (Number.isInteger(index) && index >= 0 && index < data[gameId].length) data[gameId][index] = value;
-      else return false;
+      else {
+        const target = resolveCustomTopicIndex(data[gameId], index, expected);
+        if (target < 0) return false;
+        data[gameId][target] = value;
+      }
       Storage.set("asobi_custom_topics", data);
       return true;
     },
-    removeCustomTopic(gameId, index) {
+    removeCustomTopic(gameId, index, expected = undefined) {
       const data = Storage.get("asobi_custom_topics", {});
       data[gameId] = this.getCustomTopics(gameId);
-      if (Number.isInteger(index) && index >= 0 && index < data[gameId].length) {
-        data[gameId].splice(index, 1);
+      const target = resolveCustomTopicIndex(data[gameId], index, expected);
+      if (target >= 0) {
+        data[gameId].splice(target, 1);
         Storage.set("asobi_custom_topics", data);
       }
     },
@@ -2224,16 +2237,19 @@ document.addEventListener("DOMContentLoaded", () => {
         (input.value.trim() ? answer : input).focus();
         return;
       }
-      if (TopicManager.addCustomTopic(game.id, topic, editingQuiz)) {
+      if (TopicManager.addCustomTopic(game.id, topic, editingQuiz, editingQuiz === null ? undefined : customTopics[editingQuiz])) {
         state.activeTab = 'presets';
         cleanupActiveTool();
         showGameDetail(game, 'presets');
         Toast.success('お題を保存しました');
         viewDetail.querySelector('#btn-open-topic-custom')?.focus();
+      } else if (editingQuiz !== null) {
+        Toast.warning('他のタブでお題が更新されたため、保存を中止しました。入力内容は残っています。');
       }
     });
     viewDetail.querySelectorAll('[data-remove-topic]').forEach(button => button.addEventListener('click', () => {
-      TopicManager.removeCustomTopic(game.id, Number(button.dataset.removeTopic));
+      const index = Number(button.dataset.removeTopic);
+      TopicManager.removeCustomTopic(game.id, index, customTopics[index]);
       state.activeTab = 'presets';
       cleanupActiveTool();
       showGameDetail(game, 'presets');
