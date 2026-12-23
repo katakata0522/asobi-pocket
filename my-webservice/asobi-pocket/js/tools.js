@@ -3931,6 +3931,9 @@ const GameTools = {
         retryBtn.addEventListener("click", () => {
           Sound.playClick();
           state.phase = "ready";
+          state.scoreP1 = 0;
+          state.scoreP2 = 0;
+          state.currentProblem = null;
           update();
         });
       }

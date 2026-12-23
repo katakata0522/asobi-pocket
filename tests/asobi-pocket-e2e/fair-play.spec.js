@@ -285,3 +285,18 @@ test('Mash duel ignores secondary clicks and preserves normal input', async ({ p
     await expect(count).toContainText('1');
   }
 });
+
+
+test('Color duel replay resets both scores and the prior question', async ({ page }) => {
+  await open(page, 'duel-color');
+  await page.evaluate(()=> {Math.random=()=>0.91;});
+  await page.locator('#btn-color-start').click();
+  for(let i=0;i<5;i++) await page.locator('#btn-p1-yes').click();
+  await expect(page.locator('#btn-color-retry')).toBeVisible();
+  await page.locator('#btn-color-retry').click();
+  await expect(page.locator('#btn-color-start')).toBeVisible();
+  await expect(page.locator('.duel-score')).toHaveText(['スコア: 0 / 5','スコア: 0 / 5']);
+  await expect(page.locator('.color-target-word')).toHaveCount(0);
+  await page.locator('#btn-color-start').click();
+  await expect(page.locator('.color-target-word')).toHaveCount(2);
+});
