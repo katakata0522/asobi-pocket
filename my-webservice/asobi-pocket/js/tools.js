@@ -1142,9 +1142,11 @@ const GameTools = {
       container.querySelectorAll("[data-asa-sec]").forEach(btn => {
         btn.addEventListener("click", () => {
           Sound.playClick();
+          const draft = container.querySelector("#input-asa-answer")?.value ?? "";
           timerPreset = parseInt(btn.dataset.asaSec, 10);
           asaTimer.reset(timerPreset);
           render();
+          container.querySelector("#input-asa-answer").value = draft;
         });
       });
 
