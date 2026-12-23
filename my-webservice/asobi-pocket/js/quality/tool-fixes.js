@@ -97,7 +97,7 @@
             ${articlePreset ? '<p class="text-sm text-sub mb-3">記事で選んだペアを使います。</p>' : ""}
             <div class="setting-group">
               <label class="setting-label">参加人数: <span id="val-player-count" class="badge-num">${state.playerCount}人</span></label>
-              <input type="range" class="range-slider" min="3" max="${game.maxPlayers}" value="${state.playerCount}" id="range-player-count">
+              <input type="range" class="range-slider" min="3" max="${game.maxPlayers}" value="${state.playerCount}" id="range-player-count" aria-label="参加人数">
             </div>
             <div class="setting-group">
               <label class="setting-label">ウルフの人数: <span class="badge-num">${state.wolfCount}人</span></label>

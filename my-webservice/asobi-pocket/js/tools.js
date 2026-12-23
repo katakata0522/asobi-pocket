@@ -591,7 +591,7 @@ const GameTools = {
 
             <div class="setting-group">
               <label class="setting-label">参加人数: <span id="val-ito-players" class="badge-num">${state.playerCount}人</span></label>
-              <input type="range" class="range-slider" min="2" max="8" value="${state.playerCount}" id="range-ito-players">
+              <input type="range" class="range-slider" min="2" max="8" value="${state.playerCount}" id="range-ito-players" aria-label="参加人数">
             </div>
 
             <details class="player-custom-accordion">
@@ -2703,7 +2703,7 @@ const GameTools = {
                 <label class="text-xs font-bold">参加人数: <span class="badge-num">${state.gachaCount}人</span></label>
                 <button class="btn btn-sm btn-primary" id="btn-gacha-reroll">全員分再抽選</button>
               </div>
-              <input type="range" class="range-slider mb-3" min="2" max="8" value="${state.gachaCount}" id="range-ng-gacha-count">
+              <input type="range" class="range-slider mb-3" min="2" max="8" value="${state.gachaCount}" id="range-ng-gacha-count" aria-label="参加人数">
 
               <p class="text-sm text-sub mb-3">紙とペンを用意し、隣の人の札を1枚ずつ書きます。札のどれか1語を言ったらアウトです。</p>
               ${state.writer < state.gachaCount ? `
@@ -3156,7 +3156,7 @@ const GameTools = {
             <h3 class="tool-title">ワンナイト人狼 設定</h3>
             <div class="setting-group">
               <label class="setting-label">参加人数: <span id="val-ww-players" class="badge-num">${state.playerCount}人</span></label>
-              <input type="range" class="range-slider" min="3" max="${game.maxPlayers}" value="${state.playerCount}" id="range-ww-players">
+              <input type="range" class="range-slider" min="3" max="${game.maxPlayers}" value="${state.playerCount}" id="range-ww-players" aria-label="参加人数">
             </div>
 
             <div class="topic-box mb-3 text-left">
@@ -4171,7 +4171,7 @@ const GameTools = {
             <label class="setting-label text-xs">テンポ (BPM)</label>
             <div class="flex gap-2 justify-center items-center">
               <button class="btn btn-sm btn-outline" id="btn-bpm-down">-10</button>
-              <input type="range" class="range-slider" min="60" max="160" value="${yamanoteState.bpm}" id="range-yamanote-bpm">
+              <input type="range" class="range-slider" min="60" max="160" value="${yamanoteState.bpm}" id="range-yamanote-bpm" aria-label="テンポ (BPM)">
               <button class="btn btn-sm btn-outline" id="btn-bpm-up">+10</button>
             </div>
           </div>
@@ -4501,7 +4501,7 @@ const GameTools = {
       container.innerHTML = `<div class="tool-card text-center">
         <div class="setting-group">
           <label class="setting-label">参加人数：${hands.length}人</label>
-          <input class="range-slider" id="range-standup-players" type="range" min="2" max="8" value="${hands.length}" ${started ? "disabled" : ""}>
+          <input class="range-slider" id="range-standup-players" aria-label="参加人数" type="range" min="2" max="8" value="${hands.length}" ${started ? "disabled" : ""}>
         </div>
         <p class="text-sm text-sub">残っている親指：${max}本</p>
         ${finished ? finishCard : `
@@ -4796,7 +4796,7 @@ const GameTools = {
 
           <div class="setting-group my-3">
             <label class="setting-label">参加人数: <span class="badge-num">${state.playerCount}人</span></label>
-            <input type="range" class="range-slider" min="3" max="${game.maxPlayers}" value="${state.playerCount}" id="range-takenoko" ${state.currentCount || state.result ? "disabled" : ""}>
+            <input type="range" class="range-slider" min="3" max="${game.maxPlayers}" value="${state.playerCount}" id="range-takenoko" aria-label="参加人数" ${state.currentCount || state.result ? "disabled" : ""}>
           </div>
 
           <div class="takenoko-display-box my-4">
