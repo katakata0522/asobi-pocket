@@ -1,7 +1,6 @@
-const CACHE_NAME = "asobi-pocket-20261223-asa-draft-v36";
+const CACHE_NAME = "asobi-pocket-20261223-asa-draft-v37";
 
-// 起動に必要な資産を一括で保存し、欠けた版を有効化しない。
-const CORE_ASSETS = [
+// 襍ｷ蜍輔↓蠢・ｦ√↑雉・肇繧剃ｸ諡ｬ縺ｧ菫晏ｭ倥＠縲∵ｬ縺代◆迚医ｒ譛牙柑蛹悶＠縺ｪ縺・・const CORE_ASSETS = [
   "./",
   "./index.html",
   "./terms.html",
@@ -35,8 +34,7 @@ const QUALITY_ASSETS = [
 ];
 
 
-// 自分の範囲だけを扱い、インストール済みの画面を通信待ちで止めない。
-importScripts('./pwa-runtime.js');
+// 閾ｪ蛻・・遽・峇縺縺代ｒ謇ｱ縺・√う繝ｳ繧ｹ繝医・繝ｫ貂医∩縺ｮ逕ｻ髱｢繧帝壻ｿ｡蠕・■縺ｧ豁｢繧√↑縺・・importScripts('./pwa-runtime.js');
 self.PwaRuntime.configure({
   cacheName: CACHE_NAME,
   cachePrefix: 'asobi-pocket-',
