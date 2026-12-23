@@ -285,3 +285,21 @@ test('Mash duel ignores secondary clicks and preserves normal input', async ({ p
     await expect(count).toContainText('1');
   }
 });
+
+
+test('Mash replay ready screen clears the previous counts', async ({ page, hasTouch }) => {
+  await open(page, 'duel-mash');
+  const now = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({time:now});
+  await page.clock.pauseAt(new Date(now.getTime()+1000));
+  const press = l => hasTouch ? l.tap() : l.click();
+  await press(page.locator('#btn-mash-start'));
+  await press(page.locator('#mash-p1-btn'));
+  await press(page.locator('#mash-p1-btn'));
+  await press(page.locator('#mash-p2-btn'));
+  await page.clock.fastForward(16000);
+  await press(page.locator('#btn-mash-retry'));
+  await expect(page.locator('#btn-mash-start')).toBeVisible();
+  await expect(page.locator('#mash-p1-btn .mash-count')).toContainText('0');
+  await expect(page.locator('#mash-p2-btn .mash-count')).toContainText('0');
+});
