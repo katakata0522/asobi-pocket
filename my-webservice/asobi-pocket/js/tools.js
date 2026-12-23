@@ -4484,7 +4484,7 @@ const GameTools = {
             ? GameResult.renderResultCard({
                 tone: "win",
                 eyebrow: "ゲーム終了",
-                title: `終了！ 最後に残ったのはプレイヤー ${lastPlayer}`,
+                title: `終了！ プレイヤー ${lastPlayer} の負けです`,
                 subtitle: "他の全員が勝ち抜けました",
                 metrics: [
                   { label: "参加人数", value: `${hands.length}人` },
@@ -4495,7 +4495,7 @@ const GameTools = {
                   <button class="btn btn-outline flex-1" id="stand-batsu">ソフトミッション</button>
                 `
               })
-            : `<h3>終了！ 最後に残ったのはプレイヤー ${lastPlayer}</h3>`)
+            : `<h3>終了！ プレイヤー ${lastPlayer} の負けです</h3>`)
         : "";
 
       container.innerHTML = `<div class="tool-card text-center">
