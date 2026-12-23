@@ -285,3 +285,38 @@ test('Mash duel ignores secondary clicks and preserves normal input', async ({ p
     await expect(count).toContainText('1');
   }
 });
+
+
+test('Word Wolf deadline follows elapsed time through pause and resume', async ({ page }) => {
+  await open(page, 'word-wolf');
+  const now = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({time:now});
+  await page.clock.pauseAt(new Date(now.getTime()+1000));
+  await page.locator('[data-time="120"]').click();
+  await page.locator('#btn-start-wolf').click();
+  for (let i=0;i<4;i++) {
+    await expect(page.locator('.the-word')).toBeHidden();
+    await page.locator('#btn-reveal-word').click();
+    await expect(page.locator('.the-word')).toBeVisible();
+    await page.locator('#btn-next-player').click();
+  }
+  const timer=page.locator('#wolf-timer-display');
+  const seconds=async()=> (await timer.innerText()).split(':').reduce((a,b)=>a*60+Number(b),0);
+  expect(await seconds()).toBe(120);
+  await page.clock.fastForward(75000);
+  expect(await seconds()).toBe(45);
+  await page.locator('#btn-toggle-timer').click();
+  await page.clock.fastForward(20000);
+  expect(await seconds()).toBe(45);
+  await page.locator('#btn-toggle-timer').click();
+  await page.clock.fastForward(45000);
+  await expect(page.locator('.vote-instruction')).toBeVisible();
+  await expect(page.locator('.btn-vote-target')).toHaveCount(4);
+  await page.locator('.btn-vote-target').first().click();
+  await page.locator('#btn-open-roles').click();
+  const skip=page.locator('#btn-skip-wolf-guess');
+  if(await skip.isVisible()) await skip.click();
+  await expect(page.locator('.roles-list .role-item')).toHaveCount(4);
+  await page.locator('#btn-restart-wolf').click();
+  await expect(page.locator('#btn-start-wolf')).toBeVisible();
+});
