@@ -5780,7 +5780,17 @@ const GameTools = {
       suggestedPrompt: null
     };
 
-    function update() {
+    const keyboardActivated = event => event?.detail === 0 && document.activeElement === event.currentTarget;
+    const preventRepeat = event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
+    const focusKeyboard = selector => {
+      const next = selector && container.querySelector(selector);
+      if (!next) return;
+      next.focus({ preventScroll: true });
+      const rect = next.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    };
+
+    function update(keyboardFocusSelector = "") {
       container.innerHTML = `
         <div class="tool-card">
           <p class="text-sm text-muted text-center mb-3">本当の出来事2つと、嘘の出来事1つを入力してシャッフルします。</p>
@@ -5809,17 +5819,19 @@ const GameTools = {
       `;
 
       if (container.querySelector("#btn-suggest-prompt")) {
-        container.querySelector("#btn-suggest-prompt").addEventListener("click", () => {
+        container.querySelector("#btn-suggest-prompt").addEventListener("click", (event) => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playSelect();
           state.ep1 = container.querySelector("#input-ep1").value;
           state.ep2 = container.querySelector("#input-ep2").value;
           state.ep3 = container.querySelector("#input-ep3").value;
           state.suggestedPrompt = drawShuffledTopic(game.id || "two-truths", promptList);
-          update();
+          update(keyboardFocus ? "#btn-suggest-prompt" : "");
         });
       }
 
-      container.querySelector("#btn-shuffle-truths").addEventListener("click", () => {
+      container.querySelector("#btn-shuffle-truths").addEventListener("click", (event) => {
+        const keyboardFocus = keyboardActivated(event);
         state.ep1 = container.querySelector("#input-ep1").value.trim();
         state.ep2 = container.querySelector("#input-ep2").value.trim();
         state.ep3 = container.querySelector("#input-ep3").value.trim();
@@ -5842,15 +5854,17 @@ const GameTools = {
         }
 
         Sound.playSelect();
-        showRevealed(arr);
+        showRevealed(arr, keyboardFocus ? '.btn-vote-plus[data-idx="0"]' : "");
       });
+      ["#btn-suggest-prompt", "#btn-shuffle-truths"].forEach(selector => container.querySelector(selector)?.addEventListener("keydown", preventRepeat));
+      focusKeyboard(keyboardFocusSelector);
     }
 
-    function showRevealed(items) {
+    function showRevealed(items, initialFocus = "") {
       let revealedAll = false;
       let guessedRight = null;
 
-      function renderBoard() {
+      function renderBoard(keyboardFocusSelector = "") {
         const totalVotes = items.reduce((sum, item) => sum + item.votes, 0);
         const lieIdx = items.findIndex(item => item.isLie);
         const resultSlotHtml = revealedAll && typeof GameResult !== "undefined"
@@ -5909,26 +5923,31 @@ const GameTools = {
         `;
 
         container.querySelectorAll(".btn-vote-plus").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", (event) => {
+            const keyboardFocus = keyboardActivated(event);
             Sound.playClick();
-            items[parseInt(btn.dataset.idx, 10)].votes++;
-            renderBoard();
+            const idx = parseInt(btn.dataset.idx, 10);
+            items[idx].votes++;
+            renderBoard(keyboardFocus ? `.btn-vote-plus[data-idx="${idx}"]` : "");
           });
         });
 
         container.querySelectorAll(".btn-vote-minus").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", (event) => {
+            const keyboardFocus = keyboardActivated(event);
             const idx = parseInt(btn.dataset.idx, 10);
             if (items[idx].votes > 0) {
               Sound.playClick();
               items[idx].votes--;
-              renderBoard();
+              const selector = items[idx].votes ? ".btn-vote-minus" : ".btn-vote-plus";
+              renderBoard(keyboardFocus ? `${selector}[data-idx="${idx}"]` : "");
             }
           });
         });
 
         container.querySelectorAll(".btn-check-lie").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", (event) => {
+            const keyboardFocus = keyboardActivated(event);
             const idx = parseInt(btn.dataset.idx, 10);
             const previouslyOpenedTruths = items.filter(it => it.opened && !it.isLie).length;
             items[idx].opened = true;
@@ -5948,11 +5967,12 @@ const GameTools = {
             } else {
               Sound.playCorrect();
             }
-            renderBoard();
+            renderBoard(keyboardFocus ? (revealedAll ? "#btn-restart-truths" : `.btn-vote-plus[data-idx="${idx}"]`) : "");
           });
         });
 
-        container.querySelector("#btn-reveal-all-truths")?.addEventListener("click", () => {
+        container.querySelector("#btn-reveal-all-truths")?.addEventListener("click", (event) => {
+          const keyboardFocus = keyboardActivated(event);
           revealedAll = true;
           items.forEach(it => { it.opened = true; });
           const maxVotes = Math.max(...items.map(it => it.votes));
@@ -5971,20 +5991,23 @@ const GameTools = {
           } else {
             Sound.playSelect();
           }
-          renderBoard();
+          renderBoard(keyboardFocus ? "#btn-restart-truths" : "");
         });
 
-        container.querySelector("#btn-restart-truths").addEventListener("click", () => {
+        container.querySelector("#btn-restart-truths").addEventListener("click", (event) => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playClick();
           state.ep1 = "";
           state.ep2 = "";
           state.ep3 = "";
           state.suggestedPrompt = null;
-          update();
+          update(keyboardFocus ? "#input-ep1" : "");
         });
+        container.querySelectorAll(".btn-vote-plus, .btn-vote-minus, .btn-check-lie, #btn-reveal-all-truths, #btn-restart-truths").forEach(btn => btn.addEventListener("keydown", preventRepeat));
+        focusKeyboard(keyboardFocusSelector);
       }
 
-      renderBoard();
+      renderBoard(initialFocus);
     }
 
     update();
