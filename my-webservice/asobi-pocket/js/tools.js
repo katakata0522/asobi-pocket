@@ -4579,6 +4579,7 @@ const GameTools = {
     const words = ["ピン", "ポン", "パン（誰かを指名）"];
 
     function nextStep(advance = true) {
+      const hadSummary = Boolean(state.lastSummary);
       state.lastSummary = null;
       if (advance) state.step = (state.step + 1) % words.length;
       state.combo++;
@@ -4593,7 +4594,8 @@ const GameTools = {
       } else {
         Sound.playTick(800 + state.step * 200);
       }
-      updateDisplay();
+      if (hadSummary) render();
+      else updateDisplay();
     }
 
     function startAutoPlay() {
