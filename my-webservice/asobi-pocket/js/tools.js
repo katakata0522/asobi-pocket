@@ -1961,6 +1961,7 @@ const GameTools = {
     let showAnswer = false;
     let solved = false;
     let openedHints = new Set();
+    const usedHints = new Set();
 
     function render() {
       const q = presets[currentIndex] || { title: "お題なし", question: "お題がありません", hints: [], answer: "" };
@@ -1974,7 +1975,7 @@ const GameTools = {
             subtitle: `問題「${q.title || "自作問題"}」をクリア`,
             metrics: [
               { label: "問題番号", value: `${currentIndex + 1} / ${presets.length}` },
-              { label: "使ったヒント", value: `${openedHints.size}個` }
+              { label: "使ったヒント", value: `${usedHints.size}個` }
             ],
             actionsHtml: `<button class="btn btn-primary btn-block" id="btn-sea-next-solved">次の問題へ進む</button>`
           })
@@ -2078,6 +2079,7 @@ const GameTools = {
             openedHints.delete(hIdx);
           } else {
             openedHints.add(hIdx);
+            usedHints.add(hIdx);
             Sound.playClick();
           }
           render();
@@ -2111,6 +2113,7 @@ const GameTools = {
         showAnswer = false;
         solved = false;
         openedHints.clear();
+        usedHints.clear();
         render();
       };
 
@@ -2120,6 +2123,7 @@ const GameTools = {
         showAnswer = false;
         solved = false;
         openedHints.clear();
+        usedHints.clear();
         render();
       });
 
