@@ -2530,7 +2530,9 @@ const GameTools = {
       p2Word: "",
       duelTimerSec: 180,
       duelTimerRunning: false,
-      duelTimerInterval: null,
+      duelTimerTimeout: null,
+      duelRemainingMs: 180000,
+      duelDeadline: 0,
       winner: null,
       gachaCount: 4,
       writer: 0,
@@ -2555,6 +2557,7 @@ const GameTools = {
         if (others.length) state.p2Word = others[Math.floor(Math.random() * others.length)];
       }
       state.duelTimerSec = 180;
+      state.duelRemainingMs = 180000;
       state.winner = null;
     }
     initDuel();
@@ -2573,36 +2576,63 @@ const GameTools = {
     }
     initGacha();
 
-    function startDuelTimer() {
-      if (state.duelTimerInterval) safeClearInterval(state.duelTimerInterval);
-      state.duelTimerRunning = true;
-      state.duelTimerInterval = safeSetInterval(() => {
-        state.duelTimerSec--;
-        if (state.duelTimerSec <= 10 && state.duelTimerSec > 0) {
-          Sound.playTick(900);
-        } else if (state.duelTimerSec <= 0) {
-          safeClearInterval(state.duelTimerInterval);
-          state.duelTimerInterval = null;
-          state.duelTimerRunning = false;
-          if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
-          else Sound.playSelect();
-          state.winner = "draw";
-          render();
-          container.querySelector("#btn-ng-duel-next")?.focus();
-          if (typeof window !== "undefined" && window.StampRally) {
-            window.StampRally.markPlayed("ng-word");
-          }
-        }
+    function clearDuelTimer() {
+      if (state.duelTimerTimeout !== null) {
+        safeClearTimeout(state.duelTimerTimeout);
+        state.duelTimerTimeout = null;
+      }
+    }
+
+    function syncDuelTime() {
+      if (!state.duelTimerRunning) return false;
+      state.duelRemainingMs = Math.max(0, state.duelDeadline - performance.now());
+      state.duelTimerSec = Math.ceil(state.duelRemainingMs / 1000);
+      if (state.duelRemainingMs > 0) {
         updateDuelTimerDisplay();
-      }, 1000);
+        return false;
+      }
+      clearDuelTimer();
+      state.duelTimerRunning = false;
+      if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
+      else Sound.playSelect();
+      state.winner = "draw";
+      render();
+      container.querySelector("#btn-ng-duel-next")?.focus();
+      if (typeof window !== "undefined" && window.StampRally) {
+        window.StampRally.markPlayed("ng-word");
+      }
+      return true;
+    }
+
+    function scheduleDuelTick() {
+      if (!state.duelTimerRunning) return;
+      const remaining = Math.max(0, state.duelDeadline - performance.now());
+      const delay = remaining > 0 ? remaining - (Math.ceil(remaining / 1000) - 1) * 1000 : 1;
+      state.duelTimerTimeout = safeSetTimeout(() => {
+        state.duelTimerTimeout = null;
+        if (!state.duelTimerRunning) return;
+        const previous = state.duelTimerSec;
+        if (syncDuelTime()) return;
+        if (state.duelTimerSec !== previous && state.duelTimerSec <= 10) Sound.playTick(900);
+        scheduleDuelTick();
+      }, Math.max(1, Math.min(1000, delay)));
+    }
+
+    function startDuelTimer() {
+      if (state.duelTimerRunning || state.winner !== null || state.duelRemainingMs <= 0) return;
+      clearDuelTimer();
+      state.duelDeadline = performance.now() + state.duelRemainingMs;
+      state.duelTimerRunning = true;
       updateDuelTimerDisplay();
+      scheduleDuelTick();
     }
 
     function stopDuelTimer() {
-      if (state.duelTimerInterval) {
-        safeClearInterval(state.duelTimerInterval);
-        state.duelTimerInterval = null;
+      if (state.duelTimerRunning) {
+        state.duelRemainingMs = Math.max(0, state.duelDeadline - performance.now());
+        state.duelTimerSec = Math.ceil(state.duelRemainingMs / 1000);
       }
+      clearDuelTimer();
       state.duelTimerRunning = false;
       updateDuelTimerDisplay();
     }
@@ -2738,6 +2768,7 @@ const GameTools = {
       container.querySelectorAll("[data-ngmode]").forEach(btn => {
         btn.onclick = () => {
           Sound.playClick();
+          syncDuelTime();
           stopDuelTimer();
           state.mode = btn.dataset.ngmode;
           state.slipOpen = false;
@@ -2752,6 +2783,7 @@ const GameTools = {
           updateDuelTimerDisplay();
           btnToggleTimer.onclick = () => {
             if (state.duelTimerRunning) {
+              if (syncDuelTime()) return;
               stopDuelTimer();
               Sound.playClick();
             } else {
@@ -2764,15 +2796,17 @@ const GameTools = {
         const btnResetTimer = container.querySelector("#btn-duel-timer-reset");
         if (btnResetTimer) {
           btnResetTimer.onclick = () => {
+            if (syncDuelTime()) return;
             Sound.playClick();
             stopDuelTimer();
             state.duelTimerSec = 180;
+            state.duelRemainingMs = 180000;
             updateDuelTimerDisplay();
           };
         }
 
         const finishDuel = (winnerNum) => {
-          if (state.winner !== null) return;
+          if (state.winner !== null || syncDuelTime()) return;
           stopDuelTimer();
           Sound.playFanfare();
           Sound.hapticMedium();
