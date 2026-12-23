@@ -478,6 +478,16 @@ const GameTools = {
       placedOrder: []
     };
 
+    const keyboardActivated = event => event.detail === 0 && document.activeElement === event.currentTarget;
+    const preventRepeat = event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
+    const focusAfterKeyboard = selector => {
+      const next = selector && container.querySelector(selector);
+      if (!next || next.disabled) return;
+      next.focus({ preventScroll: true });
+      const rect = next.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    };
+
     function getRandomTopic() {
       const item = drawShuffledTopic(game.id, game.presets, state.selectedScene);
       return extractTopicText(item) || "人気の食べ物 (1: 不人気 〜 100: 国民的大人気)";
@@ -848,7 +858,8 @@ const GameTools = {
         }
 
         container.querySelectorAll(".btn-move-up").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", event => {
+            const keyboardFocus = keyboardActivated(event);
             if (state.isOpening) return;
             const idx = parseInt(btn.dataset.idx, 10);
             if (idx > 0) {
@@ -858,12 +869,14 @@ const GameTools = {
               state.placedOrder[idx] = state.placedOrder[idx - 1];
               state.placedOrder[idx - 1] = temp;
               update();
+              if (keyboardFocus) focusAfterKeyboard(`.${idx === 1 ? "btn-move-down" : "btn-move-up"}[data-idx="${idx - 1}"]`);
             }
           });
         });
 
         container.querySelectorAll(".btn-move-down").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", event => {
+            const keyboardFocus = keyboardActivated(event);
             if (state.isOpening) return;
             const idx = parseInt(btn.dataset.idx, 10);
             if (idx < state.placedOrder.length - 1) {
@@ -873,12 +886,16 @@ const GameTools = {
               state.placedOrder[idx] = state.placedOrder[idx + 1];
               state.placedOrder[idx + 1] = temp;
               update();
+              if (keyboardFocus) focusAfterKeyboard(`.${idx === state.placedOrder.length - 2 ? "btn-move-up" : "btn-move-down"}[data-idx="${idx + 1}"]`);
             }
           });
         });
 
+        container.querySelectorAll(".btn-move-up, .btn-move-down").forEach(btn => btn.addEventListener("keydown", preventRepeat));
         const openBtn = container.querySelector("#btn-ito-open-cards");
-        openBtn.addEventListener("click", () => {
+        openBtn.addEventListener("keydown", preventRepeat);
+        openBtn.addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           if (state.isOpening) return;
           stopPeek();
           state.isOpening = true;
@@ -889,7 +906,9 @@ const GameTools = {
           safeSetTimeout(() => {
             state.isOpening = false;
             state.step = "result";
+            const restoreFocus = keyboardFocus && (document.activeElement === document.body || document.activeElement === openBtn);
             update();
+            if (restoreFocus) focusAfterKeyboard("#btn-ito-retry");
           }, 1450);
         });
       } else if (state.step === "result") {
@@ -965,13 +984,17 @@ const GameTools = {
           GameResult.scrollResultIntoView(container.querySelector(".tool-card"));
         }
 
-        container.querySelector("#btn-ito-retry").addEventListener("click", () => {
+        const retryBtn = container.querySelector("#btn-ito-retry");
+        retryBtn.addEventListener("keydown", preventRepeat);
+        retryBtn.addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playClick();
           state.step = "setup";
           state.isOpening = false;
           state.placedOrder = [];
           state.selectedTopic = getRandomTopic();
           update();
+          if (keyboardFocus) focusAfterKeyboard("#btn-start-ito");
         });
       }
     }
