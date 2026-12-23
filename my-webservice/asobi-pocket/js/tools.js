@@ -1256,6 +1256,7 @@ const GameTools = {
     let isExploded = false;
     let timeMode = "normal";
     let rallyCount = 0;
+    let bombDeadline = 0;
     let currentTopic = "";
 
     function getRandomTopic() {
@@ -1374,6 +1375,8 @@ const GameTools = {
         container.querySelector("#btn-start-bomb").addEventListener("click", startBomb);
       } else {
         container.querySelector("#btn-pass-bomb").addEventListener("click", () => {
+          if (!isRunning) return;
+          if (Date.now() >= bombDeadline) { explode(); return; }
           Sound.playClick();
           rallyCount++;
           const numEl = container.querySelector("#rally-count-num");
@@ -1396,6 +1399,7 @@ const GameTools = {
 
       const totalSeconds = Math.floor(Math.random() * (maxS - minS)) + minS;
       const endTime = Date.now() + totalSeconds * 1000;
+      bombDeadline = endTime;
 
       render();
 
