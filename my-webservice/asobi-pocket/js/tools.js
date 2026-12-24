@@ -488,6 +488,16 @@ const GameTools = {
       placedOrder: []
     };
 
+    const keyboardActivated = event => event.detail === 0 && document.activeElement === event.currentTarget;
+    const preventRepeat = event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
+    const focusAfterKeyboard = selector => {
+      const next = selector && container.querySelector(selector);
+      if (!next || next.disabled) return;
+      next.focus({ preventScroll: true });
+      const rect = next.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    };
+
     function getRandomTopic() {
       const item = drawShuffledTopic(game.id, game.presets, state.selectedScene);
       return extractTopicText(item) || "人気の食べ物 (1: 不人気 〜 100: 国民的大人気)";
@@ -867,7 +877,8 @@ const GameTools = {
         }
 
         container.querySelectorAll(".btn-move-up").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", event => {
+            const keyboardFocus = keyboardActivated(event);
             if (state.isOpening) return;
             const idx = parseInt(btn.dataset.idx, 10);
             if (idx > 0) {
@@ -877,12 +888,14 @@ const GameTools = {
               state.placedOrder[idx] = state.placedOrder[idx - 1];
               state.placedOrder[idx - 1] = temp;
               update();
+              if (keyboardFocus) focusAfterKeyboard(`.${idx === 1 ? "btn-move-down" : "btn-move-up"}[data-idx="${idx - 1}"]`);
             }
           });
         });
 
         container.querySelectorAll(".btn-move-down").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", event => {
+            const keyboardFocus = keyboardActivated(event);
             if (state.isOpening) return;
             const idx = parseInt(btn.dataset.idx, 10);
             if (idx < state.placedOrder.length - 1) {
@@ -892,12 +905,16 @@ const GameTools = {
               state.placedOrder[idx] = state.placedOrder[idx + 1];
               state.placedOrder[idx + 1] = temp;
               update();
+              if (keyboardFocus) focusAfterKeyboard(`.${idx === state.placedOrder.length - 2 ? "btn-move-up" : "btn-move-down"}[data-idx="${idx + 1}"]`);
             }
           });
         });
 
+        container.querySelectorAll(".btn-move-up, .btn-move-down").forEach(btn => btn.addEventListener("keydown", preventRepeat));
         const openBtn = container.querySelector("#btn-ito-open-cards");
-        openBtn.addEventListener("click", () => {
+        openBtn.addEventListener("keydown", preventRepeat);
+        openBtn.addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           if (state.isOpening) return;
           stopPeek();
           state.isOpening = true;
@@ -908,7 +925,9 @@ const GameTools = {
           safeSetTimeout(() => {
             state.isOpening = false;
             state.step = "result";
+            const restoreFocus = keyboardFocus && (document.activeElement === document.body || document.activeElement === openBtn);
             update();
+            if (restoreFocus) focusAfterKeyboard("#btn-ito-retry");
           }, 1450);
         });
       } else if (state.step === "result") {
@@ -984,13 +1003,17 @@ const GameTools = {
           GameResult.scrollResultIntoView(container.querySelector(".tool-card"));
         }
 
-        container.querySelector("#btn-ito-retry").addEventListener("click", () => {
+        const retryBtn = container.querySelector("#btn-ito-retry");
+        retryBtn.addEventListener("keydown", preventRepeat);
+        retryBtn.addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playClick();
           state.step = "setup";
           state.isOpening = false;
           state.placedOrder = [];
           state.selectedTopic = getRandomTopic();
           update();
+          if (keyboardFocus) focusAfterKeyboard("#btn-start-ito");
         });
       }
     }
@@ -6037,7 +6060,17 @@ const GameTools = {
       suggestedPrompt: null
     };
 
-    function update() {
+    const keyboardActivated = event => event?.detail === 0 && document.activeElement === event.currentTarget;
+    const preventRepeat = event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
+    const focusKeyboard = selector => {
+      const next = selector && container.querySelector(selector);
+      if (!next) return;
+      next.focus({ preventScroll: true });
+      const rect = next.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    };
+
+    function update(keyboardFocusSelector = "") {
       container.innerHTML = `
         <div class="tool-card">
           <p class="text-sm text-muted text-center mb-3">本当の出来事2つと、嘘の出来事1つを入力してシャッフルします。</p>
@@ -6066,17 +6099,19 @@ const GameTools = {
       `;
 
       if (container.querySelector("#btn-suggest-prompt")) {
-        container.querySelector("#btn-suggest-prompt").addEventListener("click", () => {
+        container.querySelector("#btn-suggest-prompt").addEventListener("click", (event) => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playSelect();
           state.ep1 = container.querySelector("#input-ep1").value;
           state.ep2 = container.querySelector("#input-ep2").value;
           state.ep3 = container.querySelector("#input-ep3").value;
           state.suggestedPrompt = drawShuffledTopic(game.id || "two-truths", promptList);
-          update();
+          update(keyboardFocus ? "#btn-suggest-prompt" : "");
         });
       }
 
-      container.querySelector("#btn-shuffle-truths").addEventListener("click", () => {
+      container.querySelector("#btn-shuffle-truths").addEventListener("click", (event) => {
+        const keyboardFocus = keyboardActivated(event);
         state.ep1 = container.querySelector("#input-ep1").value.trim();
         state.ep2 = container.querySelector("#input-ep2").value.trim();
         state.ep3 = container.querySelector("#input-ep3").value.trim();
@@ -6099,15 +6134,17 @@ const GameTools = {
         }
 
         Sound.playSelect();
-        showRevealed(arr);
+        showRevealed(arr, keyboardFocus ? '.btn-vote-plus[data-idx="0"]' : "");
       });
+      ["#btn-suggest-prompt", "#btn-shuffle-truths"].forEach(selector => container.querySelector(selector)?.addEventListener("keydown", preventRepeat));
+      focusKeyboard(keyboardFocusSelector);
     }
 
-    function showRevealed(items) {
+    function showRevealed(items, initialFocus = "") {
       let revealedAll = false;
       let guessedRight = null;
 
-      function renderBoard() {
+      function renderBoard(keyboardFocusSelector = "") {
         const totalVotes = items.reduce((sum, item) => sum + item.votes, 0);
         const lieIdx = items.findIndex(item => item.isLie);
         const resultSlotHtml = revealedAll && typeof GameResult !== "undefined"
@@ -6141,9 +6178,9 @@ const GameTools = {
                   ${!revealedAll ? `
                     <div class="flex gap-2 justify-center items-center mt-2 flex-wrap">
                       <button class="btn btn-xs btn-outline btn-vote-minus" data-idx="${idx}" ${item.votes === 0 ? "disabled" : ""}>-</button>
-                      <span class="text-xs font-bold">疑い票: ${item.votes}票</span>
+                      <span class="text-xs font-bold">投票数: ${item.votes}票</span>
                       <button class="btn btn-xs btn-secondary btn-vote-plus" data-idx="${idx}">怪しい (+1)</button>
-                      ${!item.opened ? `<button class="btn btn-xs btn-outline btn-check-lie" data-idx="${idx}">これだけ開示</button>` : ''}
+                      ${!item.opened ? `<button class="btn btn-xs btn-outline btn-check-lie" data-idx="${idx}">答えを見る</button>` : ''}
                     </div>
                   ` : ''}
                   ${item.opened ? `
@@ -6161,31 +6198,36 @@ const GameTools = {
               </button>
             ` : ''}
 
-            <button class="btn btn-outline btn-block" id="btn-restart-truths">次の人のエピソードを作成</button>
+            <button class="btn btn-outline btn-block" id="btn-restart-truths">次の人の話を入力</button>
           </div>
         `;
 
         container.querySelectorAll(".btn-vote-plus").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", (event) => {
+            const keyboardFocus = keyboardActivated(event);
             Sound.playClick();
-            items[parseInt(btn.dataset.idx, 10)].votes++;
-            renderBoard();
+            const idx = parseInt(btn.dataset.idx, 10);
+            items[idx].votes++;
+            renderBoard(keyboardFocus ? `.btn-vote-plus[data-idx="${idx}"]` : "");
           });
         });
 
         container.querySelectorAll(".btn-vote-minus").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", (event) => {
+            const keyboardFocus = keyboardActivated(event);
             const idx = parseInt(btn.dataset.idx, 10);
             if (items[idx].votes > 0) {
               Sound.playClick();
               items[idx].votes--;
-              renderBoard();
+              const selector = items[idx].votes ? ".btn-vote-minus" : ".btn-vote-plus";
+              renderBoard(keyboardFocus ? `${selector}[data-idx="${idx}"]` : "");
             }
           });
         });
 
         container.querySelectorAll(".btn-check-lie").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", (event) => {
+            const keyboardFocus = keyboardActivated(event);
             const idx = parseInt(btn.dataset.idx, 10);
             const previouslyOpenedTruths = items.filter(it => it.opened && !it.isLie).length;
             items[idx].opened = true;
@@ -6205,11 +6247,12 @@ const GameTools = {
             } else {
               Sound.playCorrect();
             }
-            renderBoard();
+            renderBoard(keyboardFocus ? (revealedAll ? "#btn-restart-truths" : `.btn-vote-plus[data-idx="${idx}"]`) : "");
           });
         });
 
-        container.querySelector("#btn-reveal-all-truths")?.addEventListener("click", () => {
+        container.querySelector("#btn-reveal-all-truths")?.addEventListener("click", (event) => {
+          const keyboardFocus = keyboardActivated(event);
           revealedAll = true;
           items.forEach(it => { it.opened = true; });
           const maxVotes = Math.max(...items.map(it => it.votes));
@@ -6228,20 +6271,23 @@ const GameTools = {
           } else {
             Sound.playSelect();
           }
-          renderBoard();
+          renderBoard(keyboardFocus ? "#btn-restart-truths" : "");
         });
 
-        container.querySelector("#btn-restart-truths").addEventListener("click", () => {
+        container.querySelector("#btn-restart-truths").addEventListener("click", (event) => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playClick();
           state.ep1 = "";
           state.ep2 = "";
           state.ep3 = "";
           state.suggestedPrompt = null;
-          update();
+          update(keyboardFocus ? "#input-ep1" : "");
         });
+        container.querySelectorAll(".btn-vote-plus, .btn-vote-minus, .btn-check-lie, #btn-reveal-all-truths, #btn-restart-truths").forEach(btn => btn.addEventListener("keydown", preventRepeat));
+        focusKeyboard(keyboardFocusSelector);
       }
 
-      renderBoard();
+      renderBoard(initialFocus);
     }
 
     update();
