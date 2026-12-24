@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 
-  <link rel="stylesheet" href="style.css?v=20261216-game-fixes">
+  <link rel="stylesheet" href="style.css?v=20261224-furigana">
 
   <link rel="stylesheet" href="quality-ui.css">
   <link rel="stylesheet" href="evolution.css?v=20261203-game-nav">
@@ -75,9 +75,9 @@
   <!-- 🔟 ダイナミックアイランド風・フローティングミニタイマー -->
   <div class="dynamic-island-timer hidden" id="dynamic-island-timer" role="status" aria-live="polite">
     <div class="dynamic-island-content">
-      <span class="dynamic-island-title" id="dynamic-island-title">タイマー稼働中</span>
+      <span class="dynamic-island-title" id="dynamic-island-title" data-furigana-ui="タイマー稼働中">タイマー稼働中</span>
       <span class="dynamic-island-time font-mono" id="dynamic-island-time">00:00</span>
-      <button class="dynamic-island-btn" id="dynamic-island-jump" aria-label="ゲームへ戻る">戻る</button>
+      <button class="dynamic-island-btn" id="dynamic-island-jump" aria-label="ゲームへ戻る" data-furigana-ui="戻る">戻る</button>
       <button class="dynamic-island-close" id="dynamic-island-close" aria-label="タイマーを閉じる">×</button>
     </div>
   </div>
@@ -298,7 +298,7 @@
           <span>ルーレットを回す</span>
         </button>
         <button class="btn btn-success btn-lg btn-block mt-2 hidden" id="btn-roulette-go">
-          <span>このゲームで遊ぶ</span> →
+          <span data-furigana-ui="このゲームで遊ぶ">このゲームで遊ぶ</span> →
         </button>
       </div>
     </div>
@@ -326,7 +326,7 @@
     <div class="scoreboard-body">
       <div class="scoreboard-players" id="scoreboard-players-list"></div>
       <div class="scoreboard-add-row mt-2">
-        <button class="btn btn-sm btn-primary btn-block" id="btn-add-player">＋ プレイヤーを追加</button>
+        <button class="btn btn-sm btn-primary btn-block" id="btn-add-player" data-furigana-ui="＋ プレイヤーを追加">＋ プレイヤーを追加</button>
       </div>
     </div>
   </div>
@@ -336,7 +336,7 @@
     <div class="modal-card modal-card-tool">
       <button class="modal-close-btn" id="btn-close-finger-modal" aria-label="閉じる">✕</button>
       <div class="modal-tool-header text-center mb-2">
-        <h3 class="modal-title mt-1" id="finger-modal-title">親決めルーレット</h3>
+        <h3 class="modal-title mt-1" id="finger-modal-title" data-furigana-ui="親決めルーレット">親決めルーレット</h3>
       </div>
       <div id="finger-modal-mount"></div>
     </div>
@@ -358,8 +358,8 @@
     <div class="modal-card modal-card-settings modal-card-menu">
       <div class="menu-drawer-header">
         <div>
-          <h3 class="modal-title" id="settings-modal-title">メニュー・設定</h3>
-          <p class="menu-drawer-sub">便利ツールと表示環境</p>
+          <h3 class="modal-title" id="settings-modal-title" data-furigana-ui="メニュー・設定">メニュー・設定</h3>
+          <p class="menu-drawer-sub" data-furigana-ui="便利ツールと表示環境">便利ツールと表示環境</p>
         </div>
         <button class="modal-close-btn" id="btn-close-settings" aria-label="メニューを閉じる">✕</button>
       </div>
@@ -368,11 +368,11 @@
         <!-- 1. アプリ追加アピールカード（インストール済み時は自動で非表示） -->
         <section class="menu-pwa-card" id="menu-pwa-card" aria-label="ホーム画面への追加案内">
           <div class="menu-pwa-copy">
-            <strong>ホーム画面に追加してアプリ化</strong>
-            <p>1タップですぐ起動。電波がない場所でも遊べます。</p>
+            <strong data-furigana-ui="ホーム画面に追加してアプリ化">ホーム画面に追加してアプリ化</strong>
+            <p data-furigana-ui="1タップですぐ起動。電波がない場所でも遊べます。">1タップですぐ起動。電波がない場所でも遊べます。</p>
           </div>
           <button type="button" class="btn-menu-pwa" id="btn-menu-pwa-install">
-            <span>ホーム画面に追加する</span>
+            <span data-furigana-ui="ホーム画面に追加する">ホーム画面に追加する</span>
             <span aria-hidden="true">↗</span>
           </button>
         </section>
@@ -384,8 +384,8 @@
             <button type="button" class="menu-nav-item menu-game-fav-row" id="btn-menu-game-fav" aria-pressed="false">
               <span class="menu-nav-icon menu-fav-star" id="menu-game-fav-icon" aria-hidden="true">☆</span>
               <span class="menu-nav-text">
-                <strong id="menu-game-fav-title">お気に入りに追加</strong>
-                <span id="menu-game-fav-sub">あとですぐ遊べるように保存</span>
+                <strong id="menu-game-fav-title" data-furigana-ui="お気に入りに追加">お気に入りに追加</strong>
+                <span id="menu-game-fav-sub" data-furigana-ui="あとですぐ遊べるように保存">あとですぐ遊べるように保存</span>
               </span>
             </button>
           </div>
@@ -393,33 +393,33 @@
 
         <!-- 2. 便利ツール -->
         <section class="menu-section" aria-labelledby="menu-sec-tools">
-          <h4 class="menu-section-title" id="menu-sec-tools">便利ツール</h4>
+          <h4 class="menu-section-title" id="menu-sec-tools" data-furigana-ui="便利ツール">便利ツール</h4>
           <div class="menu-nav-list">
             <button type="button" class="menu-nav-item" id="btn-menu-finger">
               <span class="menu-nav-text">
-                <strong>親決めルーレット</strong>
-                <span>指を置いて先攻や親をすぐ決定</span>
+                <strong data-furigana-ui="親決めルーレット">親決めルーレット</strong>
+                <span data-furigana-ui="指を置いて先攻や親をすぐ決定">指を置いて先攻や親をすぐ決定</span>
               </span>
               <span class="menu-nav-arrow" aria-hidden="true">›</span>
             </button>
             <button type="button" class="menu-nav-item" id="btn-menu-batsu">
               <span class="menu-nav-text">
                 <strong>ソフトミッション</strong>
-                <span>パスOKのやさしい罰ゲーム・お題</span>
+                <span data-furigana-ui="パスOKのやさしい罰ゲーム・お題">パスOKのやさしい罰ゲーム・お題</span>
               </span>
               <span class="menu-nav-arrow" aria-hidden="true">›</span>
             </button>
             <button type="button" class="menu-nav-item" id="btn-menu-scoreboard">
               <span class="menu-nav-text">
                 <strong>スコアボード</strong>
-                <span>みんなの得点をまとめて記録</span>
+                <span data-furigana-ui="みんなの得点をまとめて記録">みんなの得点をまとめて記録</span>
               </span>
               <span class="menu-nav-arrow" aria-hidden="true">›</span>
             </button>
             <button type="button" class="menu-nav-item" id="btn-menu-roulette">
               <span class="menu-nav-text">
                 <strong>おまかせルーレット</strong>
-                <span>表示中の遊びからランダムに選ぶ</span>
+                <span data-furigana-ui="表示中の遊びからランダムに選ぶ">表示中の遊びからランダムに選ぶ</span>
               </span>
               <span class="menu-nav-arrow" aria-hidden="true">›</span>
             </button>
@@ -428,13 +428,13 @@
 
         <!-- 3. 表示・音の設定 -->
         <section class="menu-section" aria-labelledby="menu-sec-prefs">
-          <h4 class="menu-section-title" id="menu-sec-prefs">表示・音の設定</h4>
+          <h4 class="menu-section-title" id="menu-sec-prefs" data-furigana-ui="表示・音の設定">表示・音の設定</h4>
           <div class="settings-list">
             <div class="setting-item-row">
               <div class="setting-item-info">
                 <div class="setting-item-text">
-                  <strong>効果音（サウンド） <span class="menu-sound-state" id="menu-sound-status">音なし</span></strong>
-                  <span>初期設定は音なし。操作音やタイマー音を再生</span>
+                  <strong>効果音（サウンド） <span class="menu-sound-state" id="menu-sound-status" data-furigana-ui="音なし">音なし</span></strong>
+                  <span data-furigana-ui="初期設定は音なし。操作音やタイマー音を再生">初期設定は音なし。操作音やタイマー音を再生</span>
                 </div>
               </div>
               <label class="toggle-switch">
@@ -447,7 +447,7 @@
               <div class="setting-item-info">
                 <div class="setting-item-text">
                   <strong>ダークモード</strong>
-                  <span>目に優しい暗い配色に切り替え</span>
+                  <span data-furigana-ui="目に優しい暗い配色に切り替え">目に優しい暗い配色に切り替え</span>
                 </div>
               </div>
               <label class="toggle-switch">
@@ -459,8 +459,8 @@
             <div class="setting-item-row">
               <div class="setting-item-info">
                 <div class="setting-item-text">
-                  <strong>画面の自動消灯防止</strong>
-                  <span>プレイ中に画面が暗くならないようにする</span>
+                  <strong data-furigana-ui="画面の自動消灯防止">画面の自動消灯防止</strong>
+                  <span data-furigana-ui="プレイ中に画面が暗くならないようにする">プレイ中に画面が暗くならないようにする</span>
                 </div>
               </div>
               <label class="toggle-switch">
@@ -472,8 +472,8 @@
             <div class="setting-item-row">
               <div class="setting-item-info">
                 <div class="setting-item-text">
-                  <strong>ふりがなモード（キッズ対応）</strong>
-                  <span>ゲーム名や言葉にふりがなを表示</span>
+                  <strong>ふりがなモード</strong>
+                  <span data-furigana-ui="ゲーム名・遊び方・ゲーム操作にふりがなを表示">ゲーム名・遊び方・ゲーム操作にふりがなを表示</span>
                 </div>
               </div>
               <label class="toggle-switch">
@@ -485,11 +485,11 @@
             <div class="setting-item-row">
               <div class="setting-item-info">
                 <div class="setting-item-text">
-                  <strong>保存データの初期化</strong>
-                  <span>お気に入り・スコア・カスタムお題をリセット</span>
+                  <strong data-furigana-ui="保存データの初期化">保存データの初期化</strong>
+                  <span data-furigana-ui="お気に入り・スコア・カスタムお題をリセット">お気に入り・スコア・カスタムお題をリセット</span>
                 </div>
               </div>
-              <button type="button" class="btn btn-sm btn-danger" id="btn-reset-app-data">初期化</button>
+              <button type="button" class="btn btn-sm btn-danger" id="btn-reset-app-data" data-furigana-ui="初期化">初期化</button>
             </div>
           </div>
         </section>
@@ -603,17 +603,17 @@
   <div class="modal-overlay hidden talk-focus-overlay" id="modal-talk-focus" role="dialog" aria-modal="true" aria-hidden="true" aria-label="トーク集中モード">
     <div class="talk-focus-container">
       <div class="talk-focus-header">
-        <span class="badge badge-warning">トーク集中モード</span>
-        <button class="btn-focus-close" id="btn-close-talk-focus" aria-label="通常表示に戻る">✕ 戻る</button>
+        <span class="badge badge-warning" data-furigana-ui="トーク集中モード">トーク集中モード</span>
+        <button class="btn-focus-close" id="btn-close-talk-focus" aria-label="通常表示に戻る" data-furigana-ui="✕ 戻る">✕ 戻る</button>
       </div>
       <div class="talk-focus-body">
-        <div class="talk-focus-topic-tag">現在のお題</div>
+        <div class="talk-focus-topic-tag" data-furigana-ui="現在のお題">現在のお題</div>
         <p class="talk-focus-topic-text" id="talk-focus-topic">お題がここに表示されます</p>
         <div class="talk-focus-timer font-mono" id="talk-focus-timer">03:00</div>
-        <p class="talk-focus-hint">スマホを机の真ん中に置いて、みんなの顔を見て話しましょう</p>
+        <p class="talk-focus-hint" data-furigana-ui="スマホを机の真ん中に置いて、みんなの顔を見て話しましょう">スマホを机の真ん中に置いて、みんなの顔を見て話しましょう</p>
       </div>
       <div class="talk-focus-footer">
-        <button class="btn btn-outline btn-lg text-white" id="btn-focus-toggle-timer">タイマー開始 / 一時停止</button>
+        <button class="btn btn-outline btn-lg text-white" id="btn-focus-toggle-timer" data-furigana-choices="一時停止" data-furigana-ui="タイマー開始 / 一時停止">タイマー開始 / 一時停止</button>
       </div>
     </div>
   </div>
@@ -741,13 +741,15 @@
   <script defer src="data/article-topics.js"></script>
   <script defer src="js/audio.js"></script>
   <script defer src="js/confetti.js"></script>
-  <script defer src="js/game-result.js"></script>
-  <script defer src="js/toast.js"></script>
-  <script defer src="js/tools.js?v=20261224-ngword-keyboard"></script>
-  <script defer src="js/quality/data-contract.js?v=20261224-content-seo"></script>
-  <script defer src="js/quality/tool-fixes.js?v=20261224-range-names"></script>
-  <script defer src="js/app.js?v=20261223-topic-index"></script>
-  <script defer src="js/quality/product-ux.js?v=20261217-scoreboard-retention"></script>
+  <script defer src="js/game-result.js?v=20261224-furigana"></script>
+  <script defer src="js/toast.js?v=20261224-furigana"></script>
+  <script defer src="js/tools.js?v=20261224-furigana"></script>
+  <script defer src="js/quality/data-contract.js?v=20261224-furigana"></script>
+  <script defer src="js/quality/tool-fixes.js?v=20261224-furigana"></script>
+  <script defer src="data/furigana.js?v=20261224-furigana"></script>
+  <script defer src="js/furigana.js?v=20261224-furigana"></script>
+  <script defer src="js/app.js?v=20261224-furigana"></script>
+  <script defer src="js/quality/product-ux.js?v=20261224-furigana"></script>
   <script defer src="js/evolution.js"></script>
 
   <!-- Service Worker 登録 -->

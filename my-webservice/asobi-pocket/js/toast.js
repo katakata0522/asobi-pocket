@@ -28,12 +28,17 @@ class ToastManager {
     }
   }
 
-  show(message, type = "info", duration = 2800) {
+  show(message, type = "info", duration = 2800, options) {
     this.init();
 
     const toast = document.createElement("div");
     toast.className = `toast-bubble toast-${type}`;
     toast.textContent = message;
+    if (options?.furigana === "fixed" && typeof message === "string") {
+      toast.dataset.furiganaUi = message;
+    } else if (options?.furigana === "finger-result") {
+      toast.dataset.furiganaPattern = "finger-result";
+    }
 
     this.container.appendChild(toast);
 
@@ -53,9 +58,9 @@ class ToastManager {
     }, duration);
   }
 
-  success(msg) { this.show(msg, "success"); }
-  info(msg) { this.show(msg, "info"); }
-  warning(msg) { this.show(msg, "warning"); }
+  success(msg, options) { this.show(msg, "success", 2800, options); }
+  info(msg, options) { this.show(msg, "info", 2800, options); }
+  warning(msg, options) { this.show(msg, "warning", 2800, options); }
 }
 
 const Toast = new ToastManager();

@@ -24,7 +24,7 @@ test('ふりがな切替は記録と入力途中の言葉を保持する', async
   await field.fill('すいか');
   await expect(rubies(page)).toHaveCount(0);
   await toggleFurigana(page);
-  await expect(rubies(page)).toHaveText(['しばりしりとり', 'しばりしりとり']);
+  await expect(rubies(page)).toHaveText(['しば', 'そくし', 'しば', 'そくし']);
   await expect(page.locator('#chain-word-list')).toHaveText('りす');
   await expect(field).toBeVisible();
   await expect(field).toHaveValue('すいか');
@@ -42,9 +42,9 @@ test('ふりがな切替は選択中のタブを保持し、切替は再訪時�
   await toggleFurigana(page);
   await expect(rules).toHaveClass(/\bactive\b/);
   await expect(page.locator('#pane-rules')).toBeVisible();
-  await expect(rubies(page)).toHaveCount(2);
+  await expect(rubies(page)).toHaveText(['しば', 'そくし', 'しば', 'そくし']);
   await page.reload();
-  await expect(rubies(page)).toHaveCount(2);
+  await expect(rubies(page)).toHaveText(['しば', 'そくし', 'しば', 'そくし']);
 });
 
 test('ふりがな切替は稼働中の時計を初期化せず、時間切れは一度だけ', async ({ page }) => {
@@ -57,5 +57,25 @@ test('ふりがな切替は稼働中の時計を初期化せず、時間切れ�
   await expect(page.locator('[data-timer-sec="10"]')).toHaveClass(/\bactive\b/);
   await page.clock.runFor(10000);
   await expect(page.locator('#tool-mount-point .result-stage')).toHaveCount(1);
-  await expect(page.locator('#tool-mount-point .result-subline')).toHaveText('制限時間（10秒）オーバーでアウト');
+  const resultText = page.locator('#tool-mount-point .result-subline');
+  await expect(resultText.locator('rt').first()).toBeAttached();
+  await expect.poll(() => resultText.evaluate(el => window.AsobiFurigana.baseText(el))).toBe('制限時間（10秒）オーバーでアウト');
+});
+
+
+test('固定ルールと操作ラベルの読みを切り替えても文言同期は停止しない', async ({ page }) => {
+  await page.goto('./?asobi_test=1#game/ito');
+  const rules = page.locator('.detail-tab-btn[data-tab="rules"]');
+  await rules.click();
+  const original = await page.locator('#pane-rules .step-title').allTextContents();
+  await toggleFurigana(page);
+  await expect(page.locator('#pane-rules .step-title rt').first()).toBeVisible();
+  const base = await page.locator('#pane-rules .step-title').evaluateAll(nodes => nodes.map(node => window.AsobiFurigana.baseText(node)));
+  expect(base).toEqual(original);
+  const custom = page.locator('#btn-open-topic-custom');
+  await expect(custom.locator('rt').first()).toBeAttached();
+  expect(await custom.evaluate(node => window.AsobiFurigana.baseText(node))).toBe('お題を追加・管理する');
+  await toggleFurigana(page);
+  await expect(custom).toHaveText('お題を追加・管理する');
+  await expect(page.locator('#pane-rules .step-title')).toHaveText(original);
 });

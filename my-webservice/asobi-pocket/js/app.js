@@ -409,7 +409,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     removePlayer(index) {
       if (this.players.length <= 1) {
-        Toast.warning("プレイヤーは1人以上必要です");
+        Toast.warning("プレイヤーは1人以上必要です", { furigana: "fixed" });
         return;
       }
       this.players.splice(index, 1);
@@ -650,7 +650,7 @@ document.addEventListener("DOMContentLoaded", () => {
           },
           onFinish: () => {
             if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
-            Toast.warning("トークタイム終了です");
+            Toast.warning("トークタイム終了です", { furigana: "fixed" });
             this.updateDisplay();
           }
         });
@@ -824,6 +824,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const shortTitles = { "ito": "ito（価値観）", "katakana-ban": "カタカナ禁止", "asa-sore": "朝までそれ正解", "rhythm-box": "リズムボックス", "indian-poker": "インディアンポーカー", "finger-roulette": "指置きルーレット", "duel-reflex": "反射神経対決", "duel-mash": "連打パワーバトル", "duel-color": "カラー早見分け", "bomb-timer": "爆弾タイマー", "ng-word": "NGワードゲーム" };
     const title = compact ? (shortTitles[game.id] || game.title.replace(/\s*[（(].*$/u, "").trim()) : game.title;
     if (state.kidsMode && game.ruby) {
+      const reviewed = window.AsobiFurigana?.titleHtml(title);
+      if (reviewed) return reviewed;
       return `<ruby class="game-title-ruby">${escapeHTML(title)}<rt>${escapeHTML(game.ruby)}</rt></ruby>`;
     }
     return escapeHTML(title);
@@ -861,6 +863,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // DOM要素
   const viewHome = document.getElementById("view-home");
   const viewDetail = document.getElementById("view-detail");
+  window.AsobiFurigana?.init(document.body, state.kidsMode);
   const gamesGrid = document.getElementById("games-grid");
   const spotlightSection = document.getElementById("topic-spotlight");
   const emptyState = document.getElementById("empty-state");
@@ -1125,6 +1128,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const ask = typeof GameResult !== "undefined" && typeof GameResult.confirmAction === "function"
       ? GameResult.confirmAction({
           title: "進行中のゲームを終了しますか？",
+                  furigana: { title: true, message: true, confirm: true, cancel: true },
           message: "進行中のゲームを終了して別の画面に移ります。今の状態はリセットされます。",
           confirmLabel: "終了して移動",
           cancelLabel: "ゲームを続ける",
@@ -1151,8 +1155,8 @@ document.addEventListener("DOMContentLoaded", () => {
     hub.className = "duel-hub";
     hub.setAttribute("aria-labelledby", "duel-hub-title");
     hub.innerHTML = `<div class="duel-hub-head">
-        <h2 id="duel-hub-title" tabindex="-1">2人で対決</h2>
-        <span class="duel-hub-note">1台のスマホを挟んで即勝負</span>
+        <h2 id="duel-hub-title" tabindex="-1" data-furigana-ui="2人で対決">2人で対決</h2>
+        <span class="duel-hub-note" data-furigana-ui="1台のスマホを挟んで即勝負">1台のスマホを挟んで即勝負</span>
       </div>
       <div class="duel-mode-list">${games.map(game => {
         const mode = duelModes.get(game.id);
@@ -1337,13 +1341,15 @@ document.addEventListener("DOMContentLoaded", () => {
         <p class="classic-rule-desc">${escapeHTML(game.catchphrase || game.overview || "")}</p>
         <div class="classic-rule-action">
           <span class="btn-classic-rule-view">
-            ルールを見る <span aria-hidden="true">↗</span>
+            <span data-furigana-ui="ルールを見る">ルールを見る</span> <span aria-hidden="true">↗</span>
           </span>
         </div>
       </div>
     `).join("");
 
     grid.querySelectorAll(".classic-rule-card").forEach(card => {
+      const game = state.games.find(item => item.id === card.dataset.id);
+      if (game) window.AsobiFurigana?.markFixedLabel(card.querySelector(".classic-rule-title"), game.title, game.ruby);
       card.addEventListener("click", () => {
         const gameId = card.dataset.id;
         if (gameId) {
@@ -1420,7 +1426,12 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     currentSpotlightKey = pick.key;
-    if (spotlightGameEl) spotlightGameEl.textContent = pick.gameLabel;
+    if (spotlightGameEl) {
+      window.AsobiFurigana?.clearFixedLabel(spotlightGameEl);
+      spotlightGameEl.textContent = pick.gameLabel;
+      const game = state.games.find(item => item.id === pick.gameId);
+      window.AsobiFurigana?.markFixedLabel(spotlightGameEl, pick.gameLabel, game?.ruby);
+    }
     if (spotlightPromptEl) spotlightPromptEl.textContent = pick.prompt;
     if (spotlightPlayLink) {
       const spotlightQuery = Number.isInteger(pick.presetIndex) ? `?spotlight=${pick.presetIndex}` : "";
@@ -1574,6 +1585,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const resultCatch = document.getElementById("roulette-result-catch");
       const btnGoGame = document.getElementById("btn-roulette-go");
 
+      window.AsobiFurigana?.clearFixedLabel(resultTitle);
+      window.AsobiFurigana?.clearFixedLabel(resultCatch);
       btnSpinRoulette.disabled = true;
       resultBox.classList.add("spinning");
 
@@ -1596,6 +1609,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (count >= maxCount) {
           clearInterval(interval);
           resultBox.classList.remove("spinning");
+          window.AsobiFurigana?.markFixedLabel(resultTitle, randomGame.title, randomGame.ruby);
+          window.AsobiFurigana?.markFixedLabel(resultCatch, randomGame.catchphrase);
           Sound.playFanfare();
           Confetti.burst(80);
           btnSpinRoulette.disabled = false;
@@ -1685,8 +1700,12 @@ document.addEventListener("DOMContentLoaded", () => {
       conciergeResRank.classList.toggle("is-best", entry.matchTier === "best" && index === 0);
     }
 
+    window.AsobiFurigana?.clearFixedLabel(conciergeResTitle);
+    window.AsobiFurigana?.clearFixedLabel(conciergeResCatch);
     conciergeResTitle.textContent = game.title;
     conciergeResCatch.textContent = game.catchphrase || "";
+    window.AsobiFurigana?.markFixedLabel(conciergeResTitle, game.title, game.ruby);
+    window.AsobiFurigana?.markFixedLabel(conciergeResCatch, game.catchphrase || "");
 
     if (conciergeResReason) {
       conciergeResReason.textContent = entry.reason || "";
@@ -2023,16 +2042,16 @@ document.addEventListener("DOMContentLoaded", () => {
         <nav class="detail-nav-bar" aria-label="詳細ナビゲーション">
           <button class="btn-nav-back" id="btn-back-home" aria-label="ゲーム一覧に戻る">
             <svg class="ui-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg>
-            <span>ゲーム一覧</span>
+            <span data-furigana-ui="ゲーム一覧">ゲーム一覧</span>
           </button>
-          ${hasTool ? '<button type="button" class="btn-nav-back btn-resume-game" id="btn-resume-game">遊びに戻る</button>' : ''}
+          ${hasTool ? '<button type="button" class="btn-nav-back btn-resume-game" id="btn-resume-game" data-furigana-ui="遊びに戻る">遊びに戻る</button>' : ''}
           <div class="detail-nav-title">
             <span class="nav-name">${renderGameTitle(game)}</span>
           </div>
           <div class="detail-nav-right">
             <button class="btn-compact-share" id="detail-share-btn" aria-label="この遊びを共有する" title="友達に共有する">
               <svg class="ui-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9.5M6.5 6.5L10 3l3.5 3.5"/><path d="M4.5 11.5v4a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>
-              <span class="share-btn-label">共有</span>
+              <span class="share-btn-label" data-furigana-ui="共有">共有</span>
             </button>
             <button class="btn-detail-menu" id="btn-detail-menu" aria-label="メニューと設定を開く" aria-haspopup="dialog" aria-controls="modal-settings" title="メニュー・設定">
               <svg class="ui-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"/></svg>
@@ -2057,7 +2076,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="detail-tabs-bar">
           ${hasTool ? `
             <button class="detail-tab-btn ${state.activeTab === 'tool' ? 'active' : ''}" data-tab="tool">
-              <span>遊ぶ</span>
+              <span data-furigana-ui="遊ぶ">遊ぶ</span>
             </button>
           ` : ''}
           <button class="detail-tab-btn ${state.activeTab === 'rules' ? 'active' : ''}" data-tab="rules">
@@ -2065,7 +2084,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </button>
           ${game.presets && game.presets.length > 0 ? `
             <button class="detail-tab-btn ${state.activeTab === 'presets' ? 'active' : ''}" data-tab="presets">
-              <span>お題 (${totalPresets})</span>
+              <span data-furigana-pattern="topic-count">お題 (${totalPresets})</span>
             </button>
           ` : ''}
         </div>
@@ -2090,7 +2109,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
 
                 <div class="rules-flow-block">
-                  <h4 class="rules-sub-heading">遊び方の流れ</h4>
+                  <h4 class="rules-sub-heading" data-furigana-ui="遊び方の流れ">遊び方の流れ</h4>
                   <ol class="rules-step-list rules-timeline">
                     ${game.rules.map(r => `
                       <li class="rule-step-item">
@@ -2106,7 +2125,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 ${game.tips && game.tips.length > 0 ? `
                   <div class="rules-tips-note">
-                    <h4 class="rules-sub-heading">楽しむコツ</h4>
+                    <h4 class="rules-sub-heading" data-furigana-ui="楽しむコツ">楽しむコツ</h4>
                     <ul class="tips-list">
                       ${game.tips.map(t => `<li>${escapeHTML(t)}</li>`).join('')}
                     </ul>
@@ -2124,15 +2143,15 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="tab-pane ${state.activeTab === 'presets' ? 'active' : ''}" id="pane-presets">
               <div class="presets-section">
                 <div class="presets-header-bar">
-                  <h3 class="section-title">お題</h3>
-                  <button class="btn btn-sm btn-outline" id="btn-open-topic-custom" aria-expanded="false" aria-controls="custom-topic-editor">お題を追加・管理する</button>
+                  <h3 class="section-title" data-furigana-ui="お題">お題</h3>
+                  <button class="btn btn-sm btn-outline" id="btn-open-topic-custom" aria-expanded="false" aria-controls="custom-topic-editor" data-furigana-ui="お題を追加・管理する">お題を追加・管理する</button>
                 </div>
                 <div id="custom-topic-editor" class="section-box mt-3 hidden">
                   <label for="custom-topic-text">${game.id === "sea-turtle" ? "自作問題の問題文" : "自分たちのお題"}（この端末に保存）</label>
                   <form id="custom-topic-form" class="mt-2">
                     <input id="custom-topic-text" class="search-input-field" maxlength="${game.id === 'sea-turtle' ? 1000 : 160}" required placeholder="${game.id === 'sea-turtle' ? 'みんなに読んでもらう問題文' : game.id === 'word-wolf' ? '例：トンボ / チョウ' : '例：旅行に持っていきたいもの'}">
-                    ${game.id === "sea-turtle" ? '<label for="custom-topic-answer">真相（出題者用）</label><textarea id="custom-topic-answer" class="search-input-field" maxlength="1500" required></textarea>' : ''}
-                    <button class="btn btn-primary mt-2" type="submit">保存</button>
+                    ${game.id === "sea-turtle" ? '<label for="custom-topic-answer" data-furigana-ui="真相（出題者用）">真相（出題者用）</label><textarea id="custom-topic-answer" class="search-input-field" maxlength="1500" required></textarea>' : ''}
+                    <button class="btn btn-primary mt-2" type="submit" data-furigana-ui="保存">保存</button>
                   </form>
                 </div>
 
@@ -2142,7 +2161,7 @@ document.addEventListener("DOMContentLoaded", () => {
                       <span class="preset-tag preset-tag-custom">オリジナル</span>
                       <div class="preset-text">${escapeHTML(typeof c === "string" ? c : c.question)}</div>
                       ${game.id === "sea-turtle" ? `<button class="btn btn-sm btn-outline" data-edit-quiz="${idx}">${typeof c === "string" ? "真相を追加して出題できるようにする" : "問題を編集"}</button>` : ''}
-                      <button class="btn btn-sm btn-outline" data-remove-topic="${idx}" aria-label="追加したお題を削除">削除</button>
+                      <button class="btn btn-sm btn-outline" data-remove-topic="${idx}" aria-label="追加したお題を削除" data-furigana-ui="削除">削除</button>
                     </div>
                   `).join('')}
 
@@ -2175,10 +2194,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 ${game.seoSlug ? `
                   <div class="section-box mt-4 seo-link-banner">
                     <div class="seo-banner-header">
-                      <span class="seo-banner-tag">まとめ記事</span>
+                      <span class="seo-banner-tag" data-furigana-ui="まとめ記事">まとめ記事</span>
                       <h4 class="seo-banner-title">『${escapeHTML(game.title)}』のお題・遊び方ガイド</h4>
                     </div>
-                    <p class="seo-banner-desc">シーン別のお題やアレンジ例をまとめています。</p>
+                    <p class="seo-banner-desc" data-furigana-ui="シーン別のお題やアレンジ例をまとめています。">シーン別のお題やアレンジ例をまとめています。</p>
                     <a href="${game.seoSlug}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-block mt-2">
                       ガイドを読む ↗
                     </a>
@@ -2192,7 +2211,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         <!-- 関連するおすすめゲーム -->
         <div class="detail-recommend-section">
-          <h3 class="recommend-title">次に遊ぶなら</h3>
+          <h3 class="recommend-title" data-furigana-ui="次に遊ぶなら">次に遊ぶなら</h3>
           <div class="recommend-grid" id="recommend-grid"></div>
         </div>
       </div>
@@ -2228,12 +2247,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const answer = viewDetail.querySelector('#custom-topic-answer');
       const topic = answer ? {question: input.value, answer: answer.value} : input.value;
       if (game.id === "word-wolf" && !customWolfPair(input.value)) {
-        Toast.warning("異なる2つのお題を「 / 」で区切ってください");
+        Toast.warning("異なる2つのお題を「 / 」で区切ってください", { furigana: "fixed" });
         input.focus();
         return;
       }
       if (answer && (!input.value.trim() || !answer.value.trim())) {
-        Toast.warning("問題文と真相を入力してください");
+        Toast.warning("問題文と真相を入力してください", { furigana: "fixed" });
         (input.value.trim() ? answer : input).focus();
         return;
       }
@@ -2241,10 +2260,10 @@ document.addEventListener("DOMContentLoaded", () => {
         state.activeTab = 'presets';
         cleanupActiveTool();
         showGameDetail(game, 'presets');
-        Toast.success('お題を保存しました');
+        Toast.success('お題を保存しました', { furigana: "fixed" });
         viewDetail.querySelector('#btn-open-topic-custom')?.focus();
       } else if (editingQuiz !== null) {
-        Toast.warning('他のタブでお題が更新されたため、保存を中止しました。入力内容は残っています。');
+        Toast.warning('他のタブでお題が更新されたため、保存を中止しました。入力内容は残っています。', { furigana: "fixed" });
       }
     });
     viewDetail.querySelectorAll('[data-remove-topic]').forEach(button => button.addEventListener('click', () => {
@@ -2420,6 +2439,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <span class="rec-meta">${escapeHTML(formatPlayersText(rec))} · ${escapeHTML(rec.duration)}</span>
         </div>
       `;
+      window.AsobiFurigana?.markFixedLabel(rCard.querySelector(".rec-title"), rec.title, rec.ruby);
       rCard.addEventListener("click", () => {
         Sound.playSelect();
         navigateToGame(rec.id);
@@ -2549,7 +2569,7 @@ document.addEventListener("DOMContentLoaded", () => {
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === "accepted") {
-        Toast.success("アプリのインストールを開始しました");
+        Toast.success("アプリのインストールを開始しました", { furigana: "fixed" });
         if (pwaInstallBanner) pwaInstallBanner.classList.add("hidden");
         if (menuPwaCard) menuPwaCard.classList.add("hidden");
       }
@@ -2692,6 +2712,7 @@ document.addEventListener("DOMContentLoaded", () => {
       Sound.playClick();
       state.kidsMode = e.target.checked;
       Storage.set("asobi_kids_mode", state.kidsMode);
+      window.AsobiFurigana?.setEnabled(state.kidsMode);
       renderGrid();
       const game = state.games.find(g => g.id === state.activeGameId);
       if (game) {
@@ -2740,6 +2761,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const ok = typeof GameResult !== "undefined" && typeof GameResult.confirmAction === "function"
         ? await GameResult.confirmAction({
             title: "保存データを初期化しますか？",
+                  furigana: { title: true, message: true, confirm: true, cancel: true },
             message: "お気に入り、プレイ履歴、スタンプラリー、カスタムお題など、すべての保存データを初期化します。",
             confirmLabel: "初期化する",
             cancelLabel: "キャンセル",
@@ -2756,7 +2778,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
         keysToRemove.forEach(k => localStorage.removeItem(k));
-        Toast.success("すべてのデータを初期化しました。再読み込みします...");
+        Toast.success("すべてのデータを初期化しました。再読み込みします...", { furigana: "fixed" });
         setTimeout(() => {
           window.location.reload();
         }, 1000);
@@ -2804,6 +2826,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const ok = typeof GameResult !== "undefined" && typeof GameResult.confirmAction === "function"
         ? await GameResult.confirmAction({
             title: "スコアをリセットしますか？",
+                  furigana: { title: true, message: true, confirm: true, cancel: true },
             message: "全員のスコアを0点に戻します。",
             confirmLabel: "リセットする",
             cancelLabel: "キャンセル",
@@ -2985,10 +3008,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // オフライン / オンライン検知 & SW更新監視
   // ==========================================
   window.addEventListener("offline", () => {
-    Toast.warning("オフラインになりました（そのまま遊べます）");
+    Toast.warning("オフラインになりました（そのまま遊べます）", { furigana: "fixed" });
   });
   window.addEventListener("online", () => {
-    Toast.success("オンラインに復帰しました");
+    Toast.success("オンラインに復帰しました", { furigana: "fixed" });
   });
 
   if ("serviceWorker" in navigator) {

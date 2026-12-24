@@ -346,20 +346,20 @@
         container.innerHTML = `
           <div class="tool-card text-center batsu-card">
             <h3 class="tool-title">ソフトミッションルーレット</h3>
-            <p class="text-sub text-sm mb-2">飲酒・痛み・暴露なし。嫌なら理由を言わずパスできます。</p>
+            <p class="text-sub text-sm mb-2" data-furigana-ui="飲酒・痛み・暴露なし。嫌なら理由を言わずパスできます。">飲酒・痛み・暴露なし。嫌なら理由を言わずパスできます。</p>
             <div class="gacha-cat-filters" aria-label="ミッションカテゴリ">
-              ${categories.map((category) => `<button class="btn-filter-tag ${selectedCategory === category ? "active" : ""}" data-batsu-category="${escapeMarkup(category)}">${category === "all" ? "すべて" : escapeMarkup(category)}</button>`).join("")}
+              ${categories.map((category) => `<button class="btn-filter-tag ${selectedCategory === category ? "active" : ""}" data-batsu-category="${escapeMarkup(category)}" data-furigana-choices="声・言い方|演技|言葉・発想">${category === "all" ? "すべて" : escapeMarkup(category)}</button>`).join("")}
             </div>
             <div class="batsu-mission-box my-4" id="batsu-box" aria-live="polite">
-              <span class="batsu-badge">${escapeMarkup(current.category)}</span>
+              <span class="batsu-badge" data-furigana-choices="声・言い方|演技|言葉・発想">${escapeMarkup(current.category)}</span>
               <div class="batsu-text" id="batsu-text">${escapeMarkup(current.text)}</div>
             </div>
             <div class="batsu-actions">
-              <button class="btn btn-danger btn-lg btn-block pulse-scale" id="btn-spin-batsu">ルーレットを回す</button>
-              <button class="btn btn-outline btn-block mt-2" id="btn-batsu-pass">これはパス・引き直す</button>
-              <button class="btn btn-success btn-block mt-2" id="btn-batsu-done">ミッション達成</button>
+              <button class="btn btn-danger btn-lg btn-block pulse-scale" id="btn-spin-batsu" data-furigana-choices="ルーレットを回す">ルーレットを回す</button>
+              <button class="btn btn-outline btn-block mt-2" id="btn-batsu-pass" data-furigana-choices="これはパス・引き直す">これはパス・引き直す</button>
+              <button class="btn btn-success btn-block mt-2" id="btn-batsu-done" data-furigana-choices="ミッション達成">ミッション達成</button>
             </div>
-            <p class="text-xs text-sub mt-3">パスに理由は不要です。本人の意思とその場のルールを優先してください。</p>
+            <p class="text-xs text-sub mt-3" data-furigana-ui="パスに理由は不要です。本人の意思とその場のルールを優先してください。">パスに理由は不要です。本人の意思とその場のルールを優先してください。</p>
           </div>`;
 
         container.querySelectorAll("[data-batsu-category]").forEach((button) => {
@@ -461,13 +461,13 @@
 
   const syncDynamicPublicCopy = () => {
     const topicManagerButton = document.querySelector("#btn-open-topic-custom");
-    if (topicManagerButton && topicManagerButton.textContent !== "お題を追加・管理する") {
+    if (topicManagerButton && (window.AsobiFurigana?.baseText(topicManagerButton) ?? topicManagerButton.textContent) !== "お題を追加・管理する") {
       topicManagerButton.textContent = "お題を追加・管理する";
     }
 
     if (location.hash === "#game/twenty-questions") {
       const historyTitle = document.querySelector("#tool-mount-point .history-list h4");
-      if (historyTitle && historyTitle.textContent !== "回答履歴:") historyTitle.textContent = "回答履歴:";
+      if (historyTitle && (window.AsobiFurigana?.baseText(historyTitle) ?? historyTitle.textContent) !== "回答履歴:") historyTitle.textContent = "回答履歴:";
     }
   };
 
@@ -524,7 +524,7 @@
       }
     } catch (error) {
       if (error?.name !== "AbortError" && typeof Toast !== "undefined") {
-        Toast.warning("共有できませんでした");
+        Toast.warning("共有できませんでした", { furigana: "fixed" });
       }
     }
   }, true);

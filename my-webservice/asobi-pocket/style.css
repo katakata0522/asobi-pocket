@@ -4851,3 +4851,11 @@ html.dark-mode .rhythm-display-box {
   min-height: 44px;
 }
 .table-seat input { min-width: 0; width: 65%; font: inherit; }
+
+/* Furigana only affects annotated text, not the OFF mode. */
+.furigana-annotated { line-height: 2.05; }
+ruby[data-furigana-owned] { ruby-position: over; }
+ruby[data-furigana-owned] > rt { font-size: 0.55em; line-height: 1; letter-spacing: normal; }
+
+.furigana-mode-enabled #pane-rules .step-content { min-width: 0; overflow-wrap: anywhere; }
+button ruby[data-furigana-owned], [role="button"] ruby[data-furigana-owned] { pointer-events: none; }
