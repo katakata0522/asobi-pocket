@@ -1258,6 +1258,7 @@ const GameTools = {
     let isExploded = false;
     let timeMode = "normal";
     let rallyCount = 0;
+    let bombDeadline = 0;
     let currentTopic = "";
 
     function getRandomTopic() {
@@ -1376,6 +1377,8 @@ const GameTools = {
         container.querySelector("#btn-start-bomb").addEventListener("click", startBomb);
       } else {
         container.querySelector("#btn-pass-bomb").addEventListener("click", () => {
+          if (!isRunning) return;
+          if (Date.now() >= bombDeadline) { explode(); return; }
           Sound.playClick();
           rallyCount++;
           const numEl = container.querySelector("#rally-count-num");
@@ -1398,6 +1401,7 @@ const GameTools = {
 
       const totalSeconds = Math.floor(Math.random() * (maxS - minS)) + minS;
       const endTime = Date.now() + totalSeconds * 1000;
+      bombDeadline = endTime;
 
       render();
 
@@ -1631,6 +1635,12 @@ const GameTools = {
         </div>
       `;
 
+      const finishIfExpired = () => {
+        if (!kataTimer.isRunning || kataTimer.remaining > 0) return false;
+        kataTimer.tick();
+        return true;
+      };
+
       const ensureTimerRunning = () => {
         if (!kataTimer.isRunning && kataTimer.remaining === 60) {
           kataTimer.start();
@@ -1644,6 +1654,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-kata-correct").addEventListener("click", () => {
+        if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playCorrect();
         score++;
@@ -1654,6 +1665,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-kata-fail").addEventListener("click", () => {
+        if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playWrong();
         foulCount++;
@@ -1665,6 +1677,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-kata-pass").addEventListener("click", () => {
+        if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playClick();
         nextWord();
@@ -1713,7 +1726,17 @@ const GameTools = {
   // 5. 究極の2択 ＆ トークガチャ
   // ===================================================
   renderTwoChoices(container, game) {
-    let currentItem = drawShuffledTopic(game.id, game.presets);
+    const drawChoice = () => {
+      const items = getActiveTopicsForGame(game.id, game.presets);
+      const deckId = game.id + "_all";
+      const signature = JSON.stringify(items);
+      if (savedTextDeckSignatures.get(deckId) !== signature) {
+        DeckManager.reset(deckId);
+        savedTextDeckSignatures.set(deckId, signature);
+      }
+      return DeckManager.getNext(deckId, items);
+    };
+    let currentItem = drawChoice();
     let state = {
       votesA: 0,
       votesB: 0,
@@ -1778,7 +1801,8 @@ const GameTools = {
     }
 
     function render() {
-      const item = currentItem || { a: "選択肢A", b: "選択肢B" };
+      const raw = currentItem || { a: "選択肢A", b: "選択肢B" };
+      const item = typeof raw === "string" ? { text: raw } : raw;
       let aText = item.a;
       let bText = item.b;
       if (!aText && item.text) {
@@ -1937,13 +1961,14 @@ const GameTools = {
       container.querySelector("#btn-next-choice").addEventListener("click", () => {
         stopCountdown();
         Sound.playClick();
-        currentItem = drawShuffledTopic(game.id, game.presets);
+        currentItem = drawChoice();
         state.votesA = 0;
         state.votesB = 0;
         state.selectedSide = null;
         state.decided = false;
         render();
       });
+      if (state.countingDown) updateCountdownDisplay();
     }
 
     render();
@@ -1961,6 +1986,7 @@ const GameTools = {
     let showAnswer = false;
     let solved = false;
     let openedHints = new Set();
+    const usedHints = new Set();
 
     function render() {
       const q = presets[currentIndex] || { title: "お題なし", question: "お題がありません", hints: [], answer: "" };
@@ -1974,7 +2000,7 @@ const GameTools = {
             subtitle: `問題「${q.title || "自作問題"}」をクリア`,
             metrics: [
               { label: "問題番号", value: `${currentIndex + 1} / ${presets.length}` },
-              { label: "使ったヒント", value: `${openedHints.size}個` }
+              { label: "使ったヒント", value: `${usedHints.size}個` }
             ],
             actionsHtml: `<button class="btn btn-primary btn-block" id="btn-sea-next-solved">次の問題へ進む</button>`
           })
@@ -2078,6 +2104,7 @@ const GameTools = {
             openedHints.delete(hIdx);
           } else {
             openedHints.add(hIdx);
+            usedHints.add(hIdx);
             Sound.playClick();
           }
           render();
@@ -2111,6 +2138,7 @@ const GameTools = {
         showAnswer = false;
         solved = false;
         openedHints.clear();
+        usedHints.clear();
         render();
       };
 
@@ -2120,6 +2148,7 @@ const GameTools = {
         showAnswer = false;
         solved = false;
         openedHints.clear();
+        usedHints.clear();
         render();
       });
 
@@ -3858,7 +3887,7 @@ const GameTools = {
                 className: "duel-result-card",
                 eyebrow: "勝負決着",
                 title: `PLAYER ${winnerNum} の勝利`,
-                subtitle: "5問先取で決着がつきました",
+                subtitle: "5点先取で決着がつきました",
                 metrics: [
                   { label: "PLAYER 1", value: `${state.scoreP1} 点` },
                   { label: "PLAYER 2", value: `${state.scoreP2} 点` }
@@ -3906,7 +3935,7 @@ const GameTools = {
             <div class="duel-overlay">
               <div class="tool-card text-center duel-result-card">
                 <h3 class="tool-title">色・文字・反射バトル</h3>
-                <p class="text-sm text-sub">文字の意味と文字の色が一致しているかを即座にジャッジ。5問先取で勝利です。</p>
+                <p class="text-sm text-sub">文字の意味と文字の色が一致しているかを即座にジャッジ。先に5点取った人が勝ちです。</p>
                 <button class="btn btn-primary btn-lg btn-block mt-3" id="btn-color-start">勝負スタート</button>
               </div>
             </div>
@@ -3939,6 +3968,9 @@ const GameTools = {
         retryBtn.addEventListener("click", () => {
           Sound.playClick();
           state.phase = "ready";
+          state.scoreP1 = 0;
+          state.scoreP2 = 0;
+          state.currentProblem = null;
           update();
         });
       }
