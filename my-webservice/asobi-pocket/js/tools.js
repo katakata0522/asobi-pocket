@@ -578,6 +578,21 @@ const GameTools = {
       }, 400);
     }
 
+    function renderPlayerNames() {
+      return Array.from({ length: state.playerCount }, (_, i) => `
+                  <input type="text" class="input-player-name" data-idx="${i}" value="${escapeHTML(state.playerNames[i] || 'プレイヤー' + (i + 1))}" placeholder="名前 ${i + 1}">
+                `).join('');
+    }
+
+    function bindPlayerNames() {
+      container.querySelectorAll(".input-player-name").forEach(inp => {
+        inp.addEventListener("input", (e) => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          state.playerNames[idx] = e.target.value.trim() || `プレイヤー${idx + 1}`;
+        });
+      });
+    }
+
     function update() {
       stopPeek();
       if (state.step === "setup") {
@@ -607,9 +622,7 @@ const GameTools = {
             <details class="player-custom-accordion">
               <summary class="player-custom-summary">プレイヤー名を個別設定する (任意)</summary>
               <div class="player-names-grid mt-2" id="ito-player-inputs">
-                ${Array.from({ length: state.playerCount }, (_, i) => `
-                  <input type="text" class="input-player-name" data-idx="${i}" value="${escapeHTML(state.playerNames[i] || 'プレイヤー' + (i + 1))}" placeholder="名前 ${i + 1}">
-                `).join('')}
+                ${renderPlayerNames()}
               </div>
             </details>
 
@@ -652,15 +665,11 @@ const GameTools = {
             state.playerNames.push(`プレイヤー${state.playerNames.length + 1}`);
           }
           container.querySelector("#val-ito-players").textContent = `${state.playerCount}人`;
-          update();
+          container.querySelector("#ito-player-inputs").innerHTML = renderPlayerNames();
+          bindPlayerNames();
         });
 
-        container.querySelectorAll(".input-player-name").forEach(inp => {
-          inp.addEventListener("input", (e) => {
-            const idx = parseInt(e.target.dataset.idx, 10);
-            state.playerNames[idx] = e.target.value.trim() || `プレイヤー${idx + 1}`;
-          });
-        });
+        bindPlayerNames();
 
         container.querySelectorAll("[data-cards]").forEach(btn => {
           btn.addEventListener("click", () => {
