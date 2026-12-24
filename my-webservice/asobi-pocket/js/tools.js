@@ -1359,7 +1359,26 @@ const GameTools = {
       <path d="M22 31a9 9 0 0 1 7-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>
     </svg>`;
 
-    function render() {
+    const keyboardActivated = event => event?.detail === 0 && typeof document !== "undefined" && document.activeElement === event.currentTarget;
+    const preventRepeat = event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
+    function focusAfterExplosion() {
+      if (typeof document === "undefined") return "";
+      const active = document.activeElement;
+      if (!active?.matches?.(":focus-visible") || !container.contains?.(active)) return "";
+      if (active.id === "btn-next-topic") return "#btn-next-topic";
+      if (["btn-pass-bomb", "btn-stop-bomb"].includes(active.id)) return "#btn-bomb-retry";
+      return "";
+    }
+    function restoreFocus(selector) {
+      if (!selector) return;
+      const el = container.querySelector(selector);
+      if (!el?.focus) return;
+      el.focus({ preventScroll: true });
+      const rect = el.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }
+
+    function render(focusSelector = "") {
       const explodedResultHtml = isExploded && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
           tone: "danger",
@@ -1429,20 +1448,22 @@ const GameTools = {
         </div>
       `;
 
-      container.querySelector("#btn-next-topic").addEventListener("click", () => {
+      container.querySelector("#btn-next-topic").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playClick();
         currentTopic = getRandomTopic();
         isExploded = false;
-        render();
+        render(keyboardFocus ? "#btn-next-topic" : "");
       });
 
       if (isExploded) {
-        container.querySelector("#btn-bomb-retry")?.addEventListener("click", () => {
+        container.querySelector("#btn-bomb-retry")?.addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playClick();
           isExploded = false;
           rallyCount = 0;
           currentTopic = getRandomTopic();
-          render();
+          render(keyboardFocus ? "#btn-start-bomb" : "");
         });
         container.querySelector("#btn-bomb-batsu")?.addEventListener("click", () => {
           Sound.playClick();
@@ -1451,11 +1472,13 @@ const GameTools = {
         });
       } else if (!isRunning) {
         container.querySelectorAll("[data-mode]").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", event => {
+            const keyboardFocus = keyboardActivated(event);
             Sound.playClick();
             timeMode = btn.dataset.mode;
-            render();
+            render(keyboardFocus ? `[data-mode="${timeMode}"]` : "");
           });
+          btn.addEventListener?.("keydown", preventRepeat);
         });
 
         container.querySelector("#btn-start-bomb").addEventListener("click", startBomb);
@@ -1471,9 +1494,12 @@ const GameTools = {
 
         container.querySelector("#btn-stop-bomb").addEventListener("click", resetBomb);
       }
+      ["#btn-next-topic", "#btn-start-bomb", "#btn-pass-bomb", "#btn-stop-bomb", "#btn-bomb-retry"].forEach(selector => container.querySelector(selector)?.addEventListener?.("keydown", preventRepeat));
+      restoreFocus(focusSelector);
     }
 
-    function startBomb() {
+    function startBomb(event) {
+      const keyboardFocus = keyboardActivated(event);
       Sound.playSelect();
       isRunning = true;
       isExploded = false;
@@ -1487,7 +1513,7 @@ const GameTools = {
       const endTime = Date.now() + totalSeconds * 1000;
       bombDeadline = endTime;
 
-      render();
+      render(keyboardFocus ? "#btn-pass-bomb" : "");
 
       let tickSpeed = 1000;
 
@@ -1539,6 +1565,7 @@ const GameTools = {
     }
 
     function explode() {
+      const focus = focusAfterExplosion();
       isRunning = false;
       isExploded = true;
       if (GameTimer.activeTimer && GameTimer.activeTimer.gameId === "bomb-timer") {
@@ -1549,20 +1576,21 @@ const GameTools = {
       if (typeof window !== "undefined" && window.StampRally) {
         window.StampRally.markPlayed("bomb-timer");
       }
-      render();
+      render(focus);
       if (typeof GameResult !== "undefined") {
         GameResult.scrollResultIntoView(container.querySelector(".tool-card"));
       }
     }
 
-    function resetBomb() {
+    function resetBomb(event) {
+      const keyboardFocus = keyboardActivated(event);
       isRunning = false;
       isExploded = false;
       if (GameTimer.activeTimer && GameTimer.activeTimer.gameId === "bomb-timer") {
         GameTimer.activeTimer = null;
       }
       if (tickId) safeClearTimeout(tickId);
-      render();
+      render(keyboardFocus ? "#btn-start-bomb" : "");
     }
 
     const unbindSoundHint = bindSoundHintInContainer(container);
