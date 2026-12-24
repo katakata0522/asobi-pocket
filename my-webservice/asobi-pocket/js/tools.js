@@ -1884,7 +1884,17 @@ const GameTools = {
       }
     }
 
-    function render() {
+    const keyboardActivated = event => event?.detail === 0 && document.activeElement === event.currentTarget;
+    const preventRepeat = event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
+    const focusKeyboard = selector => {
+      const next = container.querySelector(selector);
+      if (!next) return;
+      next.focus({ preventScroll: true });
+      const rect = next.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    };
+
+    function render(keyboardFocusSelector = "") {
       const raw = currentItem || { a: "選択肢A", b: "選択肢B" };
       const item = typeof raw === "string" ? { text: raw } : raw;
       let aText = item.a;
@@ -1989,60 +1999,68 @@ const GameTools = {
         </div>
       `;
 
-      container.querySelector("#choice-a").addEventListener("click", () => {
+      container.querySelector("#choice-a").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playSelect();
         state.selectedSide = state.selectedSide === "a" ? null : "a";
-        render();
+        render(keyboardFocus ? "#choice-a" : "");
       });
-      container.querySelector("#choice-b").addEventListener("click", () => {
+      container.querySelector("#choice-b").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playSelect();
         state.selectedSide = state.selectedSide === "b" ? null : "b";
-        render();
+        render(keyboardFocus ? "#choice-b" : "");
       });
 
       container.querySelector("#btn-choice-countdown").addEventListener("click", () => {
         startCountdown();
       });
 
-      container.querySelector("#btn-vote-a-plus").addEventListener("click", () => {
+      container.querySelector("#btn-vote-a-plus").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playClick();
         state.votesA++;
         state.decided = false;
-        render();
+        render(keyboardFocus ? "#btn-vote-a-plus" : "");
       });
-      container.querySelector("#btn-vote-a-minus").addEventListener("click", () => {
+      container.querySelector("#btn-vote-a-minus").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         if (state.votesA > 0) {
           Sound.playClick();
           state.votesA--;
           state.decided = false;
-          render();
+          render(keyboardFocus ? "#btn-vote-a-minus" : "");
         }
       });
-      container.querySelector("#btn-vote-b-plus").addEventListener("click", () => {
+      container.querySelector("#btn-vote-b-plus").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playClick();
         state.votesB++;
         state.decided = false;
-        render();
+        render(keyboardFocus ? "#btn-vote-b-plus" : "");
       });
-      container.querySelector("#btn-vote-b-minus").addEventListener("click", () => {
+      container.querySelector("#btn-vote-b-minus").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         if (state.votesB > 0) {
           Sound.playClick();
           state.votesB--;
           state.decided = false;
-          render();
+          render(keyboardFocus ? "#btn-vote-b-minus" : "");
         }
       });
 
-      container.querySelector("#btn-choice-decide")?.addEventListener("click", () => {
+      container.querySelector("#btn-choice-decide")?.addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playFanfare();
         state.decided = true;
         if (typeof window !== "undefined" && window.StampRally) {
           window.StampRally.markPlayed("two-choices");
         }
-        render();
+        render(keyboardFocus ? "#btn-next-choice" : "");
       });
 
-      container.querySelector("#btn-next-choice").addEventListener("click", () => {
+      container.querySelector("#btn-next-choice").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         stopCountdown();
         Sound.playClick();
         currentItem = drawChoice();
@@ -2050,8 +2068,10 @@ const GameTools = {
         state.votesB = 0;
         state.selectedSide = null;
         state.decided = false;
-        render();
+        render(keyboardFocus ? "#choice-a" : "");
       });
+      ["#choice-a", "#choice-b", "#btn-choice-countdown", "#btn-vote-a-plus", "#btn-vote-a-minus", "#btn-vote-b-plus", "#btn-vote-b-minus", "#btn-choice-decide", "#btn-next-choice"].forEach(selector => container.querySelector(selector)?.addEventListener("keydown", preventRepeat));
+      if (keyboardFocusSelector) focusKeyboard(keyboardFocusSelector);
       if (state.countingDown) updateCountdownDisplay();
     }
 
