@@ -4538,29 +4538,35 @@ const GameTools = {
 
       container.innerHTML = `<div class="tool-card text-center">
         <div class="setting-group">
-          <label class="setting-label">参加人数：${hands.length}人</label>
+          <label class="setting-label" id="standup-participants-label">参加人数：${hands.length}人</label>
           <input class="range-slider" id="range-standup-players" type="range" min="2" max="8" value="${hands.length}" ${started ? "disabled" : ""}>
         </div>
-        <p class="text-sm text-sub">残っている親指：${max}本</p>
+        <p class="text-sm text-sub" id="standup-total-thumbs">残っている親指：${max}本</p>
         ${finished ? finishCard : `
           <div class="topic-box my-3">
             <span class="topic-tag">今の親番</span>
             <div class="mt-1"><strong class="parent-name-display text-xl">プレイヤー ${parent + 1}</strong></div>
-            <p class="text-sm mt-2">「いっせーのーで、0〜${max}」から予想してコール</p>
+            <p class="text-sm mt-2" id="standup-call-range">「いっせーのーで、0〜${max}」から予想してコール</p>
           </div>
           <div class="btn-group-row flex-wrap my-2">
             <button class="btn btn-success flex-1" id="stand-hit">的中・片手を抜く</button>
             <button class="btn btn-primary flex-1" id="btn-next-parent">外れ・次の親へ</button>
             <button class="btn btn-outline btn-block mt-1" id="btn-random-parent">ランダム親指名</button>
           </div>`}
-        <p class="text-sm text-sub mt-3">${hands.map((n, i) => `P${i + 1}：${n ? n + "本" : "勝ち抜け"}`).join(" ／ ")}</p>
+        <p class="text-sm text-sub mt-3" id="standup-player-status">${hands.map((n, i) => `P${i + 1}：${n ? n + "本" : "勝ち抜け"}`).join(" ／ ")}</p>
         ${started && !finished ? '<button class="btn btn-outline btn-block mt-3" id="stand-restart">新しい対戦</button>' : ''}
       </div>`;
 
       container.querySelector("#range-standup-players").oninput = event => {
+        if (started) return;
         hands = Array(Number(event.target.value)).fill(2);
         parent = 0;
-        render();
+        const total = hands.length * 2;
+        container.querySelector("#standup-participants-label").textContent = `参加人数：${hands.length}人`;
+        container.querySelector("#standup-total-thumbs").textContent = `残っている親指：${total}本`;
+        container.querySelector(".parent-name-display").textContent = "プレイヤー 1";
+        container.querySelector("#standup-call-range").textContent = `「いっせーのーで、0〜${total}」から予想してコール`;
+        container.querySelector("#standup-player-status").textContent = hands.map((n, i) => `P${i + 1}：${n}本`).join(" ／ ");
       };
       function next(hit) {
         started = true;
@@ -4580,7 +4586,8 @@ const GameTools = {
       container.querySelector("#stand-hit")?.addEventListener("click", () => next(true));
       container.querySelector("#btn-next-parent")?.addEventListener("click", () => next(false));
       container.querySelector("#btn-random-parent")?.addEventListener("click", () => {
-        parent = available[Math.floor(Math.random() * available.length)];
+        const remaining = hands.map((n, i) => n > 0 ? i : -1).filter(i => i >= 0);
+        parent = remaining[Math.floor(Math.random() * remaining.length)];
         Sound.playSelect();
         render();
       });
@@ -4869,8 +4876,9 @@ const GameTools = {
       };
 
       container.querySelector("#range-takenoko").addEventListener("input", (e) => {
+        if (state.currentCount || state.result) return;
         state.playerCount = parseInt(e.target.value, 10);
-        update();
+        container.querySelector(".setting-label .badge-num").textContent = `${state.playerCount}人`;
       });
 
       container.querySelector("#btn-takenoko-call")?.addEventListener("click", () => {
