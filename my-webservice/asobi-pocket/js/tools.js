@@ -1957,6 +1957,7 @@ const GameTools = {
         state.decided = false;
         render();
       });
+      if (state.countingDown) updateCountdownDisplay();
     }
 
     render();
