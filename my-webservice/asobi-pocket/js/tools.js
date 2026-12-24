@@ -2800,6 +2800,25 @@ const GameTools = {
       gachaWords: []
     };
 
+    const keyboardActivated = event => event?.detail === 0 && typeof document !== "undefined" && document.activeElement === event.currentTarget;
+    const preventRepeat = event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
+    function bindRepeat(el) {
+      if (typeof document !== "undefined") el?.addEventListener?.("keydown", preventRepeat);
+    }
+    function focus(selector) {
+      if (!selector) return;
+      const el = container.querySelector(selector);
+      if (!el?.focus) return;
+      el.focus({ preventScroll: true });
+      const rect = el.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }
+    function mayFocusResult() {
+      if (typeof document === "undefined") return true;
+      const active = document.activeElement;
+      return !active || active === document.body || active === document.documentElement || container.contains(active);
+    }
+
     function pickRandomWord() {
       const item = drawShuffledTopic(game.id, presets);
       return extractTopicText(item) || "マジで / やばい / それな";
@@ -2856,8 +2875,9 @@ const GameTools = {
       if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
       else Sound.playSelect();
       state.winner = "draw";
+      const mayFocus = mayFocusResult();
       render();
-      container.querySelector("#btn-ng-duel-next")?.focus();
+      if (mayFocus) container.querySelector("#btn-ng-duel-next")?.focus();
       if (typeof window !== "undefined" && window.StampRally) {
         window.StampRally.markPlayed("ng-word");
       }
@@ -2925,15 +2945,21 @@ const GameTools = {
     }
 
     function bindGachaSlip() {
-      container.querySelector("#ng-slip-open")?.addEventListener("click", () => {
+      container.querySelector("#ng-slip-open")?.addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         state.slipOpen = true;
         render();
+        if (keyboardFocus) focus("#ng-slip-next");
       });
-      container.querySelector("#ng-slip-next")?.addEventListener("click", () => {
+      container.querySelector("#ng-slip-next")?.addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         state.slipOpen = false;
         state.writer++;
         render();
+        if (keyboardFocus) focus(state.writer < state.gachaCount ? "#ng-slip-open" : "#btn-gacha-reroll");
       });
+      bindRepeat(container.querySelector("#ng-slip-open"));
+      bindRepeat(container.querySelector("#ng-slip-next"));
     }
 
     function render() {
@@ -3041,8 +3067,12 @@ const GameTools = {
         render();
         container.querySelector("#ng-reveal, #btn-duel-timer-toggle")?.focus();
       });
+      bindRepeat(container.querySelector("#ng-reveal"));
+      bindRepeat(container.querySelector("#ng-hide"));
       container.querySelectorAll("[data-ngmode]").forEach(btn => {
-        btn.onclick = () => {
+        bindRepeat(btn);
+        btn.onclick = event => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playClick();
           syncDuelTime();
           stopDuelTimer();
@@ -3050,12 +3080,14 @@ const GameTools = {
           state.slipOpen = false;
           state.showingWord = false;
           render();
+          if (keyboardFocus) focus(`[data-ngmode="${state.mode}"]`);
         };
       });
 
       if (state.mode === 'duel') {
         const btnToggleTimer = container.querySelector("#btn-duel-timer-toggle");
         if (btnToggleTimer) {
+          bindRepeat(btnToggleTimer);
           updateDuelTimerDisplay();
           btnToggleTimer.onclick = () => {
             if (state.duelTimerRunning) {
@@ -3071,6 +3103,7 @@ const GameTools = {
 
         const btnResetTimer = container.querySelector("#btn-duel-timer-reset");
         if (btnResetTimer) {
+          bindRepeat(btnResetTimer);
           btnResetTimer.onclick = () => {
             if (syncDuelTime()) return;
             Sound.playClick();
@@ -3081,7 +3114,8 @@ const GameTools = {
           };
         }
 
-        const finishDuel = (winnerNum) => {
+        const finishDuel = (winnerNum, event) => {
+          const keyboardFocus = keyboardActivated(event);
           if (state.winner !== null || syncDuelTime()) return;
           stopDuelTimer();
           Sound.playFanfare();
@@ -3092,13 +3126,16 @@ const GameTools = {
             window.StampRally.markPlayed("ng-word");
           }
           render();
+          if (keyboardFocus) focus("#btn-ng-duel-next");
         };
 
         const btnP1Said = container.querySelector("#btn-p1-said");
-        if (btnP1Said) btnP1Said.onclick = () => finishDuel(2);
+        if (btnP1Said) btnP1Said.onclick = event => finishDuel(2, event);
+        bindRepeat(btnP1Said);
 
         const btnP2Said = container.querySelector("#btn-p2-said");
-        if (btnP2Said) btnP2Said.onclick = () => finishDuel(1);
+        if (btnP2Said) btnP2Said.onclick = event => finishDuel(1, event);
+        bindRepeat(btnP2Said);
 
         container.querySelector("#btn-peek-for-p1")?.addEventListener("click", () => {
           Sound.playClick();
@@ -3126,10 +3163,13 @@ const GameTools = {
 
         const btnNext = container.querySelector("#btn-ng-duel-next");
         if (btnNext) {
-          btnNext.onclick = () => {
+          bindRepeat(btnNext);
+          btnNext.onclick = event => {
+            const keyboardFocus = keyboardActivated(event);
             Sound.playSelect();
             initDuel();
             render();
+            if (keyboardFocus) focus("#ng-reveal");
           };
         }
 
@@ -3157,13 +3197,16 @@ const GameTools = {
 
         const btnReroll = container.querySelector("#btn-gacha-reroll");
         if (btnReroll) {
-          btnReroll.onclick = () => {
+          bindRepeat(btnReroll);
+          btnReroll.onclick = event => {
+            const keyboardFocus = keyboardActivated(event);
             Sound.playSelect();
             initGacha();
             if (typeof window !== "undefined" && window.StampRally) {
               window.StampRally.markPlayed("ng-word");
             }
             render();
+            if (keyboardFocus) focus("#btn-gacha-reroll");
           };
         }
 
