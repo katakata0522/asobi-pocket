@@ -5640,7 +5640,7 @@ const GameTools = {
       timerRunning: false,
       timerInterval: null,
       timerDeadline: 0,
-      expiryRevision: 0
+      resultRevision: 0
     };
 
     function expireIfDue() {
@@ -5649,7 +5649,7 @@ const GameTools = {
       safeClearInterval(state.timerInterval);
       state.timerInterval = null;
       state.timerRunning = false;
-      state.expiryRevision++;
+      state.resultRevision++;
       if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
       else Sound.playWrong();
       Sound.hapticMedium();
@@ -5785,10 +5785,10 @@ const GameTools = {
 
       container.querySelector("#btn-next-rule").addEventListener("click", () => {
         if (expireIfDue()) return;
-        const expiryRevision = state.expiryRevision;
+        const resultRevision = state.resultRevision;
         Sound.playDrumRoll(0.6);
         safeSetTimeout(() => {
-          if (expireIfDue() || state.expiryRevision !== expiryRevision) return;
+          if (expireIfDue() || state.resultRevision !== resultRevision) return;
           Sound.playJajan();
           state.currentRule = extractTopicText(drawShuffledTopic(game.id || "word-chain", state.rules)) || "3文字固定";
           state.foulMessage = "";
@@ -5836,6 +5836,7 @@ const GameTools = {
           Toast.warning(check.message);
           if (check.reason === "ends_with_n" || check.reason === "duplicate") {
             stopTimer();
+            state.resultRevision++;
             state.foulMessage = `「${word}」：${check.message}`;
             render();
           }
@@ -5864,6 +5865,7 @@ const GameTools = {
       container.querySelector("#btn-chain-foul").addEventListener("click", () => {
         if (expireIfDue()) return;
         stopTimer();
+        state.resultRevision++;
         Sound.playWrong();
         Sound.hapticMedium();
         if (typeof window !== "undefined" && window.StampRally) {
