@@ -27,6 +27,7 @@ function read(relativePath) {
 
 const index = read('my-webservice/asobi-pocket/index.html');
 const gamesSource = read('my-webservice/asobi-pocket/data/games.js');
+const articleTopicsSource = read('my-webservice/asobi-pocket/data/article-topics.js');
 const appSource = read('my-webservice/asobi-pocket/js/app.js');
 const toolsSource = read('my-webservice/asobi-pocket/js/tools.js');
 const contractSource = read('my-webservice/asobi-pocket/js/quality/data-contract.js');
@@ -55,6 +56,7 @@ try {
 
 for (const [name, source] of [
   ['games.js', gamesSource],
+  ['article-topics.js', articleTopicsSource],
   ['app.js', appSource],
   ['tools.js', toolsSource],
   ['data-contract.js', contractSource],
@@ -131,6 +133,7 @@ if (gamesSource && contractSource) {
       location: { hash: '' }
     });
     vm.runInContext(gamesSource, context, { filename: 'games.js' });
+    vm.runInContext(articleTopicsSource, context, { filename: 'article-topics.js' });
     vm.runInContext(contractSource, context, { filename: 'data-contract.js' });
     const normalized = vm.runInContext(`GAMES_DATA.map(game => ({
       id: game.id,
@@ -305,8 +308,13 @@ if (gamesSource && contractSource) {
     }
 
     const batsuPresetAudit = presetAudit.find(game => game.toolType === 'batsu-roulette');
-    if (!batsuPresetAudit || batsuPresetAudit.count !== 40) {
-      fail(`batsu-roulette runtime preset list must contain exactly 40 safe missions; found ${batsuPresetAudit?.count ?? 0}`);
+    if (!batsuPresetAudit || batsuPresetAudit.count !== 50 || new Set(batsuPresetAudit.presets.map(p => p.text)).size !== 50) {
+      fail(`batsu-roulette runtime preset list must contain exactly 50 unique safe missions; found ${batsuPresetAudit?.count ?? 0}`);
+    }
+    const asaPresetAudit = presetAudit.find(game => game.toolType === 'asa-sore');
+    const articleAsa = vm.runInContext('ASOBI_ARTICLE_TOPICS["asa-sore"].map(item => item.text)', context);
+    if (!asaPresetAudit || asaPresetAudit.count !== 75 || new Set(asaPresetAudit.presets.map(p => p.text)).size !== 75 || articleAsa.length !== 50 || !articleAsa.every(text => asaPresetAudit.presets.some(p => p.text === text))) {
+      fail('asa-sore must expose 75 unique presets including all 50 article topics');
     }
 
     note(`audited all ${presetAudit.length} preset-bearing games against renderer/detail-tab schemas`);

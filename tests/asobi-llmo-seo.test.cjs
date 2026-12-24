@@ -37,6 +37,26 @@ function parseJsonLd(html) {
   return nodes;
 }
 
+function visibleBody(html) {
+  return html.slice(html.indexOf('<body'))
+    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ').trim();
+}
+
+function assertVisibleFaq(html, faq, label) {
+  assert.ok(Array.isArray(faq.mainEntity) && faq.mainEntity.length > 0, label + ': FAQ missing entries');
+  const body = visibleBody(html);
+  for (const entry of faq.mainEntity) {
+    assert.ok(body.includes(String(entry.name).replace(/\s+/g, ' ').trim()), label + ': question not visible ' + entry.name);
+    assert.ok(body.includes(String(entry.acceptedAnswer.text).replace(/\s+/g, ' ').trim()), label + ': answer not visible ' + entry.name);
+  }
+}
+
 test('llms.txt と llms-full.txt が全32ゲーム・全38正規記事を網羅している', () => {
   const games = loadGames();
   assert.equal(games.length, 32);
@@ -86,7 +106,8 @@ test('トップ index.html に llms.txt 参照と WebApplication / ItemList / FA
   const webApp = nodes.find(n => n['@type'] === 'WebApplication');
   assert.ok(Array.isArray(webApp.featureList) && webApp.featureList.length >= 4);
   const faq = nodes.find(n => n['@type'] === 'FAQPage');
-  assert.ok(Array.isArray(faq.mainEntity) && faq.mainEntity.length >= 5);
+  assert.equal(faq.mainEntity.length, 3);
+  assertVisibleFaq(indexHtml, faq, 'top');
 });
 
 test('全38正規SEO記事に回答要約ボックス・更新日・Article/FAQPage/BreadcrumbList JSON-LDが揃っている', () => {
@@ -108,6 +129,7 @@ test('全38正規SEO記事に回答要約ボックス・更新日・Article/FAQP
     assert.ok(types.has('Article'), `${file}: missing Article JSON-LD`);
     assert.ok(types.has('FAQPage'), `${file}: missing FAQPage JSON-LD`);
     assert.ok(types.has('BreadcrumbList'), `${file}: missing BreadcrumbList JSON-LD`);
+    assertVisibleFaq(html, nodes.find(n => n['@type'] === 'FAQPage'), file);
 
     const article = nodes.find(n => n['@type'] === 'Article');
     const timeMatch = html.match(/<time\s+datetime="(\d{4}-\d{2}-\d{2})"/);

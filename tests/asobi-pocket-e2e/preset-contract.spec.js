@@ -119,6 +119,7 @@ test('penalty roulette is safe-by-default and always skippable', async ({ page }
   const before = (await page.locator('#batsu-text').textContent() || '').trim();
   await page.locator('#btn-batsu-pass').click();
   await expectUsefulText(page.locator('#batsu-text'));
+  await expect(page.locator('#batsu-text')).not.toHaveText(before);
   await expect(page.locator('.batsu-card')).not.toContainText('[object Object]');
 
   const publicContract = await page.evaluate(() => {
@@ -126,11 +127,33 @@ test('penalty roulette is safe-by-default and always skippable', async ({ page }
     return { badge: game.badge, overview: game.overview, rules: game.rules, presets: game.presets };
   });
   expect(publicContract.badge).toBe('パスOK');
-  expect(publicContract.presets).toHaveLength(40);
+  expect(publicContract.presets).toHaveLength(50);
+  expect(new Set(publicContract.presets.map(p => p.text)).size).toBe(50);
   expect(JSON.stringify(publicContract)).not.toContain('言い訳なし');
   expect(JSON.stringify(publicContract)).not.toContain('最新の写真');
   expect(JSON.stringify(publicContract)).not.toContain('店員さんへの注文');
   expect(JSON.stringify(publicContract)).not.toContain('恥ずかしい失敗談');
   expect(typeof before).toBe('string');
   expect(errors).toEqual([]);
+});
+
+test('朝それの75テーマと記事50件の個別リンク・独立抽選を維持', async ({ page }) => {
+  await page.goto('/?asobi_test=1#game/asa-sore?topic=50');
+  const topic = page.locator('.asa-topic-main');
+  const kana = page.locator('.asa-kana-badge');
+  await expect(topic).toHaveText('新しい祝日の名前');
+  const data = await page.evaluate(() => ({
+    presets: GAMES_DATA.find(g => g.id === 'asa-sore').presets.map(p => p.text),
+    article: ASOBI_ARTICLE_TOPICS['asa-sore'].map(p => p.text)
+  }));
+  expect(data.presets).toHaveLength(75);
+  expect(new Set(data.presets).size).toBe(75);
+  expect(data.article).toHaveLength(50);
+  expect(data.article.every(t => data.presets.includes(t))).toBe(true);
+  await page.locator('#btn-shuffle-kana').click();
+  await expect(topic).toHaveText('新しい祝日の名前');
+  const beforeKana = await kana.innerText();
+  await page.locator('#btn-shuffle-topic').click();
+  await expect(kana).toHaveText(beforeKana);
+  expect(data.presets).toContain(await topic.innerText());
 });
