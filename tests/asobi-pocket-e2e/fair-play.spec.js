@@ -357,3 +357,18 @@ test('Mash replay ready screen clears the previous counts', async ({ page, hasTo
   await expect(page.locator('#mash-p1-btn .mash-count')).toContainText('0');
   await expect(page.locator('#mash-p2-btn .mash-count')).toContainText('0');
 });
+
+
+test('Color duel replay resets both scores and the prior question', async ({ page }) => {
+  await open(page, 'duel-color');
+  await page.evaluate(()=> {Math.random=()=>0.91;});
+  await page.locator('#btn-color-start').click();
+  for(let i=0;i<5;i++) await page.locator('#btn-p1-yes').click();
+  await expect(page.locator('#btn-color-retry')).toBeVisible();
+  await page.locator('#btn-color-retry').click();
+  await expect(page.locator('#btn-color-start')).toBeVisible();
+  await expect(page.locator('.duel-score')).toHaveText(['スコア: 0 / 5','スコア: 0 / 5']);
+  await expect(page.locator('.color-target-word')).toHaveCount(0);
+  await page.locator('#btn-color-start').click();
+  await expect(page.locator('.color-target-word')).toHaveCount(2);
+});
