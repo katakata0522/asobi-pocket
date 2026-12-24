@@ -5094,10 +5094,10 @@ const GameTools = {
                 tone: "win",
                 eyebrow: "ジャスト一致",
                 title: `正解！ 数字は「${state.target}」でした`,
-                subtitle: `${state.attempts}回のコールで当て切りました`,
+                subtitle: `${state.attempts}回で正解しました`,
                 metrics: [
                   { label: "範囲", value: `1〜${state.maxRange}` },
-                  { label: "コール回数", value: `${state.attempts}回` }
+                  { label: "予想回数", value: `${state.attempts}回` }
                 ],
                 actionsHtml: `<button class="btn btn-primary btn-block" id="btn-highlow-restart">次の問題へ</button>`
               })
@@ -5118,12 +5118,12 @@ const GameTools = {
 
           <div class="highlow-range-box my-3">
             <div class="range-text">絞り込み範囲: <strong class="text-primary font-mono">${state.min} 〜 ${state.max}</strong></div>
-            <div class="attempt-badge mt-1">コール回数: ${state.attempts}回</div>
+            <div class="attempt-badge mt-1">予想回数: ${state.attempts}回</div>
           </div>
 
           ${!state.isWon ? `
             <form id="highlow-form" class="input-group my-3 flex gap-2 justify-center">
-              <input type="number" inputmode="numeric" min="${state.min}" max="${state.max}" step="1" required class="input-num" id="input-highlow-guess" aria-label="予想する整数" placeholder="予想数字を入力">
+              <input type="number" inputmode="numeric" min="${state.min}" max="${state.max}" step="1" required class="input-num" id="input-highlow-guess" aria-label="予想する整数" placeholder="数字を入力">
               <button class="btn btn-primary" id="btn-highlow-submit">判定</button>
             </form>
           ` : wonMarkup}
