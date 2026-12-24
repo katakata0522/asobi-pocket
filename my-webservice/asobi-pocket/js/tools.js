@@ -4364,7 +4364,17 @@ const GameTools = {
       return `<div class="topic-box mt-2"><p class="font-bold text-danger">${escapeHTML(message)}</p></div>`;
     }
 
-    function render(preserveBeat = false) {
+    const keyboardActivated = event => event?.detail === 0 && document.activeElement === event.currentTarget;
+    const preventRepeat = event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
+    const focusKeyboard = selector => {
+      const next = container.querySelector(selector);
+      if (!next) return;
+      next.focus({ preventScroll: true });
+      const rect = next.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    };
+
+    function render(preserveBeat = false, keyboardFocusSelector = "") {
       let subMarkup = "";
 
       if (currentSubTab === "yamanote") {
@@ -4512,14 +4522,16 @@ const GameTools = {
       };
 
       if (currentSubTab === "yamanote") {
-        container.querySelector("#btn-next-yamanote-topic").addEventListener("click", () => {
+        container.querySelector("#btn-next-yamanote-topic").addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playClick();
           yamanoteState.currentTopic = getYamanoteTopic();
           yamanoteState.foulMessage = "";
-          render();
+          render(false, keyboardFocus ? "#btn-next-yamanote-topic" : "");
         });
 
-        container.querySelector("#btn-toggle-yamanote").addEventListener("click", () => {
+        container.querySelector("#btn-toggle-yamanote").addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           if (yamanoteState.isPlaying) {
             stopAllRhythms();
             Sound.playClick();
@@ -4527,19 +4539,21 @@ const GameTools = {
             Sound.playSelect();
             startYamanoteBeat();
           }
-          render();
+          render(false, keyboardFocus ? "#btn-toggle-yamanote" : "");
         });
 
-        container.querySelector("#btn-bpm-down").addEventListener("click", () => {
+        container.querySelector("#btn-bpm-down").addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           yamanoteState.bpm = Math.max(60, yamanoteState.bpm - 10);
           if (yamanoteState.isPlaying) { stopAllRhythms(); startYamanoteBeat(); }
-          render();
+          render(false, keyboardFocus ? "#btn-bpm-down" : "");
         });
 
-        container.querySelector("#btn-bpm-up").addEventListener("click", () => {
+        container.querySelector("#btn-bpm-up").addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           yamanoteState.bpm = Math.min(160, yamanoteState.bpm + 10);
           if (yamanoteState.isPlaying) { stopAllRhythms(); startYamanoteBeat(); }
-          render();
+          render(false, keyboardFocus ? "#btn-bpm-up" : "");
         });
 
         container.querySelector("#range-yamanote-bpm").addEventListener("input", (e) => {
@@ -4549,7 +4563,8 @@ const GameTools = {
           if (display) display.textContent = `BPM: ${yamanoteState.bpm}`;
         });
 
-        container.querySelector("#btn-yamanote-foul").addEventListener("click", () => {
+        container.querySelector("#btn-yamanote-foul").addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           stopAllRhythms();
           Sound.playWrong();
           Sound.hapticMedium();
@@ -4557,17 +4572,20 @@ const GameTools = {
             window.StampRally.markPlayed("rhythm-box");
           }
           yamanoteState.foulMessage = `お題「${yamanoteState.currentTopic}」で詰まり・重複が発生しました`;
-          render();
+          render(false, keyboardFocus ? "#btn-yamanote-continue" : "");
         });
 
-        container.querySelector("#btn-yamanote-continue")?.addEventListener("click", () => {
+        container.querySelector("#btn-yamanote-continue")?.addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playSelect();
           yamanoteState.currentTopic = getYamanoteTopic();
           yamanoteState.foulMessage = "";
-          render();
+          render(false, keyboardFocus ? "#btn-next-yamanote-topic" : "");
         });
         container.querySelector("#btn-yamanote-foul-batsu")?.addEventListener("click", triggerBatsu);
         container.querySelector("#btn-yamanote-batsu").addEventListener("click", triggerBatsu);
+        ["#btn-next-yamanote-topic", "#btn-toggle-yamanote", "#btn-bpm-down", "#btn-bpm-up", "#btn-yamanote-foul", "#btn-yamanote-continue"].forEach(selector => container.querySelector(selector)?.addEventListener("keydown", preventRepeat));
+        if (keyboardFocusSelector) focusKeyboard(keyboardFocusSelector);
       }
 
       if (currentSubTab === "magical-banana") {
