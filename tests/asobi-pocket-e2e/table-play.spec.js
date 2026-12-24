@@ -98,7 +98,8 @@ test('指スマは当たりで上限が減り、勝ち抜いた人を再指名�
   await open(page,'stand-up-game');await page.locator('#range-standup-players').press('Home');
   await button(page,'stand-hit');await expect(page.locator('#tool-mount-point')).toContainText('0〜3');
   await button(page,'btn-next-parent');await button(page,'stand-hit');
-  await expect(page.locator('#tool-mount-point')).toContainText('最後に残ったのはプレイヤー 2');
+  await expect(page.getByText('終了！ プレイヤー 2 の負けです',{exact:true})).toBeVisible();
+  await expect(page.getByText('他の全員が勝ち抜けました',{exact:true})).toBeVisible();
   await button(page,'stand-restart');await expect(page.locator('#tool-mount-point')).toContainText('0〜4');
 });
 
