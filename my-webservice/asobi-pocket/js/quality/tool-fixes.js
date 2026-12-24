@@ -940,6 +940,8 @@
       if (retry) retry.addEventListener("click", () => {
         cleanup();
         state.phase = "ready";
+        state.p1Taps = 0;
+        state.p2Taps = 0;
         state.timeLeft = 15;
         state.gauge = 50;
         render();
