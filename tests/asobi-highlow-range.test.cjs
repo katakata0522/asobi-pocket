@@ -44,7 +44,7 @@ test('アクティブの難易度を押しても、進行・入力途中の数�
   pick(100);
   assert.equal(board.querySelector('#input-highlow-guess'),before);
   assert.equal(before.valueAsNumber,68);
-  assert.match(board.markup, /コール回数: 1回/);
+  assert.match(board.markup, /予想回数: 1回/);
   assert.equal(rolls(),1);
   assert.equal(sounds.length,count);
   guess(75);
@@ -63,5 +63,5 @@ test('別の難易度だけ新しい問題を引き、同じ範囲の再押下�
   assert.equal(rolls(),2);
   board.querySelector('#btn-highlow-restart').click();
   assert.equal(rolls(),3);
-  assert.match(board.markup, /コール回数: 0回/);
+  assert.match(board.markup, /予想回数: 0回/);
 });
