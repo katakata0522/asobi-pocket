@@ -4589,23 +4589,26 @@ const GameTools = {
       }
 
       if (currentSubTab === "magical-banana") {
-        container.querySelector("#btn-next-banana-word").addEventListener("click", () => {
+        container.querySelector("#btn-next-banana-word").addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playClick();
           bananaState.currentWord = getNextBananaWord();
           bananaState.foulMessage = "";
-          render(true);
+          render(true, keyboardFocus ? "#btn-next-banana-word" : "");
         });
 
         container.querySelectorAll("[data-banana-bpm]").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", event => {
+            const keyboardFocus = keyboardActivated(event);
             Sound.playClick();
             bananaState.bpm = parseInt(btn.dataset.bananaBpm, 10);
             if (bananaState.isPlaying) { stopAllRhythms(); startBananaBeat(); }
-            render();
+            render(false, keyboardFocus ? `[data-banana-bpm="${btn.dataset.bananaBpm}"]` : "");
           });
         });
 
-        container.querySelector("#btn-toggle-banana").addEventListener("click", () => {
+        container.querySelector("#btn-toggle-banana").addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           if (bananaState.isPlaying) {
             Sound.playClick();
             stopAllRhythms();
@@ -4613,10 +4616,11 @@ const GameTools = {
             Sound.playSelect();
             startBananaBeat();
           }
-          render();
+          render(false, keyboardFocus ? "#btn-toggle-banana" : "");
         });
 
-        container.querySelector("#btn-banana-foul").addEventListener("click", () => {
+        container.querySelector("#btn-banana-foul").addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           stopAllRhythms();
           Sound.playWrong();
           Sound.hapticMedium();
@@ -4624,17 +4628,21 @@ const GameTools = {
             window.StampRally.markPlayed("rhythm-box");
           }
           bananaState.foulMessage = "リズムに乗れず連想が途切れました";
-          render();
+          render(false, keyboardFocus ? "#btn-banana-continue" : "");
         });
 
-        container.querySelector("#btn-banana-continue")?.addEventListener("click", () => {
+        container.querySelector("#btn-banana-continue")?.addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playSelect();
           bananaState.currentWord = getNextBananaWord();
           bananaState.foulMessage = "";
-          render();
+          render(false, keyboardFocus ? "#btn-next-banana-word" : "");
         });
         container.querySelector("#btn-banana-foul-batsu")?.addEventListener("click", triggerBatsu);
         container.querySelector("#btn-banana-batsu").addEventListener("click", triggerBatsu);
+        ["#btn-next-banana-word", "#btn-toggle-banana", "#btn-banana-foul", "#btn-banana-continue"].forEach(selector => container.querySelector(selector)?.addEventListener("keydown", preventRepeat));
+        container.querySelectorAll("[data-banana-bpm]").forEach(btn => btn.addEventListener("keydown", preventRepeat));
+        if (keyboardFocusSelector) focusKeyboard(keyboardFocusSelector);
       }
 
       if (currentSubTab === "doremi") {
@@ -4642,23 +4650,26 @@ const GameTools = {
           playTone(noteDefs[doremiIndex].freq);
         });
 
-        container.querySelector("#btn-next-doremi").addEventListener("click", () => {
+        container.querySelector("#btn-next-doremi").addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           doremiIndex = (doremiIndex + Math.floor(Math.random() * (noteDefs.length - 1)) + 1) % noteDefs.length;
           doremiState.foulMessage = "";
           playTone(noteDefs[doremiIndex].freq);
-          render(true);
+          render(true, keyboardFocus ? "#btn-next-doremi" : "");
         });
 
         container.querySelectorAll("[data-doremi-bpm]").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", event => {
+            const keyboardFocus = keyboardActivated(event);
             Sound.playClick();
             doremiState.bpm = parseInt(btn.dataset.doremiBpm, 10);
             if (doremiState.isPlaying) { stopAllRhythms(); startDoremiBeat(); }
-            render();
+            render(false, keyboardFocus ? `[data-doremi-bpm="${btn.dataset.doremiBpm}"]` : "");
           });
         });
 
-        container.querySelector("#btn-toggle-doremi").addEventListener("click", () => {
+        container.querySelector("#btn-toggle-doremi").addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           if (doremiState.isPlaying) {
             Sound.playClick();
             stopAllRhythms();
@@ -4666,10 +4677,11 @@ const GameTools = {
             Sound.playSelect();
             startDoremiBeat();
           }
-          render();
+          render(false, keyboardFocus ? "#btn-toggle-doremi" : "");
         });
 
-        container.querySelector("#btn-doremi-foul").addEventListener("click", () => {
+        container.querySelector("#btn-doremi-foul").addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           stopAllRhythms();
           Sound.playWrong();
           Sound.hapticMedium();
@@ -4677,17 +4689,21 @@ const GameTools = {
             window.StampRally.markPlayed("rhythm-box");
           }
           doremiState.foulMessage = `指定音階「${noteDefs[doremiIndex].name}」で歌詞・音程ミス`;
-          render();
+          render(false, keyboardFocus ? "#btn-doremi-continue" : "");
         });
 
-        container.querySelector("#btn-doremi-continue")?.addEventListener("click", () => {
+        container.querySelector("#btn-doremi-continue")?.addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playSelect();
           doremiIndex = (doremiIndex + 1) % noteDefs.length;
           doremiState.foulMessage = "";
-          render();
+          render(false, keyboardFocus ? "#btn-next-doremi" : "");
         });
         container.querySelector("#btn-doremi-foul-batsu")?.addEventListener("click", triggerBatsu);
         container.querySelector("#btn-doremi-batsu").addEventListener("click", triggerBatsu);
+        ["#btn-next-doremi", "#btn-toggle-doremi", "#btn-doremi-foul", "#btn-doremi-continue"].forEach(selector => container.querySelector(selector)?.addEventListener("keydown", preventRepeat));
+        container.querySelectorAll("[data-doremi-bpm]").forEach(btn => btn.addEventListener("keydown", preventRepeat));
+        if (keyboardFocusSelector) focusKeyboard(keyboardFocusSelector);
       }
     }
 
