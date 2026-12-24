@@ -4899,7 +4899,7 @@ const GameTools = {
       calloutTimers = [];
     };
 
-    function update() {
+    function update(keyboardFocusSelector = "") {
       const resultBanner = state.result && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
             tone: state.resultTone,
@@ -4949,13 +4949,13 @@ const GameTools = {
         </div>
       `;
 
-      const resetTakenoko = () => {
+      const resetTakenoko = (focusSelector = "") => {
         clearCallout();
         state.currentCount = 0;
         state.result = "";
         state.resultTone = "neutral";
         state.calloutText = "";
-        update();
+        update(focusSelector);
       };
 
       container.querySelector("#range-takenoko").addEventListener("input", (e) => {
@@ -4979,7 +4979,8 @@ const GameTools = {
         });
       });
 
-      container.querySelector("#btn-takenoko-next").addEventListener("click", () => {
+      container.querySelector("#btn-takenoko-next").addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         clearCallout();
         state.calloutText = "";
         state.currentCount++;
@@ -4992,10 +4993,11 @@ const GameTools = {
         } else {
           Sound.playCountBeep(false);
         }
-        update();
+        update(keyboardFocus ? (state.result ? "#btn-takenoko-retry" : "#btn-takenoko-next") : "");
       });
 
-      container.querySelector("#btn-takenoko-foul").addEventListener("click", () => {
+      container.querySelector("#btn-takenoko-foul").addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         clearCallout();
         state.calloutText = "";
         Sound.playWrong();
@@ -5005,21 +5007,36 @@ const GameTools = {
         }
         state.result = "同時に声を出した人がアウト！ この回は終了です。";
         state.resultTone = "danger";
-        update();
+        update(keyboardFocus ? "#btn-takenoko-retry" : "");
       });
 
-      container.querySelector("#btn-takenoko-reset").addEventListener("click", () => {
+      container.querySelector("#btn-takenoko-reset").addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         Sound.playClick();
-        resetTakenoko();
+        resetTakenoko(keyboardFocus ? "#range-takenoko" : "");
       });
-      container.querySelector("#btn-takenoko-retry")?.addEventListener("click", () => {
+      container.querySelector("#btn-takenoko-retry")?.addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         Sound.playSelect();
-        resetTakenoko();
+        resetTakenoko(keyboardFocus ? "#range-takenoko" : "");
       });
       container.querySelector("#btn-takenoko-batsu")?.addEventListener("click", () => {
         Sound.playSelect();
         if (typeof window.openBatsuModal === "function") window.openBatsuModal();
       });
+      container.querySelectorAll("#btn-takenoko-next, #btn-takenoko-foul, #btn-takenoko-reset, #btn-takenoko-retry, #btn-takenoko-call").forEach(btn => {
+        btn.addEventListener("keydown", event => {
+          if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+        });
+      });
+      if (keyboardFocusSelector) {
+        const next = container.querySelector(keyboardFocusSelector);
+        if (next) {
+          next.focus({ preventScroll: true });
+          const rect = next.getBoundingClientRect();
+          if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        }
+      }
     }
 
     update();
