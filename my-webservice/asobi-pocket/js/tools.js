@@ -2709,6 +2709,30 @@ const GameTools = {
       }
     }
 
+    function renderGachaSlip() {
+      return state.writer < state.gachaCount ? `
+                <div class="topic-box text-center">
+                  <p>プレイヤー ${state.writer + 1} に端末を渡してください。</p>
+                  ${state.slipOpen ? `<p>${state.gachaWords[(state.writer + 1) % state.gachaCount].player} 用の札</p>
+                    <strong class="ng-slip">${escapeHTML(state.gachaWords[(state.writer + 1) % state.gachaCount].word)}</strong>
+                    <p class="text-xs text-sub mt-2">書いた紙を本人に見せずに置いてください。</p>
+                    <button class="btn btn-primary mt-2" id="ng-slip-next">書いたので伏せる</button>` :
+                    '<button class="btn btn-primary mt-2" id="ng-slip-open">自分が書く札だけを見る</button>'}
+                </div>` : '<div class="topic-box text-center">全員の札ができました。自分の札だけが見えないように持ち、会話を始めましょう。</div>';
+    }
+
+    function bindGachaSlip() {
+      container.querySelector("#ng-slip-open")?.addEventListener("click", () => {
+        state.slipOpen = true;
+        render();
+      });
+      container.querySelector("#ng-slip-next")?.addEventListener("click", () => {
+        state.slipOpen = false;
+        state.writer++;
+        render();
+      });
+    }
+
     function render() {
       const winnerCard = state.winner
         ? (typeof GameResult !== "undefined"
@@ -2793,15 +2817,7 @@ const GameTools = {
               <input type="range" class="range-slider mb-3" min="2" max="8" value="${state.gachaCount}" id="range-ng-gacha-count">
 
               <p class="text-sm text-sub mb-3">紙とペンを用意し、隣の人の札を1枚ずつ書きます。札のどれか1語を言ったらアウトです。</p>
-              ${state.writer < state.gachaCount ? `
-                <div class="topic-box text-center">
-                  <p>プレイヤー ${state.writer + 1} に端末を渡してください。</p>
-                  ${state.slipOpen ? `<p>${state.gachaWords[(state.writer + 1) % state.gachaCount].player} 用の札</p>
-                    <strong class="ng-slip">${escapeHTML(state.gachaWords[(state.writer + 1) % state.gachaCount].word)}</strong>
-                    <p class="text-xs text-sub mt-2">書いた紙を本人に見せずに置いてください。</p>
-                    <button class="btn btn-primary mt-2" id="ng-slip-next">書いたので伏せる</button>` :
-                    '<button class="btn btn-primary mt-2" id="ng-slip-open">自分が書く札だけを見る</button>'}
-                </div>` : '<div class="topic-box text-center">全員の札ができました。自分の札だけが見えないように持ち、会話を始めましょう。</div>'}
+              ${renderGachaSlip()}
 
               <div class="flex gap-2 mt-4">
                 <button class="btn btn-secondary flex-1" id="btn-gacha-batsu">ソフトミッションを引く</button>
@@ -2924,21 +2940,15 @@ const GameTools = {
       }
 
       if (state.mode === 'gacha') {
-        container.querySelector("#ng-slip-open")?.addEventListener("click", () => {
-          state.slipOpen = true;
-          render();
-        });
-        container.querySelector("#ng-slip-next")?.addEventListener("click", () => {
-          state.slipOpen = false;
-          state.writer++;
-          render();
-        });
+        bindGachaSlip();
         const range = container.querySelector("#range-ng-gacha-count");
         if (range) {
           range.oninput = (e) => {
             state.gachaCount = parseInt(e.target.value, 10);
             initGacha();
-            render();
+            container.querySelector(".ng-gacha-wrapper .badge-num").textContent = `${state.gachaCount}人`;
+            container.querySelector(".ng-gacha-wrapper .topic-box").outerHTML = renderGachaSlip();
+            bindGachaSlip();
           };
         }
 
