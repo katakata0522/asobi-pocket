@@ -1258,6 +1258,7 @@ const GameTools = {
     let isExploded = false;
     let timeMode = "normal";
     let rallyCount = 0;
+    let bombDeadline = 0;
     let currentTopic = "";
 
     function getRandomTopic() {
@@ -1376,6 +1377,8 @@ const GameTools = {
         container.querySelector("#btn-start-bomb").addEventListener("click", startBomb);
       } else {
         container.querySelector("#btn-pass-bomb").addEventListener("click", () => {
+          if (!isRunning) return;
+          if (Date.now() >= bombDeadline) { explode(); return; }
           Sound.playClick();
           rallyCount++;
           const numEl = container.querySelector("#rally-count-num");
@@ -1398,6 +1401,7 @@ const GameTools = {
 
       const totalSeconds = Math.floor(Math.random() * (maxS - minS)) + minS;
       const endTime = Date.now() + totalSeconds * 1000;
+      bombDeadline = endTime;
 
       render();
 
@@ -1631,6 +1635,12 @@ const GameTools = {
         </div>
       `;
 
+      const finishIfExpired = () => {
+        if (!kataTimer.isRunning || kataTimer.remaining > 0) return false;
+        kataTimer.tick();
+        return true;
+      };
+
       const ensureTimerRunning = () => {
         if (!kataTimer.isRunning && kataTimer.remaining === 60) {
           kataTimer.start();
@@ -1644,6 +1654,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-kata-correct").addEventListener("click", () => {
+        if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playCorrect();
         score++;
@@ -1654,6 +1665,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-kata-fail").addEventListener("click", () => {
+        if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playWrong();
         foulCount++;
@@ -1665,6 +1677,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-kata-pass").addEventListener("click", () => {
+        if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playClick();
         nextWord();
@@ -1713,7 +1726,17 @@ const GameTools = {
   // 5. 究極の2択 ＆ トークガチャ
   // ===================================================
   renderTwoChoices(container, game) {
-    let currentItem = drawShuffledTopic(game.id, game.presets);
+    const drawChoice = () => {
+      const items = getActiveTopicsForGame(game.id, game.presets);
+      const deckId = game.id + "_all";
+      const signature = JSON.stringify(items);
+      if (savedTextDeckSignatures.get(deckId) !== signature) {
+        DeckManager.reset(deckId);
+        savedTextDeckSignatures.set(deckId, signature);
+      }
+      return DeckManager.getNext(deckId, items);
+    };
+    let currentItem = drawChoice();
     let state = {
       votesA: 0,
       votesB: 0,
@@ -1778,7 +1801,8 @@ const GameTools = {
     }
 
     function render() {
-      const item = currentItem || { a: "選択肢A", b: "選択肢B" };
+      const raw = currentItem || { a: "選択肢A", b: "選択肢B" };
+      const item = typeof raw === "string" ? { text: raw } : raw;
       let aText = item.a;
       let bText = item.b;
       if (!aText && item.text) {
@@ -1937,13 +1961,14 @@ const GameTools = {
       container.querySelector("#btn-next-choice").addEventListener("click", () => {
         stopCountdown();
         Sound.playClick();
-        currentItem = drawShuffledTopic(game.id, game.presets);
+        currentItem = drawChoice();
         state.votesA = 0;
         state.votesB = 0;
         state.selectedSide = null;
         state.decided = false;
         render();
       });
+      if (state.countingDown) updateCountdownDisplay();
     }
 
     render();
@@ -3943,6 +3968,9 @@ const GameTools = {
         retryBtn.addEventListener("click", () => {
           Sound.playClick();
           state.phase = "ready";
+          state.scoreP1 = 0;
+          state.scoreP2 = 0;
+          state.currentProblem = null;
           update();
         });
       }
