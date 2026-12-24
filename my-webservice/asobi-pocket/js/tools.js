@@ -1641,6 +1641,22 @@ const GameTools = {
       }
     }
 
+    const keyboardActivated = event => event?.detail === 0 && typeof document !== "undefined" && document.activeElement === event.currentTarget;
+    const preventRepeat = event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
+    function focusAfterFinish() {
+      if (typeof document === "undefined") return "";
+      const active = document.activeElement;
+      return active?.matches?.(":focus-visible") && container.contains?.(active) && ["btn-kata-hint", "btn-kata-correct", "btn-kata-fail", "btn-kata-pass", "btn-kata-timer", "btn-kata-reset"].includes(active.id) ? "#btn-katakana-retry" : "";
+    }
+    function restoreFocus(selector) {
+      if (!selector) return;
+      const el = container.querySelector(selector);
+      if (!el?.focus) return;
+      el.focus({ preventScroll: true });
+      const rect = el.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }
+
     const kataTimer = new GameTimer({
       totalSeconds: 60,
       tickSoundInterval: 10,
@@ -1661,7 +1677,7 @@ const GameTools = {
         } else if (typeof Sound.playTimeUp === "function") {
           Sound.playTimeUp();
         }
-        render();
+        render(focusAfterFinish());
         if (typeof GameResult !== "undefined") {
           GameResult.scrollResultIntoView(container.querySelector(".tool-card"));
         }
@@ -1680,7 +1696,7 @@ const GameTools = {
       }
     }
 
-    function render() {
+    function render(focusSelector = "") {
       const item = presets[currentIndex] || { word: "終了", hint: "すべてのお題が終わりました" };
       const displayWord = item.word || item.text || "お題";
       const displayHint = item.hint || "カタカナ語を使わずに特徴や用途を説明しましょう";
@@ -1701,7 +1717,8 @@ const GameTools = {
           : `<h3>終了！ ${score} 問正解</h3><button class="btn btn-primary mt-3" id="btn-katakana-retry">もう一度遊ぶ</button>`;
 
         container.innerHTML = `<div class="tool-card text-center katakana-card">${summaryHtml}</div>`;
-        container.querySelector("#btn-katakana-retry").addEventListener("click", () => {
+        container.querySelector("#btn-katakana-retry").addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playClick();
           isFinished = false;
           showHint = false;
@@ -1709,8 +1726,10 @@ const GameTools = {
           foulCount = 0;
           kataTimer.reset(60);
           shuffle();
-          render();
+          render(keyboardFocus ? "#btn-kata-timer" : "");
         });
+        if (typeof document !== "undefined") container.querySelector("#btn-katakana-retry")?.addEventListener?.("keydown", preventRepeat);
+        restoreFocus(focusSelector);
         return;
       }
 
@@ -1759,13 +1778,15 @@ const GameTools = {
         }
       };
 
-      container.querySelector("#btn-kata-hint").addEventListener("click", () => {
+      container.querySelector("#btn-kata-hint").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playClick();
         showHint = !showHint;
-        render();
+        render(keyboardFocus ? "#btn-kata-hint" : "");
       });
 
-      container.querySelector("#btn-kata-correct").addEventListener("click", () => {
+      container.querySelector("#btn-kata-correct").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playCorrect();
@@ -1773,10 +1794,11 @@ const GameTools = {
         if (typeof window !== "undefined" && window.StampRally) {
           window.StampRally.markPlayed("katakana-ban");
         }
-        nextWord();
+        nextWord(keyboardFocus ? "#btn-kata-correct" : "");
       });
 
-      container.querySelector("#btn-kata-fail").addEventListener("click", () => {
+      container.querySelector("#btn-kata-fail").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playWrong();
@@ -1785,14 +1807,15 @@ const GameTools = {
           window.StampRally.markPlayed("katakana-ban");
         }
         Toast.warning("アウト！カタカナを言いました");
-        nextWord();
+        nextWord(keyboardFocus ? "#btn-kata-fail" : "");
       });
 
-      container.querySelector("#btn-kata-pass").addEventListener("click", () => {
+      container.querySelector("#btn-kata-pass").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playClick();
-        nextWord();
+        nextWord(keyboardFocus ? "#btn-kata-pass" : "");
       });
 
       container.querySelector("#btn-kata-timer").addEventListener("click", () => {
@@ -1802,7 +1825,8 @@ const GameTools = {
         updateTimerBtn();
       });
 
-      container.querySelector("#btn-kata-reset").addEventListener("click", () => {
+      container.querySelector("#btn-kata-reset").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playClick();
         isFinished = false;
         showHint = false;
@@ -1810,17 +1834,19 @@ const GameTools = {
         score = 0;
         foulCount = 0;
         shuffle();
-        render();
+        render(keyboardFocus ? "#btn-kata-reset" : "");
       });
+      if (typeof document !== "undefined") ["#btn-kata-hint", "#btn-kata-correct", "#btn-kata-fail", "#btn-kata-pass", "#btn-kata-timer", "#btn-kata-reset"].forEach(selector => container.querySelector(selector)?.addEventListener?.("keydown", preventRepeat));
+      restoreFocus(focusSelector);
     }
 
-    function nextWord() {
+    function nextWord(focusSelector = "") {
       showHint = false;
       currentIndex++;
       if (currentIndex >= presets.length) {
         shuffle();
       }
-      render();
+      render(focusSelector);
     }
 
     render();
