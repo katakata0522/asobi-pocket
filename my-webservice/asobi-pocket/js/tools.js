@@ -330,10 +330,20 @@ function getActiveTopicsForGame(gameId, presets, selectedScene = "all") {
   return list;
 }
 
+const activeTopicDeckSignatures = new Map();
+function drawFromActiveDeck(key, list) {
+  const signature = JSON.stringify(list);
+  if (activeTopicDeckSignatures.get(key) !== signature) {
+    DeckManager.decks.delete(key);
+    activeTopicDeckSignatures.set(key, signature);
+  }
+  return DeckManager.getNext(key, list);
+}
+
 function drawShuffledTopic(gameId, presets, selectedScene = "all") {
   const list = getActiveTopicsForGame(gameId, presets, selectedScene);
   if (list.length === 0) return null;
-  return DeckManager.getNext(`${gameId}_${selectedScene}`, list);
+  return drawFromActiveDeck(`${gameId}_${selectedScene}`, list);
 }
 
 // 保存した文字列は対象の抽選だけに合流させ、追加・削除後は古い山札を使わない。
@@ -1258,6 +1268,7 @@ const GameTools = {
     let isExploded = false;
     let timeMode = "normal";
     let rallyCount = 0;
+    let bombDeadline = 0;
     let currentTopic = "";
 
     function getRandomTopic() {
@@ -1376,6 +1387,8 @@ const GameTools = {
         container.querySelector("#btn-start-bomb").addEventListener("click", startBomb);
       } else {
         container.querySelector("#btn-pass-bomb").addEventListener("click", () => {
+          if (!isRunning) return;
+          if (Date.now() >= bombDeadline) { explode(); return; }
           Sound.playClick();
           rallyCount++;
           const numEl = container.querySelector("#rally-count-num");
@@ -1398,6 +1411,7 @@ const GameTools = {
 
       const totalSeconds = Math.floor(Math.random() * (maxS - minS)) + minS;
       const endTime = Date.now() + totalSeconds * 1000;
+      bombDeadline = endTime;
 
       render();
 
@@ -1631,6 +1645,12 @@ const GameTools = {
         </div>
       `;
 
+      const finishIfExpired = () => {
+        if (!kataTimer.isRunning || kataTimer.remaining > 0) return false;
+        kataTimer.tick();
+        return true;
+      };
+
       const ensureTimerRunning = () => {
         if (!kataTimer.isRunning && kataTimer.remaining === 60) {
           kataTimer.start();
@@ -1644,6 +1664,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-kata-correct").addEventListener("click", () => {
+        if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playCorrect();
         score++;
@@ -1654,6 +1675,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-kata-fail").addEventListener("click", () => {
+        if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playWrong();
         foulCount++;
@@ -1665,6 +1687,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-kata-pass").addEventListener("click", () => {
+        if (finishIfExpired()) return;
         ensureTimerRunning();
         Sound.playClick();
         nextWord();
@@ -1713,7 +1736,17 @@ const GameTools = {
   // 5. 究極の2択 ＆ トークガチャ
   // ===================================================
   renderTwoChoices(container, game) {
-    let currentItem = drawShuffledTopic(game.id, game.presets);
+    const drawChoice = () => {
+      const items = getActiveTopicsForGame(game.id, game.presets);
+      const deckId = game.id + "_all";
+      const signature = JSON.stringify(items);
+      if (savedTextDeckSignatures.get(deckId) !== signature) {
+        DeckManager.reset(deckId);
+        savedTextDeckSignatures.set(deckId, signature);
+      }
+      return DeckManager.getNext(deckId, items);
+    };
+    let currentItem = drawChoice();
     let state = {
       votesA: 0,
       votesB: 0,
@@ -1778,7 +1811,8 @@ const GameTools = {
     }
 
     function render() {
-      const item = currentItem || { a: "選択肢A", b: "選択肢B" };
+      const raw = currentItem || { a: "選択肢A", b: "選択肢B" };
+      const item = typeof raw === "string" ? { text: raw } : raw;
       let aText = item.a;
       let bText = item.b;
       if (!aText && item.text) {
@@ -1937,13 +1971,14 @@ const GameTools = {
       container.querySelector("#btn-next-choice").addEventListener("click", () => {
         stopCountdown();
         Sound.playClick();
-        currentItem = drawShuffledTopic(game.id, game.presets);
+        currentItem = drawChoice();
         state.votesA = 0;
         state.votesB = 0;
         state.selectedSide = null;
         state.decided = false;
         render();
       });
+      if (state.countingDown) updateCountdownDisplay();
     }
 
     render();
@@ -1961,6 +1996,7 @@ const GameTools = {
     let showAnswer = false;
     let solved = false;
     let openedHints = new Set();
+    const usedHints = new Set();
 
     function render() {
       const q = presets[currentIndex] || { title: "お題なし", question: "お題がありません", hints: [], answer: "" };
@@ -1974,7 +2010,7 @@ const GameTools = {
             subtitle: `問題「${q.title || "自作問題"}」をクリア`,
             metrics: [
               { label: "問題番号", value: `${currentIndex + 1} / ${presets.length}` },
-              { label: "使ったヒント", value: `${openedHints.size}個` }
+              { label: "使ったヒント", value: `${usedHints.size}個` }
             ],
             actionsHtml: `<button class="btn btn-primary btn-block" id="btn-sea-next-solved">次の問題へ進む</button>`
           })
@@ -2078,6 +2114,7 @@ const GameTools = {
             openedHints.delete(hIdx);
           } else {
             openedHints.add(hIdx);
+            usedHints.add(hIdx);
             Sound.playClick();
           }
           render();
@@ -2111,6 +2148,7 @@ const GameTools = {
         showAnswer = false;
         solved = false;
         openedHints.clear();
+        usedHints.clear();
         render();
       };
 
@@ -2120,6 +2158,7 @@ const GameTools = {
         showAnswer = false;
         solved = false;
         openedHints.clear();
+        usedHints.clear();
         render();
       });
 
@@ -2142,7 +2181,7 @@ const GameTools = {
     let lastJudgment = null;
     let scores = [];
 
-    function render() {
+    function render(keyboardFocusSelector = "") {
       let timeText = "00.00";
       if (state === "stopped" && lastJudgment) {
         timeText = lastJudgment.displaySec;
@@ -2203,25 +2242,28 @@ const GameTools = {
       `;
 
       container.querySelectorAll("[data-target]").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (event) => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === btn;
           Sound.playClick();
           targetTime = parseFloat(btn.dataset.target);
           state = "ready";
           lastJudgment = null;
-          render();
+          render(keyboardFocus ? `[data-target="${targetTime}"]` : "");
         });
       });
 
       if (state === "ready" || state === "stopped") {
-        container.querySelector("#btn-sw-start").addEventListener("click", () => {
+        container.querySelector("#btn-sw-start").addEventListener("click", (event) => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
           Sound.playSelect();
           state = "running";
           lastJudgment = null;
           startTime = performance.now();
-          render();
+          render(keyboardFocus ? "#btn-sw-stop" : "");
         });
       } else {
-        container.querySelector("#btn-sw-stop").addEventListener("click", () => {
+        container.querySelector("#btn-sw-stop").addEventListener("click", (event) => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
           stopTime = performance.now();
           state = "stopped";
           const elapsed = (stopTime - startTime) / 1000;
@@ -2261,8 +2303,23 @@ const GameTools = {
           if (typeof window !== "undefined" && window.StampRally) {
             window.StampRally.markPlayed("ten-seconds");
           }
-          render();
+          render(keyboardFocus ? "#btn-sw-start" : "");
         });
+      }
+      container.querySelectorAll("#btn-sw-start, #btn-sw-stop, [data-target]").forEach(btn => {
+        btn.addEventListener("keydown", event => {
+          if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+        });
+      });
+      if (keyboardFocusSelector) {
+        const next = container.querySelector(keyboardFocusSelector);
+        if (next) {
+          next.focus({ preventScroll: true });
+          const rect = next.getBoundingClientRect();
+          if (rect.top < 0 || rect.bottom > window.innerHeight) {
+            next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+          }
+        }
       }
     }
 
@@ -2530,7 +2587,9 @@ const GameTools = {
       p2Word: "",
       duelTimerSec: 180,
       duelTimerRunning: false,
-      duelTimerInterval: null,
+      duelTimerTimeout: null,
+      duelRemainingMs: 180000,
+      duelDeadline: 0,
       winner: null,
       gachaCount: 4,
       writer: 0,
@@ -2555,6 +2614,7 @@ const GameTools = {
         if (others.length) state.p2Word = others[Math.floor(Math.random() * others.length)];
       }
       state.duelTimerSec = 180;
+      state.duelRemainingMs = 180000;
       state.winner = null;
     }
     initDuel();
@@ -2573,36 +2633,63 @@ const GameTools = {
     }
     initGacha();
 
-    function startDuelTimer() {
-      if (state.duelTimerInterval) safeClearInterval(state.duelTimerInterval);
-      state.duelTimerRunning = true;
-      state.duelTimerInterval = safeSetInterval(() => {
-        state.duelTimerSec--;
-        if (state.duelTimerSec <= 10 && state.duelTimerSec > 0) {
-          Sound.playTick(900);
-        } else if (state.duelTimerSec <= 0) {
-          safeClearInterval(state.duelTimerInterval);
-          state.duelTimerInterval = null;
-          state.duelTimerRunning = false;
-          if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
-          else Sound.playSelect();
-          state.winner = "draw";
-          render();
-          container.querySelector("#btn-ng-duel-next")?.focus();
-          if (typeof window !== "undefined" && window.StampRally) {
-            window.StampRally.markPlayed("ng-word");
-          }
-        }
+    function clearDuelTimer() {
+      if (state.duelTimerTimeout !== null) {
+        safeClearTimeout(state.duelTimerTimeout);
+        state.duelTimerTimeout = null;
+      }
+    }
+
+    function syncDuelTime() {
+      if (!state.duelTimerRunning) return false;
+      state.duelRemainingMs = Math.max(0, state.duelDeadline - performance.now());
+      state.duelTimerSec = Math.ceil(state.duelRemainingMs / 1000);
+      if (state.duelRemainingMs > 0) {
         updateDuelTimerDisplay();
-      }, 1000);
+        return false;
+      }
+      clearDuelTimer();
+      state.duelTimerRunning = false;
+      if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
+      else Sound.playSelect();
+      state.winner = "draw";
+      render();
+      container.querySelector("#btn-ng-duel-next")?.focus();
+      if (typeof window !== "undefined" && window.StampRally) {
+        window.StampRally.markPlayed("ng-word");
+      }
+      return true;
+    }
+
+    function scheduleDuelTick() {
+      if (!state.duelTimerRunning) return;
+      const remaining = Math.max(0, state.duelDeadline - performance.now());
+      const delay = remaining > 0 ? remaining - (Math.ceil(remaining / 1000) - 1) * 1000 : 1;
+      state.duelTimerTimeout = safeSetTimeout(() => {
+        state.duelTimerTimeout = null;
+        if (!state.duelTimerRunning) return;
+        const previous = state.duelTimerSec;
+        if (syncDuelTime()) return;
+        if (state.duelTimerSec !== previous && state.duelTimerSec <= 10) Sound.playTick(900);
+        scheduleDuelTick();
+      }, Math.max(1, Math.min(1000, delay)));
+    }
+
+    function startDuelTimer() {
+      if (state.duelTimerRunning || state.winner !== null || state.duelRemainingMs <= 0) return;
+      clearDuelTimer();
+      state.duelDeadline = performance.now() + state.duelRemainingMs;
+      state.duelTimerRunning = true;
       updateDuelTimerDisplay();
+      scheduleDuelTick();
     }
 
     function stopDuelTimer() {
-      if (state.duelTimerInterval) {
-        safeClearInterval(state.duelTimerInterval);
-        state.duelTimerInterval = null;
+      if (state.duelTimerRunning) {
+        state.duelRemainingMs = Math.max(0, state.duelDeadline - performance.now());
+        state.duelTimerSec = Math.ceil(state.duelRemainingMs / 1000);
       }
+      clearDuelTimer();
       state.duelTimerRunning = false;
       updateDuelTimerDisplay();
     }
@@ -2754,6 +2841,7 @@ const GameTools = {
       container.querySelectorAll("[data-ngmode]").forEach(btn => {
         btn.onclick = () => {
           Sound.playClick();
+          syncDuelTime();
           stopDuelTimer();
           state.mode = btn.dataset.ngmode;
           state.slipOpen = false;
@@ -2768,6 +2856,7 @@ const GameTools = {
           updateDuelTimerDisplay();
           btnToggleTimer.onclick = () => {
             if (state.duelTimerRunning) {
+              if (syncDuelTime()) return;
               stopDuelTimer();
               Sound.playClick();
             } else {
@@ -2780,15 +2869,17 @@ const GameTools = {
         const btnResetTimer = container.querySelector("#btn-duel-timer-reset");
         if (btnResetTimer) {
           btnResetTimer.onclick = () => {
+            if (syncDuelTime()) return;
             Sound.playClick();
             stopDuelTimer();
             state.duelTimerSec = 180;
+            state.duelRemainingMs = 180000;
             updateDuelTimerDisplay();
           };
         }
 
         const finishDuel = (winnerNum) => {
-          if (state.winner !== null) return;
+          if (state.winner !== null || syncDuelTime()) return;
           stopDuelTimer();
           Sound.playFanfare();
           Sound.hapticMedium();
@@ -3868,7 +3959,7 @@ const GameTools = {
                 className: "duel-result-card",
                 eyebrow: "勝負決着",
                 title: `PLAYER ${winnerNum} の勝利`,
-                subtitle: "5問先取で決着がつきました",
+                subtitle: "5点先取で決着がつきました",
                 metrics: [
                   { label: "PLAYER 1", value: `${state.scoreP1} 点` },
                   { label: "PLAYER 2", value: `${state.scoreP2} 点` }
@@ -3916,7 +4007,7 @@ const GameTools = {
             <div class="duel-overlay">
               <div class="tool-card text-center duel-result-card">
                 <h3 class="tool-title">色・文字・反射バトル</h3>
-                <p class="text-sm text-sub">文字の意味と文字の色が一致しているかを即座にジャッジ。5問先取で勝利です。</p>
+                <p class="text-sm text-sub">文字の意味と文字の色が一致しているかを即座にジャッジ。先に5点取った人が勝ちです。</p>
                 <button class="btn btn-primary btn-lg btn-block mt-3" id="btn-color-start">勝負スタート</button>
               </div>
             </div>
@@ -3949,6 +4040,9 @@ const GameTools = {
         retryBtn.addEventListener("click", () => {
           Sound.playClick();
           state.phase = "ready";
+          state.scoreP1 = 0;
+          state.scoreP2 = 0;
+          state.currentProblem = null;
           update();
         });
       }
@@ -4095,12 +4189,15 @@ const GameTools = {
     }
     bananaState.currentWord = getNextBananaWord();
 
+    const bananaBeatLabels = ["1拍目（パン）", "2拍目（パン）", "3拍目（言う）", "4拍目（言う）"];
+    const bananaBeatClass = () => "banana-beat-box " + (bananaState.beatStep < 2 ? "active-clap" : "active-voice");
+
     function playBananaStep() {
       bananaState.beatStep = (bananaState.beatStep + 1) % 4;
       const beatEl = container.querySelector("#banana-beat-indicator");
       if (beatEl) {
-        beatEl.textContent = bananaState.beatStep === 0 ? "1拍目（パン）" : (bananaState.beatStep === 1 ? "2拍目（パン）" : (bananaState.beatStep === 2 ? "3拍目（言う）" : "4拍目（言う）"));
-        beatEl.className = "banana-beat-box " + (bananaState.beatStep < 2 ? "active-clap" : "active-voice");
+        beatEl.textContent = bananaBeatLabels[bananaState.beatStep];
+        beatEl.className = bananaBeatClass();
       }
       if (bananaState.beatStep < 2) Sound.playTick(1000); else Sound.playTick(600);
     }
@@ -4115,12 +4212,15 @@ const GameTools = {
       bananaState.beatInterval = safeSetInterval(() => { playBananaStep(); }, intervalMs);
     }
 
+    const doremiBeatLabels = ["1拍目（パン）", "2拍目", "3拍目", "4拍目（歌う）"];
+    const doremiBeatClass = () => "doremi-beat-box " + (doremiState.beatStep === 3 ? "active-sing" : "active-beat");
+
     function playDoremiStep() {
       doremiState.beatStep = (doremiState.beatStep + 1) % 4;
       const beatEl = container.querySelector("#doremi-beat-indicator");
       if (beatEl) {
-        beatEl.textContent = doremiState.beatStep === 0 ? "1拍目（パン）" : (doremiState.beatStep === 1 ? "2拍目" : (doremiState.beatStep === 2 ? "3拍目" : "4拍目（歌う）"));
-        beatEl.className = "doremi-beat-box " + (doremiState.beatStep === 3 ? "active-sing" : "active-beat");
+        beatEl.textContent = doremiBeatLabels[doremiState.beatStep];
+        beatEl.className = doremiBeatClass();
       }
       if (doremiState.beatStep === 0) Sound.playTick(1200); else Sound.playTick(800);
     }
@@ -4153,7 +4253,7 @@ const GameTools = {
       return `<div class="topic-box mt-2"><p class="font-bold text-danger">${escapeHTML(message)}</p></div>`;
     }
 
-    function render() {
+    function render(preserveBeat = false) {
       let subMarkup = "";
 
       if (currentSubTab === "yamanote") {
@@ -4192,7 +4292,7 @@ const GameTools = {
           </div>
         `;
       } else if (currentSubTab === "magical-banana") {
-        const showFirstBeat = game?.id === "magical-banana" && bananaState.isPlaying && bananaState.beatStep === 0;
+        const showCurrentBeat = bananaState.isPlaying && (preserveBeat || (game?.id === "magical-banana" && bananaState.beatStep === 0));
         subMarkup = `
           <div class="p-3 my-3 border rounded text-center rhythm-accent-panel rhythm-accent-amber">
             <span class="topic-tag">最初のお題ワード</span>
@@ -4211,8 +4311,8 @@ const GameTools = {
           </div>
 
           <div class="my-2">
-            <div id="banana-beat-indicator" class="${showFirstBeat ? 'banana-beat-box active-clap' : `rhythm-beat-indicator ${bananaState.isPlaying ? 'is-playing' : 'is-idle'}`}">
-              ${showFirstBeat ? '1拍目（パン）' : bananaState.isPlaying ? 'リズムに合わせて連想しよう' : '「リズムスタート」で開始'}
+            <div id="banana-beat-indicator" class="${showCurrentBeat ? bananaBeatClass() : `rhythm-beat-indicator ${bananaState.isPlaying ? 'is-playing' : 'is-idle'}`}">
+              ${showCurrentBeat ? bananaBeatLabels[bananaState.beatStep] : bananaState.isPlaying ? 'リズムに合わせて連想しよう' : '「リズムスタート」で開始'}
             </div>
           </div>
 
@@ -4230,8 +4330,8 @@ const GameTools = {
           </div>
         `;
       } else if (currentSubTab === "doremi") {
-        const showFirstBeat = game?.id === "doremi-song" && doremiState.isPlaying && doremiState.beatStep === 0;
         const note = noteDefs[doremiIndex];
+        const showCurrentBeat = doremiState.isPlaying && (preserveBeat || (game?.id === "doremi-song" && doremiState.beatStep === 0));
         subMarkup = `
           <div class="my-3 p-3 rounded border text-center rhythm-accent-panel rhythm-accent-blue">
             <span class="topic-tag">指定された音階</span>
@@ -4249,8 +4349,8 @@ const GameTools = {
           </div>
 
           <div class="my-2">
-            <div id="doremi-beat-indicator" class="${showFirstBeat ? 'doremi-beat-box active-beat' : `rhythm-beat-indicator ${doremiState.isPlaying ? 'is-playing' : 'is-idle'}`}">
-              ${showFirstBeat ? '1拍目（パン）' : doremiState.isPlaying ? 'テンポを刻み中…' : '「リズム開始」でスタート'}
+            <div id="doremi-beat-indicator" class="${showCurrentBeat ? doremiBeatClass() : `rhythm-beat-indicator ${doremiState.isPlaying ? 'is-playing' : 'is-idle'}`}">
+              ${showCurrentBeat ? doremiBeatLabels[doremiState.beatStep] : doremiState.isPlaying ? 'テンポを刻み中…' : '「リズム開始」でスタート'}
             </div>
           </div>
 
@@ -4364,7 +4464,7 @@ const GameTools = {
           Sound.playClick();
           bananaState.currentWord = getNextBananaWord();
           bananaState.foulMessage = "";
-          render();
+          render(true);
         });
 
         container.querySelectorAll("[data-banana-bpm]").forEach(btn => {
@@ -4417,7 +4517,7 @@ const GameTools = {
           doremiIndex = (doremiIndex + Math.floor(Math.random() * (noteDefs.length - 1)) + 1) % noteDefs.length;
           doremiState.foulMessage = "";
           playTone(noteDefs[doremiIndex].freq);
-          render();
+          render(true);
         });
 
         container.querySelectorAll("[data-doremi-bpm]").forEach(btn => {
@@ -4510,29 +4610,35 @@ const GameTools = {
 
       container.innerHTML = `<div class="tool-card text-center">
         <div class="setting-group">
-          <label class="setting-label">参加人数：${hands.length}人</label>
+          <label class="setting-label" id="standup-participants-label">参加人数：${hands.length}人</label>
           <input class="range-slider" id="range-standup-players" type="range" min="2" max="8" value="${hands.length}" ${started ? "disabled" : ""}>
         </div>
-        <p class="text-sm text-sub">残っている親指：${max}本</p>
+        <p class="text-sm text-sub" id="standup-total-thumbs">残っている親指：${max}本</p>
         ${finished ? finishCard : `
           <div class="topic-box my-3">
             <span class="topic-tag">今の親番</span>
             <div class="mt-1"><strong class="parent-name-display text-xl">プレイヤー ${parent + 1}</strong></div>
-            <p class="text-sm mt-2">「いっせーのーで、0〜${max}」から予想してコール</p>
+            <p class="text-sm mt-2" id="standup-call-range">「いっせーのーで、0〜${max}」から予想してコール</p>
           </div>
           <div class="btn-group-row flex-wrap my-2">
             <button class="btn btn-success flex-1" id="stand-hit">的中・片手を抜く</button>
             <button class="btn btn-primary flex-1" id="btn-next-parent">外れ・次の親へ</button>
             <button class="btn btn-outline btn-block mt-1" id="btn-random-parent">ランダム親指名</button>
           </div>`}
-        <p class="text-sm text-sub mt-3">${hands.map((n, i) => `P${i + 1}：${n ? n + "本" : "勝ち抜け"}`).join(" ／ ")}</p>
+        <p class="text-sm text-sub mt-3" id="standup-player-status">${hands.map((n, i) => `P${i + 1}：${n ? n + "本" : "勝ち抜け"}`).join(" ／ ")}</p>
         ${started && !finished ? '<button class="btn btn-outline btn-block mt-3" id="stand-restart">新しい対戦</button>' : ''}
       </div>`;
 
       container.querySelector("#range-standup-players").oninput = event => {
+        if (started) return;
         hands = Array(Number(event.target.value)).fill(2);
         parent = 0;
-        render();
+        const total = hands.length * 2;
+        container.querySelector("#standup-participants-label").textContent = `参加人数：${hands.length}人`;
+        container.querySelector("#standup-total-thumbs").textContent = `残っている親指：${total}本`;
+        container.querySelector(".parent-name-display").textContent = "プレイヤー 1";
+        container.querySelector("#standup-call-range").textContent = `「いっせーのーで、0〜${total}」から予想してコール`;
+        container.querySelector("#standup-player-status").textContent = hands.map((n, i) => `P${i + 1}：${n}本`).join(" ／ ");
       };
       function next(hit) {
         started = true;
@@ -4552,7 +4658,8 @@ const GameTools = {
       container.querySelector("#stand-hit")?.addEventListener("click", () => next(true));
       container.querySelector("#btn-next-parent")?.addEventListener("click", () => next(false));
       container.querySelector("#btn-random-parent")?.addEventListener("click", () => {
-        parent = available[Math.floor(Math.random() * available.length)];
+        const remaining = hands.map((n, i) => n > 0 ? i : -1).filter(i => i >= 0);
+        parent = remaining[Math.floor(Math.random() * remaining.length)];
         Sound.playSelect();
         render();
       });
@@ -4589,6 +4696,7 @@ const GameTools = {
     const words = ["ピン", "ポン", "パン（誰かを指名）"];
 
     function nextStep(advance = true) {
+      const hadSummary = Boolean(state.lastSummary);
       state.lastSummary = null;
       if (advance) state.step = (state.step + 1) % words.length;
       state.combo++;
@@ -4603,7 +4711,8 @@ const GameTools = {
       } else {
         Sound.playTick(800 + state.step * 200);
       }
-      updateDisplay();
+      if (hadSummary) render();
+      else updateDisplay();
     }
 
     function startAutoPlay() {
@@ -4841,8 +4950,9 @@ const GameTools = {
       };
 
       container.querySelector("#range-takenoko").addEventListener("input", (e) => {
+        if (state.currentCount || state.result) return;
         state.playerCount = parseInt(e.target.value, 10);
-        update();
+        container.querySelector(".setting-label .badge-num").textContent = `${state.playerCount}人`;
       });
 
       container.querySelector("#btn-takenoko-call")?.addEventListener("click", () => {
@@ -5476,8 +5586,10 @@ const GameTools = {
 
       container.querySelectorAll("[data-target]").forEach(btn => {
         btn.addEventListener("click", () => {
+          const nextTarget = parseInt(btn.dataset.target, 10);
+          if (!state.finished && state.current > 0 && nextTarget === state.target) return;
           Sound.playClick();
-          resetCount(parseInt(btn.dataset.target, 10));
+          resetCount(nextTarget);
         });
       });
 
@@ -5536,10 +5648,31 @@ const GameTools = {
       words: [],
       foulMessage: "",
       timerRunning: false,
-      timerInterval: null
+      timerInterval: null,
+      timerDeadline: 0,
+      expiryRevision: 0
     };
 
+    function expireIfDue() {
+      if (!state.timerRunning || Date.now() < state.timerDeadline) return false;
+      state.timerSec = 0;
+      safeClearInterval(state.timerInterval);
+      state.timerInterval = null;
+      state.timerRunning = false;
+      state.expiryRevision++;
+      if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
+      else Sound.playWrong();
+      Sound.hapticMedium();
+      if (typeof window !== "undefined" && window.StampRally) {
+        window.StampRally.markPlayed("word-chain-limit");
+      }
+      state.foulMessage = `制限時間（${state.timerMax}秒）オーバーでアウト`;
+      render();
+      return true;
+    }
+
     function startTimer() {
+      if (expireIfDue()) return;
       if (state.timerInterval) {
         safeClearInterval(state.timerInterval);
         state.timerInterval = null;
@@ -5551,25 +5684,12 @@ const GameTools = {
       Sound.playTick(1000);
       updateTimerDisplay();
 
-      const deadline = Date.now() + state.timerMax * 1000;
+      state.timerDeadline = Date.now() + state.timerMax * 1000;
       state.timerInterval = safeSetInterval(() => {
-        state.timerSec = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-        if (state.timerSec > 0) {
-          Sound.playTick(800 + (state.timerMax - state.timerSec) * 50);
-          updateTimerDisplay();
-        } else {
-          safeClearInterval(state.timerInterval);
-          state.timerInterval = null;
-          state.timerRunning = false;
-          if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
-          else Sound.playWrong();
-          Sound.hapticMedium();
-          if (typeof window !== "undefined" && window.StampRally) {
-            window.StampRally.markPlayed("word-chain-limit");
-          }
-          state.foulMessage = `制限時間（${state.timerMax}秒）オーバーでアウト`;
-          render();
-        }
+        if (expireIfDue()) return;
+        state.timerSec = Math.max(0, Math.ceil((state.timerDeadline - Date.now()) / 1000));
+        Sound.playTick(800 + (state.timerMax - state.timerSec) * 50);
+        updateTimerDisplay();
       }, 1000);
     }
 
@@ -5674,8 +5794,11 @@ const GameTools = {
       `;
 
       container.querySelector("#btn-next-rule").addEventListener("click", () => {
+        if (expireIfDue()) return;
+        const expiryRevision = state.expiryRevision;
         Sound.playDrumRoll(0.6);
         safeSetTimeout(() => {
+          if (expireIfDue() || state.expiryRevision !== expiryRevision) return;
           Sound.playJajan();
           state.currentRule = extractTopicText(drawShuffledTopic(game.id || "word-chain", state.rules)) || "3文字固定";
           state.foulMessage = "";
@@ -5686,6 +5809,7 @@ const GameTools = {
       const timerPresets = container.querySelectorAll("[data-timer-sec]");
       timerPresets.forEach(btn => {
         btn.addEventListener("click", () => {
+          if (expireIfDue()) return;
           Sound.playClick();
           state.timerMax = parseInt(btn.dataset.timerSec, 10);
           state.timerSec = state.timerMax;
@@ -5702,6 +5826,7 @@ const GameTools = {
       });
 
       container.querySelector("#btn-timer-stop").addEventListener("click", () => {
+        if (expireIfDue()) return;
         Sound.playClick();
         stopTimer();
       });
@@ -5709,6 +5834,7 @@ const GameTools = {
       const history = container.querySelector("#chain-word-list");
       container.querySelector("#chain-word-form").addEventListener("submit", event => {
         event.preventDefault();
+        if (expireIfDue()) return;
         const field = container.querySelector("#chain-word");
         const word = field.value.trim();
         if (!word) return;
@@ -5746,6 +5872,7 @@ const GameTools = {
         render();
       });
       container.querySelector("#btn-chain-foul").addEventListener("click", () => {
+        if (expireIfDue()) return;
         stopTimer();
         Sound.playWrong();
         Sound.hapticMedium();
