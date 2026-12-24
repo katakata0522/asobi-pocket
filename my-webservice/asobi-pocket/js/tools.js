@@ -2171,7 +2171,7 @@ const GameTools = {
     let lastJudgment = null;
     let scores = [];
 
-    function render() {
+    function render(keyboardFocusSelector = "") {
       let timeText = "00.00";
       if (state === "stopped" && lastJudgment) {
         timeText = lastJudgment.displaySec;
@@ -2232,25 +2232,28 @@ const GameTools = {
       `;
 
       container.querySelectorAll("[data-target]").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (event) => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === btn;
           Sound.playClick();
           targetTime = parseFloat(btn.dataset.target);
           state = "ready";
           lastJudgment = null;
-          render();
+          render(keyboardFocus ? `[data-target="${targetTime}"]` : "");
         });
       });
 
       if (state === "ready" || state === "stopped") {
-        container.querySelector("#btn-sw-start").addEventListener("click", () => {
+        container.querySelector("#btn-sw-start").addEventListener("click", (event) => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
           Sound.playSelect();
           state = "running";
           lastJudgment = null;
           startTime = performance.now();
-          render();
+          render(keyboardFocus ? "#btn-sw-stop" : "");
         });
       } else {
-        container.querySelector("#btn-sw-stop").addEventListener("click", () => {
+        container.querySelector("#btn-sw-stop").addEventListener("click", (event) => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
           stopTime = performance.now();
           state = "stopped";
           const elapsed = (stopTime - startTime) / 1000;
@@ -2290,8 +2293,23 @@ const GameTools = {
           if (typeof window !== "undefined" && window.StampRally) {
             window.StampRally.markPlayed("ten-seconds");
           }
-          render();
+          render(keyboardFocus ? "#btn-sw-start" : "");
         });
+      }
+      container.querySelectorAll("#btn-sw-start, #btn-sw-stop, [data-target]").forEach(btn => {
+        btn.addEventListener("keydown", event => {
+          if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+        });
+      });
+      if (keyboardFocusSelector) {
+        const next = container.querySelector(keyboardFocusSelector);
+        if (next) {
+          next.focus({ preventScroll: true });
+          const rect = next.getBoundingClientRect();
+          if (rect.top < 0 || rect.bottom > window.innerHeight) {
+            next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+          }
+        }
       }
     }
 
