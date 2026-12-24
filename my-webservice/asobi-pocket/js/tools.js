@@ -3088,6 +3088,14 @@ const GameTools = {
       return { resultText, winner, delta, total };
     }
 
+    function focusKeyboardControl(selector) {
+      const next = container.querySelector(selector);
+      if (!next) return;
+      next.focus({ preventScroll: true });
+      const rect = next.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }
+
     function render() {
       const { resultText, delta, total } = computeOutcome();
       const matchOver = state.round === 3;
@@ -3178,8 +3186,9 @@ const GameTools = {
 
       const btnOpen = container.querySelector("#btn-poker-open");
       if (btnOpen) {
-        btnOpen.onclick = () => {
+        btnOpen.onclick = event => {
           if (!state.p1Action || !state.p2Action) return;
+          const keyboardFocus = event.detail === 0 && document.activeElement === btnOpen;
           const outcome = computeOutcome();
           const isFinal = state.round === 3;
           if (isFinal && outcome.total !== 0) {
@@ -3198,17 +3207,20 @@ const GameTools = {
             window.StampRally.markPlayed("indian-poker");
           }
           render();
+          if (keyboardFocus) focusKeyboardControl("#btn-poker-next");
         };
       }
 
       const btnNext = container.querySelector("#btn-poker-next");
       if (btnNext) {
-        btnNext.onclick = () => {
+        btnNext.onclick = event => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === btnNext;
           Sound.playSelect();
           state.balance = matchOver ? 0 : total;
           state.round = matchOver ? 1 : state.round + 1;
           resetDuel();
           render();
+          if (keyboardFocus) focusKeyboardControl("#poker-reveal");
         };
       }
 
@@ -3219,6 +3231,11 @@ const GameTools = {
           if (typeof window.openBatsuModal === "function") window.openBatsuModal();
         };
       }
+      container.querySelectorAll("button").forEach(button => {
+        button.addEventListener("keydown", event => {
+          if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+        });
+      });
     }
 
     render();
