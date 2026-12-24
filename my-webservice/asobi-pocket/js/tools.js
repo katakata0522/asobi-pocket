@@ -3887,7 +3887,7 @@ const GameTools = {
                 className: "duel-result-card",
                 eyebrow: "勝負決着",
                 title: `PLAYER ${winnerNum} の勝利`,
-                subtitle: "5問先取で決着がつきました",
+                subtitle: "5点先取で決着がつきました",
                 metrics: [
                   { label: "PLAYER 1", value: `${state.scoreP1} 点` },
                   { label: "PLAYER 2", value: `${state.scoreP2} 点` }
@@ -3935,7 +3935,7 @@ const GameTools = {
             <div class="duel-overlay">
               <div class="tool-card text-center duel-result-card">
                 <h3 class="tool-title">色・文字・反射バトル</h3>
-                <p class="text-sm text-sub">文字の意味と文字の色が一致しているかを即座にジャッジ。5問先取で勝利です。</p>
+                <p class="text-sm text-sub">文字の意味と文字の色が一致しているかを即座にジャッジ。先に5点取った人が勝ちです。</p>
                 <button class="btn btn-primary btn-lg btn-block mt-3" id="btn-color-start">勝負スタート</button>
               </div>
             </div>
