@@ -2092,7 +2092,18 @@ const GameTools = {
     let openedHints = new Set();
     const usedHints = new Set();
 
-    function render() {
+    const keyboardActivated = event => event?.detail === 0 && typeof document !== "undefined" && document.activeElement === event.currentTarget;
+    const preventRepeat = event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
+    function restoreFocus(selector) {
+      if (!selector) return;
+      const el = container.querySelector(selector);
+      if (!el?.focus) return;
+      el.focus({ preventScroll: true });
+      const rect = el.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }
+
+    function render(focusSelector = "") {
       const q = presets[currentIndex] || { title: "お題なし", question: "お題がありません", hints: [], answer: "" };
       const hintsList = Array.isArray(q.hints) ? q.hints : (q.hint ? [q.hint] : []);
 
@@ -2202,7 +2213,8 @@ const GameTools = {
       });
 
       container.querySelectorAll(".btn-phased-hint-toggle").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           const hIdx = parseInt(btn.dataset.hidx, 10);
           if (openedHints.has(hIdx)) {
             openedHints.delete(hIdx);
@@ -2211,20 +2223,23 @@ const GameTools = {
             usedHints.add(hIdx);
             Sound.playClick();
           }
-          render();
+          render(keyboardFocus ? `[data-hidx="${hIdx}"]` : "");
         });
+        btn.addEventListener?.("keydown", preventRepeat);
       });
 
-      container.querySelector("#btn-toggle-answer").addEventListener("click", () => {
+      container.querySelector("#btn-toggle-answer").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playClick();
         showAnswer = !showAnswer;
         if (showAnswer && typeof window !== "undefined" && window.StampRally) {
           window.StampRally.markPlayed("sea-turtle");
         }
-        render();
+        render(keyboardFocus ? "#btn-toggle-answer" : "");
       });
 
-      container.querySelector("#btn-sea-solved")?.addEventListener("click", () => {
+      container.querySelector("#btn-sea-solved")?.addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         solved = true;
         showAnswer = true;
         Sound.playFanfare();
@@ -2232,32 +2247,36 @@ const GameTools = {
         if (typeof window !== "undefined" && window.StampRally) {
           window.StampRally.markPlayed("sea-turtle");
         }
-        render();
+        render(keyboardFocus ? "#btn-sea-next-solved" : "");
         if (typeof GameResult !== "undefined") GameResult.scrollResultIntoView(container.querySelector(".result-stage"));
       });
 
-      const goNext = () => {
+      const goNext = event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playClick();
         currentIndex = (currentIndex + 1) % presets.length;
         showAnswer = false;
         solved = false;
         openedHints.clear();
         usedHints.clear();
-        render();
+        render(keyboardFocus ? "#btn-next-q" : "");
       };
 
-      container.querySelector("#btn-prev-q").addEventListener("click", () => {
+      container.querySelector("#btn-prev-q").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playClick();
         currentIndex = (currentIndex - 1 + presets.length) % presets.length;
         showAnswer = false;
         solved = false;
         openedHints.clear();
         usedHints.clear();
-        render();
+        render(keyboardFocus ? "#btn-prev-q" : "");
       });
 
       container.querySelector("#btn-next-q").addEventListener("click", goNext);
       container.querySelector("#btn-sea-next-solved")?.addEventListener("click", goNext);
+      ["#btn-toggle-answer", "#btn-sea-solved", "#btn-prev-q", "#btn-next-q", "#btn-sea-next-solved"].forEach(selector => container.querySelector(selector)?.addEventListener?.("keydown", preventRepeat));
+      restoreFocus(focusSelector);
     }
 
     render();
