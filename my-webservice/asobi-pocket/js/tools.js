@@ -4916,7 +4916,7 @@ const GameTools = {
       calloutTimers = [];
     };
 
-    function update() {
+    function update(keyboardFocusSelector = "") {
       const resultBanner = state.result && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
             tone: state.resultTone,
@@ -4966,13 +4966,13 @@ const GameTools = {
         </div>
       `;
 
-      const resetTakenoko = () => {
+      const resetTakenoko = (focusSelector = "") => {
         clearCallout();
         state.currentCount = 0;
         state.result = "";
         state.resultTone = "neutral";
         state.calloutText = "";
-        update();
+        update(focusSelector);
       };
 
       container.querySelector("#range-takenoko").addEventListener("input", (e) => {
@@ -4996,7 +4996,8 @@ const GameTools = {
         });
       });
 
-      container.querySelector("#btn-takenoko-next").addEventListener("click", () => {
+      container.querySelector("#btn-takenoko-next").addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         clearCallout();
         state.calloutText = "";
         state.currentCount++;
@@ -5009,10 +5010,11 @@ const GameTools = {
         } else {
           Sound.playCountBeep(false);
         }
-        update();
+        update(keyboardFocus ? (state.result ? "#btn-takenoko-retry" : "#btn-takenoko-next") : "");
       });
 
-      container.querySelector("#btn-takenoko-foul").addEventListener("click", () => {
+      container.querySelector("#btn-takenoko-foul").addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         clearCallout();
         state.calloutText = "";
         Sound.playWrong();
@@ -5022,21 +5024,36 @@ const GameTools = {
         }
         state.result = "同時に声を出した人がアウト！ この回は終了です。";
         state.resultTone = "danger";
-        update();
+        update(keyboardFocus ? "#btn-takenoko-retry" : "");
       });
 
-      container.querySelector("#btn-takenoko-reset").addEventListener("click", () => {
+      container.querySelector("#btn-takenoko-reset").addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         Sound.playClick();
-        resetTakenoko();
+        resetTakenoko(keyboardFocus ? "#range-takenoko" : "");
       });
-      container.querySelector("#btn-takenoko-retry")?.addEventListener("click", () => {
+      container.querySelector("#btn-takenoko-retry")?.addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         Sound.playSelect();
-        resetTakenoko();
+        resetTakenoko(keyboardFocus ? "#range-takenoko" : "");
       });
       container.querySelector("#btn-takenoko-batsu")?.addEventListener("click", () => {
         Sound.playSelect();
         if (typeof window.openBatsuModal === "function") window.openBatsuModal();
       });
+      container.querySelectorAll("#btn-takenoko-next, #btn-takenoko-foul, #btn-takenoko-reset, #btn-takenoko-retry, #btn-takenoko-call").forEach(btn => {
+        btn.addEventListener("keydown", event => {
+          if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+        });
+      });
+      if (keyboardFocusSelector) {
+        const next = container.querySelector(keyboardFocusSelector);
+        if (next) {
+          next.focus({ preventScroll: true });
+          const rect = next.getBoundingClientRect();
+          if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        }
+      }
     }
 
     update();
@@ -5558,7 +5575,7 @@ const GameTools = {
       finished: false
     };
 
-    function update() {
+    function update(keyboardFocusSelector = "") {
       const finishCard = state.finished && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
             tone: "danger",
@@ -5602,25 +5619,27 @@ const GameTools = {
         </div>
       `;
 
-      const resetCount = (newTarget = state.target) => {
+      const resetCount = (newTarget = state.target, focusSelector = "") => {
         state.target = newTarget;
         state.current = 0;
         state.turns = 0;
         state.finished = false;
-        update();
+        update(focusSelector);
       };
 
       container.querySelectorAll("[data-target]").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (event) => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === btn;
           const nextTarget = parseInt(btn.dataset.target, 10);
           if (!state.finished && state.current > 0 && nextTarget === state.target) return;
           Sound.playClick();
-          resetCount(nextTarget);
+          resetCount(nextTarget, keyboardFocus ? `[data-target="${nextTarget}"]` : "");
         });
       });
 
       container.querySelectorAll("[data-add]").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (event) => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === btn;
           if (state.finished) return;
           const add = parseInt(btn.dataset.add, 10);
           if (state.current + add > state.target) return;
@@ -5637,22 +5656,40 @@ const GameTools = {
             Sound.playClick();
             Sound.hapticLight?.();
           }
-          update();
+          const focusSelector = state.finished ? "#btn-count30-retry" : `[data-add="${Math.min(add, state.target - state.current)}"]`;
+          update(keyboardFocus ? focusSelector : "");
         });
       });
 
-      container.querySelector("#btn-reset-count30")?.addEventListener("click", () => {
+      container.querySelector("#btn-reset-count30")?.addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         Sound.playClick();
-        resetCount();
+        resetCount(state.target, keyboardFocus ? '[data-add="1"]' : "");
       });
-      container.querySelector("#btn-count30-retry")?.addEventListener("click", () => {
+      container.querySelector("#btn-count30-retry")?.addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         Sound.playSelect();
-        resetCount();
+        resetCount(state.target, keyboardFocus ? '[data-add="1"]' : "");
       });
       container.querySelector("#btn-count30-batsu")?.addEventListener("click", () => {
         Sound.playSelect();
         if (typeof window.openBatsuModal === "function") window.openBatsuModal();
       });
+      container.querySelectorAll("[data-add], [data-target], #btn-reset-count30, #btn-count30-retry").forEach(btn => {
+        btn.addEventListener("keydown", event => {
+          if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+        });
+      });
+      if (keyboardFocusSelector) {
+        const next = container.querySelector(keyboardFocusSelector);
+        if (next) {
+          next.focus({ preventScroll: true });
+          const rect = next.getBoundingClientRect();
+          if (rect.top < 0 || rect.bottom > window.innerHeight) {
+            next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+          }
+        }
+      }
     }
 
     update();
