@@ -75,14 +75,24 @@
       "次のゲームのお題を決める係になる",
       "次の1ラウンドだけ最初の手番を担当する",
       "3択からみんなに次のゲームを選んでもらう",
-      "利き手と逆の手で自分の名前を空中に書く",
+      "利き手で好きな動物の名前を空中に書く（できる範囲で）",
       "10秒以内に赤い物を3つ見つける",
       "その場にある丸い物を2つ探す",
-      "5秒間だけ目を閉じて10秒を予想する",
+      "目を開けたまま心の中で10秒数えて宣言する",
       "次のゲームのスタート合図を担当する",
       "全員におすすめのお菓子を1つ教える",
       "「次こそ勝つ」ポーズを1つ決める"
-    ].map((text) => ({ category: "ミニチャレンジ", text }))
+    ].map((text) => ({ category: "ミニチャレンジ", text })),
+    {"category":"言葉・発想","text":"好きな給食のメニューを1つ紹介する（給食がなければ好きな料理）"},
+    {"category":"言葉・発想","text":"好きなおにぎりの具を1つ発表する"},
+    {"category":"言葉・発想","text":"空に浮かんでほしい雲の形を考える"},
+    {"category":"言葉・発想","text":"架空の遊園地に置きたい遊具を1つ考える"},
+    {"category":"声・言い方","text":"好きな季節とその理由を一言で話す"},
+    {"category":"声・言い方","text":"普通の声で「次も楽しもう」と言う"},
+    {"category":"演技","text":"座ったまま手で好きな動物の形を作る"},
+    {"category":"演技","text":"小さな喜びのポーズを3秒する"},
+    {"category":"ミニチャレンジ","text":"好きな数字を1つ選んで次のお題へ進む"},
+    {"category":"ミニチャレンジ","text":"何もしないで次のゲームへ進む"}
   ]);
 
   const normalizePresetContracts = (game) => {
@@ -184,6 +194,15 @@
 
   if (typeof GAMES_DATA !== "undefined" && Array.isArray(GAMES_DATA)) {
     GAMES_DATA.forEach((game) => {
+      if (game.id === "asa-sore" && Array.isArray(game.presets) && typeof ASOBI_ARTICLE_TOPICS !== "undefined") {
+        const seen = new Set(game.presets.map((item) => typeof item === "string" ? item : item.text));
+        (ASOBI_ARTICLE_TOPICS["asa-sore"] || []).forEach((item, index) => {
+          if (!item?.text || seen.has(item.text)) return;
+          const scene = index < 10 ? "family" : index < 20 ? "friends" : index < 30 ? "work" : index < 40 ? "family" : "friends";
+          seen.add(item.text);
+          game.presets.push({ ...item, scene });
+        });
+      }
       if (game.id === "batsu-roulette") {
         game.badge = "パスOK";
         game.catchphrase = "負けた人も安心！飲酒・痛み・暴露なしのソフトミッションをルーレットで即決";
@@ -310,8 +329,10 @@
         }
       };
 
-      const pick = () => {
-        const list = candidates();
+      const pick = (avoidCurrent = false) => {
+        const pool = candidates();
+        const alternatives = avoidCurrent ? pool.filter((item) => item.text !== current.text) : pool;
+        const list = alternatives.length ? alternatives : pool;
         return list[Math.floor(Math.random() * list.length)] || SAFE_BATSU_MISSIONS[0];
       };
 
@@ -373,7 +394,7 @@
 
         container.querySelector("#btn-batsu-pass").addEventListener("click", () => {
           markStarted();
-          current = pick();
+          current = pick(true);
           if (typeof Sound !== "undefined") Sound.playClick();
           render();
         });
