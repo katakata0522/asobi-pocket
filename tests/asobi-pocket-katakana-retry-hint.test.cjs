@@ -35,7 +35,7 @@ function setup() {
   vm.runInContext(renderer,ctx);
   ctx.tools.renderKatakanaBan(container, {presets:[{word:'カメラ',hint:'写真を撮る道具'},{word:'トマト',hint:'赤い野菜'}]});
   const click = (q) => { assert.ok(callbacks.has(q),q); callbacks.get(q)(); };
-  const clueOpen = () => html.match(/id="btn-kata-hint" aria-expanded="([^"]+)"/)?.[1] === 'true';
+  const clueOpen = () => html.match(/id="btn-kata-hint"[^>]* aria-expanded="([^"]+)"/)?.[1] === 'true';
   const expiry=()=>{const tm=ctx.timerClass.activeTimer;assert.ok(tm);now=tm.deadline;tm.tick();};
   return { click, clueOpen, expiry, pending:()=>pending.size, read:()=>html };
 }
@@ -49,7 +49,7 @@ test('timeout retry hides an open clue and does not alter initial score, time or
   p.click('#btn-katakana-retry');
   assert.equal(p.clueOpen(),false);
   assert.doesNotMatch(p.read(),/katakana-subhint/);
-  assert.match(p.read(),/正解数: <strong>0<\/strong>/);
+  assert.match(p.read(),/正解数:<\/span> <strong>0<\/strong>/);
   assert.match(p.read(),/残り 60秒/);
   p.click('#btn-kata-hint'); assert.equal(p.clueOpen(),true);
 });

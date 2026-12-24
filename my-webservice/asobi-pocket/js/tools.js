@@ -23,9 +23,9 @@ function renderSoundHintMarkup() {
   return `<div class="tool-sound-hint${isMuted ? "" : " hidden"}" data-sound-hint>
     <span class="tool-sound-hint-text">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
-      今は音なしです
+      <span data-furigana-ui="今は音なしです">今は音なしです</span>
     </span>
-    <button type="button" class="btn-sound-hint-enable" data-enable-sound>音をONにする</button>
+    <button type="button" class="btn-sound-hint-enable" data-enable-sound data-furigana-ui="音をONにする">音をONにする</button>
   </div>`;
 }
 
@@ -88,7 +88,7 @@ function tableRoster() {
       const holder = container.querySelector(".table-roster");
       const scores = scoreNames();
       holder.innerHTML = Array.from({length: count}, (_, i) =>
-        `<label class="table-seat">${i + 1}番 <input maxlength="24" type="text" data-seat="${i}" value="${escapeHTML(nameAt(i, scores))}" placeholder="名前（任意）"></label>`
+        `<label class="table-seat"><span data-furigana-pattern="seat-num">${i + 1}番</span> <input maxlength="24" type="text" data-seat="${i}" value="${escapeHTML(nameAt(i, scores))}" placeholder="名前（任意）"></label>`
       ).join("");
       holder.oninput = event => {
         if (event.target.matches("[data-seat]")) edits[Number(event.target.dataset.seat)] = event.target.value;
@@ -608,52 +608,52 @@ const GameTools = {
       if (state.step === "setup") {
         container.innerHTML = `
           <div class="tool-card">
-            <h3 class="tool-title">ito（イト）設定</h3>
+            <h3 class="tool-title" data-furigana-ui="ito（イト）設定">ito（イト）設定</h3>
 
             <details class="tool-optional-settings">
-              <summary>お題の場面を変える<span aria-hidden="true">⌄</span></summary>
+              <summary><span data-furigana-ui="お題の場面を変える">お題の場面を変える</span><span aria-hidden="true">⌄</span></summary>
               <div class="setting-group">
-                <label class="setting-label">シーン別お題フィルター:</label>
+                <label class="setting-label" data-furigana-ui="シーン別お題フィルター:">シーン別お題フィルター:</label>
                 <div class="scene-filter-tabs">
-                  <button class="btn-scene ${state.selectedScene === 'all' ? 'active' : ''}" data-scene="all">全て</button>
-                  <button class="btn-scene ${state.selectedScene === 'party' ? 'active' : ''}" data-scene="party">飲み会・合コン</button>
-                  <button class="btn-scene ${state.selectedScene === 'friends' ? 'active' : ''}" data-scene="friends">友達・ドライブ</button>
-                  <button class="btn-scene ${state.selectedScene === 'family' ? 'active' : ''}" data-scene="family">家族・子供</button>
-                  <button class="btn-scene ${state.selectedScene === 'work' ? 'active' : ''}" data-scene="work">職場・アイスブレイク</button>
+                  <button class="btn-scene ${state.selectedScene === 'all' ? 'active' : ''}" data-scene="all" data-furigana-ui="全て">全て</button>
+                  <button class="btn-scene ${state.selectedScene === 'party' ? 'active' : ''}" data-scene="party" data-furigana-ui="飲み会・合コン">飲み会・合コン</button>
+                  <button class="btn-scene ${state.selectedScene === 'friends' ? 'active' : ''}" data-scene="friends" data-furigana-ui="友達・ドライブ">友達・ドライブ</button>
+                  <button class="btn-scene ${state.selectedScene === 'family' ? 'active' : ''}" data-scene="family" data-furigana-ui="家族・子供">家族・子供</button>
+                  <button class="btn-scene ${state.selectedScene === 'work' ? 'active' : ''}" data-scene="work" data-furigana-ui="職場・アイスブレイク">職場・アイスブレイク</button>
                 </div>
               </div>
             </details>
 
             <div class="setting-group">
-              <label class="setting-label">参加人数: <span id="val-ito-players" class="badge-num">${state.playerCount}人</span></label>
+              <label class="setting-label"><span data-furigana-ui="参加人数:">参加人数:</span> <span id="val-ito-players" data-furigana-pattern="people" class="badge-num">${state.playerCount}人</span></label>
               <input type="range" class="range-slider" min="2" max="8" value="${state.playerCount}" id="range-ito-players" aria-label="参加人数">
             </div>
 
             <details class="player-custom-accordion">
-              <summary class="player-custom-summary">プレイヤー名を個別設定する (任意)</summary>
+              <summary class="player-custom-summary" data-furigana-ui="プレイヤー名を個別設定する (任意)">プレイヤー名を個別設定する (任意)</summary>
               <div class="player-names-grid mt-2" id="ito-player-inputs">
                 ${renderPlayerNames()}
               </div>
             </details>
 
             <details class="tool-optional-settings">
-              <summary>カード枚数：${state.cardsPerPlayer}枚<span aria-hidden="true">⌄</span></summary>
+              <summary><span data-furigana-pattern="card-count">カード枚数：${state.cardsPerPlayer}枚</span><span aria-hidden="true">⌄</span></summary>
               <div class="setting-group">
-                <label class="setting-label">1人のカード枚数:</label>
+                <label class="setting-label" data-furigana-ui="1人のカード枚数:">1人のカード枚数:</label>
                 <div class="btn-toggle-group">
-                  <button class="btn-toggle ${state.cardsPerPlayer === 1 ? 'active' : ''}" data-cards="1">1枚 (通常)</button>
-                  <button class="btn-toggle ${state.cardsPerPlayer === 2 ? 'active' : ''}" data-cards="2">2枚 (上級)</button>
+                  <button class="btn-toggle ${state.cardsPerPlayer === 1 ? 'active' : ''}" data-cards="1" data-furigana-ui="1枚 (通常)">1枚 (通常)</button>
+                  <button class="btn-toggle ${state.cardsPerPlayer === 2 ? 'active' : ''}" data-cards="2" data-furigana-ui="2枚 (上級)">2枚 (上級)</button>
                 </div>
               </div>
             </details>
 
             <div class="topic-box mb-4">
-              <span class="topic-tag">今回のお題</span>
+              <span class="topic-tag" data-furigana-ui="今回のお題">今回のお題</span>
               <div class="topic-text" id="ito-topic-display">${escapeHTML(state.selectedTopic)}</div>
-              <button class="btn btn-sm btn-outline mt-2" id="btn-ito-next-topic">お題を変える</button>
+              <button class="btn btn-sm btn-outline mt-2" id="btn-ito-next-topic" data-furigana-ui="お題を変える">お題を変える</button>
             </div>
 
-            <button class="btn btn-primary btn-block btn-lg" id="btn-start-ito">
+            <button class="btn btn-primary btn-block btn-lg" id="btn-start-ito" data-furigana-choices="数字を配る">
               数字を配る
             </button>
           </div>
@@ -733,8 +733,8 @@ const GameTools = {
           <div class="tool-card text-center">
             <div class="passing-progress-bar"><div class="passing-progress-fill" style="width: ${progress}%"></div></div>
             <div class="passing-header">
-              <span class="badge badge-info">確認中 (${state.currentPlayerIdx + 1}/${state.playerCount})</span>
-              <h2 class="passing-name-call">次は「<span class="highlight-name">${escapeHTML(curPlayer.name)}</span>」さんへ渡してください</h2>
+              <span class="badge badge-info" data-furigana-pattern="confirmation-count">確認中 (${state.currentPlayerIdx + 1}/${state.playerCount})</span>
+              <h2 class="passing-name-call"><span data-furigana-ui="次は「">次は「</span><span class="highlight-name">${escapeHTML(curPlayer.name)}</span><span data-furigana-ui="」さんへ渡してください">」さんへ渡してください</span></h2>
             </div>
 
             <div class="topic-box-compact my-3">
@@ -742,19 +742,19 @@ const GameTools = {
             </div>
 
             <div class="secret-card-container">
-              <button type="button" class="btn btn-outline btn-block btn-lg secret-card-box" id="secret-card-box" aria-controls="ito-card-revealed" aria-describedby="ito-card-secrecy-note">
+              <button type="button" class="btn btn-outline btn-block btn-lg secret-card-box" id="secret-card-box" data-furigana-ui="自分の数字をこっそり確認" aria-controls="ito-card-revealed" aria-describedby="ito-card-secrecy-note">
                 自分の数字をこっそり確認
               </button>
               <div class="secret-card-revealed hidden" id="ito-card-revealed" tabindex="-1">
                 <div class="card-num-badge-group">
                   ${curPlayer.numbers.map(num => `<div class="card-large-number">${num}</div>`).join('')}
                 </div>
-                <p class="mt-2 text-warning font-bold">数字そのものは言わずに、お題の例えで伝えましょう</p>
+                <p class="mt-2 text-warning font-bold" data-furigana-ui="数字そのものは言わずに、お題の例えで伝えましょう">数字そのものは言わずに、お題の例えで伝えましょう</p>
               </div>
-              <small id="ito-card-secrecy-note" class="text-muted">他の人に見えないように確認してください。</small>
+              <small id="ito-card-secrecy-note" class="text-muted" data-furigana-ui="他の人に見えないように確認してください。">他の人に見えないように確認してください。</small>
             </div>
 
-            <button class="btn btn-primary btn-block btn-lg mt-4 hidden" id="btn-ito-next-person">
+            <button class="btn btn-primary btn-block btn-lg mt-4 hidden" id="btn-ito-next-person" data-furigana-choices="次の人へ渡す|全員確認完了・話し合いへ">
               ${state.currentPlayerIdx + 1 < state.playerCount ? '次の人へ渡す' : '全員確認完了・話し合いへ'}
             </button>
           </div>
@@ -810,9 +810,9 @@ const GameTools = {
         container.innerHTML = `
           <div class="tool-card">
             <div class="text-center mb-3">
-              <span class="badge badge-success">話し合い・カード並べ替え</span>
+              <span class="badge badge-success" data-furigana-ui="話し合い・カード並べ替え">話し合い・カード並べ替え</span>
               <h3 class="topic-text mt-1" id="ito-talk-topic" tabindex="-1">${escapeHTML(state.selectedTopic)}</h3>
-              <p class="text-sm text-muted">例えを聞いて、数字が小さいと思う人から順に ▲ ▼ で並べ替えます。</p>
+              <p class="text-sm text-muted" data-furigana-ui="例えを聞いて、数字が小さいと思う人から順に ▲ ▼ で並べ替えます。">例えを聞いて、数字が小さいと思う人から順に ▲ ▼ で並べ替えます。</p>
             </div>
 
             <div class="ito-card-list" id="ito-sortable-list">
@@ -821,10 +821,10 @@ const GameTools = {
                   <span class="ito-order-num">#${idx + 1}</span>
                   <div class="ito-card-holder">
                     <span class="ito-player-tag">${escapeHTML(card.playerName)}</span>
-                    <span class="ito-card-masked" id="ito-card-masked-${idx}">伏せカード</span>
+                    <span class="ito-card-masked" id="ito-card-masked-${idx}" data-furigana-ui="伏せカード">伏せカード</span>
                   </div>
                   <div class="ito-card-moves flex items-center gap-1">
-                    <button type="button" class="btn btn-xs btn-outline btn-ito-peep" data-peep-idx="${idx}" title="押している間だけこっそり数字を確認">長押し確認</button>
+                    <button type="button" class="btn btn-xs btn-outline btn-ito-peep" data-peep-idx="${idx}" title="押している間だけこっそり数字を確認" data-furigana-ui="長押し確認">長押し確認</button>
                     <button class="btn btn-sm btn-icon btn-move-up" data-idx="${idx}" aria-label="${escapeHTML(card.playerName)}を1つ上へ" ${idx === 0 ? 'disabled' : ''}>▲</button>
                     <button class="btn btn-sm btn-icon btn-move-down" data-idx="${idx}" aria-label="${escapeHTML(card.playerName)}を1つ下へ" ${idx === state.placedOrder.length - 1 ? 'disabled' : ''}>▼</button>
                   </div>
@@ -833,10 +833,10 @@ const GameTools = {
             </div>
 
             <div class="mt-4 flex flex-col gap-2">
-              <button class="btn btn-outline btn-block" id="btn-ito-focus-mode">
+              <button class="btn btn-outline btn-block" id="btn-ito-focus-mode" data-furigana-choices="大画面トーク集中モード">
                 大画面トーク集中モード
               </button>
-              <button class="btn btn-danger btn-block btn-lg" id="btn-ito-open-cards" ${state.isOpening ? 'disabled' : ''}>
+              <button class="btn btn-danger btn-block btn-lg" id="btn-ito-open-cards" data-furigana-choices="カードをオープン中…|この順番でオープンする" ${state.isOpening ? 'disabled' : ''}>
                 ${state.isOpening ? 'カードをオープン中…' : 'この順番でオープンする'}
               </button>
             </div>
@@ -958,6 +958,7 @@ const GameTools = {
 
         const resultHeader = typeof GameResult !== "undefined"
           ? GameResult.renderResultCard({
+            furigana: { eyebrow: "fixed", title: "fixed", subtitle: "fixed:ito-error", metrics: "fixed", metricValues: { "参加人数": "people" } },
             tone: judged.isPerfect ? "win" : "lose",
             eyebrow: judged.isPerfect ? "全員成功" : "順番ミス",
             title: judged.isPerfect ? "完全クリア！" : "惜しい！順番ミス",
@@ -987,14 +988,14 @@ const GameTools = {
                     <span class="ito-order-num">#${idx + 1}</span>
                     <span class="ito-player-name">${escapeHTML(card.playerName)}</span>
                     <span class="ito-actual-num">${card.number}</span>
-                    ${isError ? '<span class="badge-error">逆転</span>' : ''}
+                    ${isError ? '<span class="badge-error" data-furigana-ui="逆転">逆転</span>' : ''}
                   </div>
                 `;
               }).join('')}
             </div>
 
             <div class="mt-4 flex gap-2">
-              <button class="btn btn-primary btn-block btn-lg" id="btn-ito-retry">もう一度遊ぶ</button>
+              <button class="btn btn-primary btn-block btn-lg" id="btn-ito-retry" data-furigana-ui="もう一度遊ぶ">もう一度遊ぶ</button>
             </div>
           </div>
         `;
@@ -1076,7 +1077,7 @@ const GameTools = {
       },
       onFinish: () => {
         if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
-        Toast.warning("シンキングタイム終了！一斉に回答を出しましょう");
+        Toast.warning("シンキングタイム終了！一斉に回答を出しましょう", { furigana: "fixed" });
         updateTimerBtns();
       }
     });
@@ -1112,12 +1113,13 @@ const GameTools = {
     function render() {
       const latestCardHtml = latestDecision && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
+          furigana: { eyebrow: "fixed" },
           tone: "win",
           eyebrow: "満場一致",
           title: `「${latestDecision.answer}」に決定`,
           subtitle: `「${latestDecision.kana}」で始まる ${latestDecision.topic}`,
           compact: true,
-          actionsHtml: '<button type="button" class="btn btn-primary btn-sm" id="btn-asa-next-round">次のお題へ</button>'
+          actionsHtml: '<button type="button" class="btn btn-primary btn-sm" id="btn-asa-next-round" data-furigana-ui="次のお題へ">次のお題へ</button>'
         })
         : "";
 
@@ -1127,30 +1129,30 @@ const GameTools = {
 
           <!-- お題ディスプレイ -->
           <div class="asa-sore-display">
-            <div class="asa-kana-badge">「${escapeHTML(currentKana)}」で始まる</div>
+            <div class="asa-kana-badge" data-furigana-pattern="asa-letter">「${escapeHTML(currentKana)}」で始まる</div>
             <div class="asa-topic-main">${escapeHTML(currentTopic)}</div>
             <div class="asa-sore-suffix">…といえば？</div>
           </div>
 
-          <label class="asa-all-kana-label text-xs text-sub"><input type="checkbox" id="asa-all-kana" ${allKana ? "checked" : ""}> 難しい頭文字も使う</label>
+          <label class="asa-all-kana-label text-xs text-sub"><input type="checkbox" id="asa-all-kana" ${allKana ? "checked" : ""}> <span data-furigana-ui="難しい頭文字も使う">難しい頭文字も使う</span></label>
           <div class="asa-controls-grid">
-            <button class="btn btn-outline btn-sm" id="btn-shuffle-both">全部シャッフル</button>
-            <button class="btn btn-outline btn-sm" id="btn-shuffle-kana">頭文字だけ変更</button>
-            <button class="btn btn-outline btn-sm" id="btn-shuffle-topic">テーマだけ変更</button>
+            <button class="btn btn-outline btn-sm" id="btn-shuffle-both" data-furigana-ui="全部シャッフル">全部シャッフル</button>
+            <button class="btn btn-outline btn-sm" id="btn-shuffle-kana" data-furigana-ui="頭文字だけ変更">頭文字だけ変更</button>
+            <button class="btn btn-outline btn-sm" id="btn-shuffle-topic" data-furigana-ui="テーマだけ変更">テーマだけ変更</button>
           </div>
 
           <!-- タイマー -->
           <div class="asa-timer-box">
             <div class="asa-timer-header">
               <span>シンキングタイム</span>
-              <strong class="asa-timer-num ${asaTimer.remaining <= 10 && asaTimer.isRunning ? 'pulse-red' : ''}">${asaTimer.remaining}秒</strong>
+              <strong data-furigana-pattern="seconds" class="asa-timer-num ${asaTimer.remaining <= 10 && asaTimer.isRunning ? 'pulse-red' : ''}">${asaTimer.remaining}秒</strong>
             </div>
             <div class="btn-toggle-group mb-2">
-              <button type="button" class="btn-toggle ${timerPreset === 30 ? 'active' : ''}" data-asa-sec="30">30秒</button>
-              <button type="button" class="btn-toggle ${timerPreset === 60 ? 'active' : ''}" data-asa-sec="60">60秒</button>
+              <button type="button" class="btn-toggle ${timerPreset === 30 ? 'active' : ''}" data-asa-sec="30" data-furigana-ui="30秒">30秒</button>
+              <button type="button" class="btn-toggle ${timerPreset === 60 ? 'active' : ''}" data-asa-sec="60" data-furigana-ui="60秒">60秒</button>
             </div>
             <div class="asa-timer-btns">
-              <button class="btn ${asaTimer.isRunning ? 'btn-secondary' : 'btn-primary'} btn-sm" id="btn-toggle-asa-timer">
+              <button class="btn ${asaTimer.isRunning ? 'btn-secondary' : 'btn-primary'} btn-sm" id="btn-toggle-asa-timer" data-furigana-pattern="kata-timer" data-furigana-choices="一時停止">
                 ${timerButtonText()}
               </button>
               <button class="btn btn-outline btn-sm" id="btn-reset-asa-timer">リセット</button>
@@ -1159,17 +1161,17 @@ const GameTools = {
 
           <!-- 正解決定メモ機能 -->
           <div class="asa-decision-box">
-            <label class="decision-label">全員で議論して決まった「今日のそれ正解」:</label>
+            <label class="decision-label" data-furigana-ui="全員で議論して決まった「今日のそれ正解」:">全員で議論して決まった「今日のそれ正解」:</label>
             <form class="decision-input-row" id="asa-answer-form">
               <input type="text" required class="decision-input" id="input-asa-answer" placeholder="例: 「${escapeHTML(currentKana)}」から始まる正解を入力...">
-              <button class="btn btn-success" id="btn-save-asa-answer">決定</button>
+              <button class="btn btn-success" id="btn-save-asa-answer" data-furigana-ui="決定">決定</button>
             </form>
           </div>
 
           <!-- 履歴 ＆ シェア -->
           ${answersLog.length > 0 ? `
             <div class="asa-history-section">
-              <h4 class="history-title">今日決まった「それ正解」リスト (${answersLog.length}件)</h4>
+              <h4 class="history-title" data-furigana-pattern="asa-history">今日決まった「それ正解」リスト (${answersLog.length}件)</h4>
               <div class="history-list">
                 ${answersLog.map((item, idx) => `
                   <div class="history-item">
@@ -1177,7 +1179,7 @@ const GameTools = {
                       <span class="history-q">「${escapeHTML(item.kana)}」で始まる${escapeHTML(item.topic)}</span>
                       <strong class="history-a">${escapeHTML(item.answer)}</strong>
                     </div>
-                    <button class="btn btn-xs btn-outline btn-copy-sore" data-idx="${idx}">
+                    <button class="btn btn-xs btn-outline btn-copy-sore" data-furigana-ui="結果をコピー" data-idx="${idx}">
                       結果をコピー
                     </button>
                   </div>
@@ -1315,7 +1317,7 @@ const GameTools = {
             const copied = typeof GameResult !== "undefined" && typeof GameResult.copyText === "function"
               ? await GameResult.copyText(shareText)
               : false;
-            if (copied) Toast.success("結果をコピーしました");
+            if (copied) Toast.success("結果をコピーしました", { furigana: "fixed" });
             else Toast.warning("コピーできませんでした");
           }
         });
@@ -1381,6 +1383,7 @@ const GameTools = {
     function render(focusSelector = "") {
       const explodedResultHtml = isExploded && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
+          furigana: { eyebrow: "fixed", title: "fixed", subtitle: "fixed", metrics: "fixed", metricValues: { "ラリー記録": "count-times" } },
           tone: "danger",
           eyebrow: "タイムアップ",
           title: "爆発しました！",
@@ -1390,8 +1393,8 @@ const GameTools = {
             { label: "お題", value: currentTopic }
           ],
           actionsHtml: `
-            <button class="btn btn-primary flex-1" id="btn-bomb-retry">もう一度遊ぶ</button>
-            <button class="btn btn-outline flex-1" id="btn-bomb-batsu">ソフトミッションを引く</button>
+            <button class="btn btn-primary flex-1" id="btn-bomb-retry" data-furigana-ui="もう一度遊ぶ">もう一度遊ぶ</button>
+            <button class="btn btn-outline flex-1" id="btn-bomb-batsu" data-furigana-ui="ソフトミッションを引く">ソフトミッションを引く</button>
           `
         })
         : "";
@@ -1400,46 +1403,46 @@ const GameTools = {
         <div class="tool-card text-center bomb-game-card">
           ${renderSoundHintMarkup()}
           <div class="topic-box">
-            <span class="topic-tag">今回のお題</span>
+            <span class="topic-tag" data-furigana-ui="今回のお題">今回のお題</span>
             <div class="topic-text" id="bomb-topic-text">${escapeHTML(currentTopic)}</div>
-            <button class="btn btn-sm btn-outline mt-2" id="btn-next-topic">お題を変える</button>
+            <button class="btn btn-sm btn-outline mt-2" id="btn-next-topic" data-furigana-ui="お題を変える">お題を変える</button>
           </div>
 
           ${isExploded ? `<div class="my-3">${explodedResultHtml}</div>` : `
             <div class="bomb-visual ${isRunning ? 'ticking' : ''}" id="bomb-visual">
               <div class="bomb-emoji">${bombSvg}</div>
-              <div class="bomb-spark ${isRunning ? '' : 'hidden'}" id="bomb-spark">作動中</div>
+              <div class="bomb-spark ${isRunning ? '' : 'hidden'}" id="bomb-spark" data-furigana-ui="作動中">作動中</div>
             </div>
 
             <div class="rally-counter-box mb-3 ${isRunning ? '' : 'hidden'}" id="rally-box">
-              <span>ラリー回数: <strong id="rally-count-num">${rallyCount}</strong> 回</span>
+              <span><span data-furigana-ui="ラリー回数:">ラリー回数:</span> <strong id="rally-count-num">${rallyCount}</strong> <span data-furigana-ui="回">回</span></span>
             </div>
 
-            <div class="bomb-status" id="bomb-status">
+            <div class="bomb-status" id="bomb-status" data-furigana-choices="時間モードを選んでスタートします|答えたらボタンを押して隣の人に渡してください">
               ${isRunning ? '答えたらボタンを押して隣の人に渡してください' : '時間モードを選んでスタートします'}
             </div>
 
             ${!isRunning ? `
               <div class="time-mode-selector mb-3">
-                <span class="filter-label">時間設定:</span>
+                <span class="filter-label" data-furigana-ui="時間設定:">時間設定:</span>
                 <div class="btn-toggle-group">
-                  <button class="btn-toggle ${timeMode === 'short' ? 'active' : ''}" data-mode="short">15〜30秒</button>
-                  <button class="btn-toggle ${timeMode === 'normal' ? 'active' : ''}" data-mode="normal">30〜60秒</button>
-                  <button class="btn-toggle ${timeMode === 'long' ? 'active' : ''}" data-mode="long">60〜100秒</button>
+                  <button class="btn-toggle ${timeMode === 'short' ? 'active' : ''}" data-mode="short" data-furigana-ui="15〜30秒">15〜30秒</button>
+                  <button class="btn-toggle ${timeMode === 'normal' ? 'active' : ''}" data-mode="normal" data-furigana-ui="30〜60秒">30〜60秒</button>
+                  <button class="btn-toggle ${timeMode === 'long' ? 'active' : ''}" data-mode="long" data-furigana-ui="60〜100秒">60〜100秒</button>
                 </div>
               </div>
             ` : ''}
 
             <div class="bomb-controls">
               ${!isRunning ? `
-                <button class="btn btn-danger btn-lg btn-block" id="btn-start-bomb">
+                <button class="btn btn-danger btn-lg btn-block" id="btn-start-bomb" data-furigana-choices="爆弾スタート">
                   爆弾スタート
                 </button>
               ` : `
-                <button class="btn btn-warning btn-lg btn-block pulse-scale" id="btn-pass-bomb">
+                <button class="btn btn-warning btn-lg btn-block pulse-scale" id="btn-pass-bomb" data-furigana-choices="答えた・次へパス">
                   答えた・次へパス
                 </button>
-                <button class="btn btn-secondary btn-sm btn-block mt-2" id="btn-stop-bomb">
+                <button class="btn btn-secondary btn-sm btn-block mt-2" id="btn-stop-bomb" data-furigana-choices="強制停止（リセット）">
                   強制停止（リセット）
                 </button>
               `}
@@ -1704,6 +1707,7 @@ const GameTools = {
       if (isFinished) {
         const summaryHtml = typeof GameResult !== "undefined"
           ? GameResult.renderResultCard({
+            furigana: { eyebrow: "fixed", title: "score-correct", subtitle: "fixed", metrics: "fixed", metricValues: { "正解数": "count-questions", "カタカナアウト": "count-times" } },
             tone: score > 0 ? "win" : "neutral",
             eyebrow: "タイムアップ",
             title: `${score} 問正解`,
@@ -1712,9 +1716,9 @@ const GameTools = {
               { label: "正解数", value: `${score}問` },
               { label: "カタカナアウト", value: `${foulCount}回` }
             ],
-            actionsHtml: '<button class="btn btn-primary btn-block" id="btn-katakana-retry">もう一度遊ぶ</button>'
+            actionsHtml: '<button class="btn btn-primary btn-block" id="btn-katakana-retry" data-furigana-ui="もう一度遊ぶ">もう一度遊ぶ</button>'
           })
-          : `<h3>終了！ ${score} 問正解</h3><button class="btn btn-primary mt-3" id="btn-katakana-retry">もう一度遊ぶ</button>`;
+          : `<h3>終了！ ${score} 問正解</h3><button class="btn btn-primary mt-3" id="btn-katakana-retry" data-furigana-ui="もう一度遊ぶ">もう一度遊ぶ</button>`;
 
         container.innerHTML = `<div class="tool-card text-center katakana-card">${summaryHtml}</div>`;
         container.querySelector("#btn-katakana-retry").addEventListener("click", event => {
@@ -1736,15 +1740,15 @@ const GameTools = {
       container.innerHTML = `
         <div class="tool-card text-center katakana-card">
           <div class="card-header-flex">
-            <span class="score-badge">正解数: <strong>${score}</strong></span>
-            <span class="timer-badge-sm ${kataTimer.remaining <= 10 && kataTimer.isRunning ? 'pulse-red' : ''}">残り ${kataTimer.remaining}秒</span>
+            <span class="score-badge"><span data-furigana-ui="正解数:">正解数:</span> <strong>${score}</strong></span>
+            <span data-furigana-pattern="remaining-seconds" class="timer-badge-sm ${kataTimer.remaining <= 10 && kataTimer.isRunning ? 'pulse-red' : ''}">残り ${kataTimer.remaining}秒</span>
           </div>
 
           <div class="katakana-word-box">
-            <div class="katakana-tag">カタカナを使わずに説明</div>
+            <div class="katakana-tag" data-furigana-ui="カタカナを使わずに説明">カタカナを使わずに説明</div>
             <div class="katakana-target-word">${escapeHTML(displayWord)}</div>
             <div class="mt-2">
-              <button type="button" class="btn btn-xs btn-outline" id="btn-kata-hint" aria-expanded="${showHint}">
+              <button type="button" class="btn btn-xs btn-outline" id="btn-kata-hint" data-furigana-choices="言い換えヒントを隠す|困ったときの言い換えヒント" aria-expanded="${showHint}">
                 ${showHint ? '言い換えヒントを隠す' : '困ったときの言い換えヒント'}
               </button>
             </div>
@@ -1752,13 +1756,13 @@ const GameTools = {
           </div>
 
           <div class="tool-btn-grid">
-            <button class="btn btn-success btn-lg" id="btn-kata-correct">正解 (+1点)</button>
-            <button class="btn btn-danger btn-lg" id="btn-kata-fail">カタカナを言った</button>
+            <button class="btn btn-success btn-lg" id="btn-kata-correct" data-furigana-ui="正解 (+1点)">正解 (+1点)</button>
+            <button class="btn btn-danger btn-lg" id="btn-kata-fail" data-furigana-ui="カタカナを言った">カタカナを言った</button>
             <button class="btn btn-outline" id="btn-kata-pass">パス</button>
           </div>
 
           <div class="timer-controls mt-3">
-            <button class="btn ${kataTimer.isRunning ? 'btn-secondary' : 'btn-primary'} btn-sm" id="btn-kata-timer">
+            <button class="btn ${kataTimer.isRunning ? 'btn-secondary' : 'btn-primary'} btn-sm" id="btn-kata-timer" data-furigana-pattern="kata-timer" data-furigana-choices="タイマー一時停止">
               ${kataTimer.isRunning ? 'タイマー一時停止' : `タイマースタート (${kataTimer.remaining || 60}秒)`}
             </button>
             <button class="btn btn-outline btn-sm" id="btn-kata-reset">リセット</button>
@@ -1806,7 +1810,7 @@ const GameTools = {
         if (typeof window !== "undefined" && window.StampRally) {
           window.StampRally.markPlayed("katakana-ban");
         }
-        Toast.warning("アウト！カタカナを言いました");
+        Toast.warning("アウト！カタカナを言いました", { furigana: "fixed" });
         nextWord(keyboardFocus ? "#btn-kata-fail" : "");
       });
 
@@ -1979,6 +1983,7 @@ const GameTools = {
 
       const resultCardHtml = state.decided && totalVotes > 0 && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
+            furigana: { eyebrow: "fixed", title: "majority", subtitle: state.votesA === state.votesB ? "fixed" : null, metrics: "fixed", metricValues: { "A派": "votes-percent", "B派": "votes-percent" } },
             tone: state.votesA === state.votesB ? "neutral" : "win",
             compact: true,
             eyebrow: "多数決の結果",
@@ -1993,7 +1998,7 @@ const GameTools = {
 
       container.innerHTML = `
         <div class="tool-card text-center two-choice-card">
-          <div class="two-choice-header">あなたならどっちを選ぶ？</div>
+          <div class="two-choice-header" data-furigana-ui="あなたならどっちを選ぶ？">あなたならどっちを選ぶ？</div>
 
           <div class="two-choice-options my-3">
             <button type="button" class="choice-box choice-a ${state.selectedSide === 'a' ? 'selected' : ''}" id="choice-a" aria-pressed="${state.selectedSide === 'a'}">
@@ -2009,16 +2014,16 @@ const GameTools = {
 
           <div class="my-3 p-3 rounded border two-choice-panel">
             <div id="choice-countdown-box" style="min-height: 38px; display: flex; align-items: center; justify-content: center;">
-              <span class="text-xs font-bold text-muted">「せーの」で全員一斉に指差し</span>
+              <span class="text-xs font-bold text-muted" data-furigana-ui="「せーの」で全員一斉に指差し">「せーの」で全員一斉に指差し</span>
             </div>
-            <button class="btn btn-warning btn-block btn-lg font-bold mt-2" id="btn-choice-countdown">
+            <button class="btn btn-warning btn-block btn-lg font-bold mt-2" id="btn-choice-countdown" data-furigana-choices="せーので判定（3・2・1）">
               せーので判定（3・2・1）
             </button>
           </div>
 
           <div class="my-3 p-3 rounded border text-left two-choice-panel">
             <div class="flex justify-between items-center text-xs font-bold text-muted mb-2">
-              <span>多数決集計（合計 ${totalVotes}票）</span>
+              <span data-furigana-pattern="total-votes">多数決集計（合計 ${totalVotes}票）</span>
               ${totalVotes > 0 ? `<span class="choice-ratio-label">${pctA}% vs ${pctB}%</span>` : ''}
             </div>
 
@@ -2029,26 +2034,26 @@ const GameTools = {
 
             <div class="flex justify-between items-center text-xs gap-2">
               <div class="flex items-center gap-1">
-                <span class="font-bold choice-text-a">A: ${state.votesA}票</span>
+                <span class="font-bold choice-text-a" data-furigana-pattern="side-votes">A: ${state.votesA}票</span>
                 <button class="btn btn-xs btn-outline" id="btn-vote-a-minus" aria-label="Aから1票減らす">−</button>
                 <button class="btn btn-xs btn-choice-a" id="btn-vote-a-plus" aria-label="Aに1票追加">＋</button>
               </div>
               <div class="flex items-center gap-1">
                 <button class="btn btn-xs btn-outline" id="btn-vote-b-minus" aria-label="Bから1票減らす">−</button>
                 <button class="btn btn-xs btn-choice-b" id="btn-vote-b-plus" aria-label="Bに1票追加">＋</button>
-                <span class="font-bold choice-text-b">B: ${state.votesB}票</span>
+                <span class="font-bold choice-text-b" data-furigana-pattern="side-votes">B: ${state.votesB}票</span>
               </div>
             </div>
 
             ${totalVotes > 0 && !state.decided ? `
-              <button class="btn btn-outline btn-sm btn-block mt-3" id="btn-choice-decide">多数決の結果を確定する</button>
+              <button class="btn btn-outline btn-sm btn-block mt-3" id="btn-choice-decide" data-furigana-ui="多数決の結果を確定する">多数決の結果を確定する</button>
             ` : ''}
           </div>
 
           ${resultCardHtml ? `<div class="my-3">${resultCardHtml}</div>` : ''}
 
           <button class="btn btn-primary btn-lg btn-block mt-3" id="btn-next-choice">
-            <span>次の究極の2択を引く</span>
+            <span data-furigana-ui="次の究極の2択を引く">次の究極の2択を引く</span>
           </button>
         </div>
       `;
@@ -2163,6 +2168,7 @@ const GameTools = {
 
       const solvedBanner = solved && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
+            furigana: { eyebrow: "fixed", title: "fixed", metrics: "fixed", metricValues: { "使ったヒント": "count-items" } },
             tone: "win",
             eyebrow: "謎解きクリア",
             title: "真相に到達しました",
@@ -2171,21 +2177,21 @@ const GameTools = {
               { label: "問題番号", value: `${currentIndex + 1} / ${presets.length}` },
               { label: "使ったヒント", value: `${usedHints.size}個` }
             ],
-            actionsHtml: `<button class="btn btn-primary btn-block" id="btn-sea-next-solved">次の問題へ進む</button>`
+            actionsHtml: `<button class="btn btn-primary btn-block" id="btn-sea-next-solved" data-furigana-ui="次の問題へ進む">次の問題へ進む</button>`
           })
         : "";
 
       container.innerHTML = `
         <div class="tool-card sea-turtle-card">
           <div class="card-header-flex sea-turtle-head">
-            <span class="puzzle-num">問題 ${currentIndex + 1} / ${presets.length}</span>
+            <span class="puzzle-num" data-furigana-pattern="puzzle-num">問題 ${currentIndex + 1} / ${presets.length}</span>
             <div class="nav-btn-group">
-              <button class="btn btn-sm btn-outline" id="btn-prev-q">前へ</button>
-              <button class="btn btn-sm btn-outline" id="btn-next-q">次へ</button>
+              <button class="btn btn-sm btn-outline" id="btn-prev-q" data-furigana-ui="前へ">前へ</button>
+              <button class="btn btn-sm btn-outline" id="btn-next-q" data-furigana-ui="次へ">次へ</button>
             </div>
           </div>
 
-          ${!game.articleTopic && currentIndex === 0 ? '<p class="sea-beginner-link"><a href="seo/sea-turtle-quiz.html#quiz-beginner">初めての方へ：身近な出来事から解く問題を選ぶ ↗</a></p>' : ''}
+          ${!game.articleTopic && currentIndex === 0 ? '<p class="sea-beginner-link"><a href="seo/sea-turtle-quiz.html#quiz-beginner" data-furigana-ui="初めての方へ：身近な出来事から解く問題を選ぶ ↗">初めての方へ：身近な出来事から解く問題を選ぶ ↗</a></p>' : ''}
           <h3 class="puzzle-title">${escapeHTML(q.title || "自作問題")}</h3>
           <div class="puzzle-question-box">
             <p>${escapeHTML(q.question)}</p>
@@ -2194,29 +2200,29 @@ const GameTools = {
           ${solvedBanner}
 
           <div class="puzzle-action-box">
-            <p class="puzzle-tip">出題者に「YES」「NO」「関係ありません」で答えられる質問を投げかけましょう。</p>
+            <p class="puzzle-tip" data-furigana-ui="出題者に「YES」「NO」「関係ありません」で答えられる質問を投げかけましょう。">出題者に「YES」「NO」「関係ありません」で答えられる質問を投げかけましょう。</p>
 
             <div class="gm-sound-response-bar my-3">
-              <span class="field-label">出題者リアクション効果音</span>
+              <span class="field-label" data-furigana-ui="出題者リアクション効果音">出題者リアクション効果音</span>
               <div class="gm-sound-btn-grid mt-2">
                 <button class="btn btn-success btn-sm" id="btn-ans-yes">YES</button>
                 <button class="btn btn-danger btn-sm" id="btn-ans-no">NO</button>
-                <button class="btn btn-secondary btn-sm" id="btn-ans-na">関係なし</button>
-                <button class="btn btn-warning btn-sm" id="btn-ans-good">鋭い質問</button>
+                <button class="btn btn-secondary btn-sm" id="btn-ans-na" data-furigana-ui="関係なし">関係なし</button>
+                <button class="btn btn-warning btn-sm" id="btn-ans-good" data-furigana-ui="鋭い質問">鋭い質問</button>
               </div>
             </div>
 
             ${hintsList.length > 0 ? `
               <div class="phased-hints-section my-3">
-                <span class="field-label">段階的ヒント（詰まったら出題者が公開）</span>
+                <span class="field-label" data-furigana-ui="段階的ヒント（詰まったら出題者が公開）">段階的ヒント（詰まったら出題者が公開）</span>
                 <div class="phased-hints-list mt-2">
                   ${hintsList.map((h, hIdx) => {
                     const isOpen = openedHints.has(hIdx);
                     return `
                       <div class="phased-hint-item ${isOpen ? 'is-open' : ''}">
                         <button class="btn-phased-hint-toggle" data-hidx="${hIdx}">
-                          <span>ヒント ${hIdx + 1}${isOpen ? '（公開中）' : 'を見る'}</span>
-                          <span class="hint-arrow">${isOpen ? '閉じる' : '開く'}</span>
+                          <span data-furigana-pattern="hint-toggle">ヒント ${hIdx + 1}${isOpen ? '（公開中）' : 'を見る'}</span>
+                          <span class="hint-arrow" data-furigana-choices="閉じる|開く">${isOpen ? '閉じる' : '開く'}</span>
                         </button>
                         ${isOpen ? `<div class="phased-hint-content"><p>${escapeHTML(h)}</p></div>` : ''}
                       </div>
@@ -2227,15 +2233,15 @@ const GameTools = {
             ` : ''}
 
             <div class="btn-group-row mt-3">
-              <button class="btn btn-warning flex-1" id="btn-toggle-answer">
+              <button class="btn btn-warning flex-1" id="btn-toggle-answer" data-furigana-choices="解答を隠す|真相（解答）を見る">
                 ${showAnswer ? '解答を隠す' : '真相（解答）を見る'}
               </button>
-              ${!solved ? '<button class="btn btn-success flex-1" id="btn-sea-solved">正解・クリア</button>' : ''}
+              ${!solved ? '<button class="btn btn-success flex-1" id="btn-sea-solved" data-furigana-ui="正解・クリア">正解・クリア</button>' : ''}
             </div>
           </div>
 
           <div class="puzzle-answer-box ${showAnswer ? '' : 'hidden'}" id="answer-box">
-            <span class="answer-label">真相</span>
+            <span class="answer-label" data-furigana-ui="真相">真相</span>
             <p>${escapeHTML(q.answer)}</p>
             ${q.hostNote ? `<p class="text-sm text-sub mt-2">${escapeHTML(q.hostNote)}</p>` : ''}
           </div>
@@ -2357,6 +2363,7 @@ const GameTools = {
       const resultMarkup = state === "stopped" && lastJudgment
         ? (typeof GameResult !== "undefined"
             ? GameResult.renderResultCard({
+                furigana: { eyebrow: "fixed", title: "fixed", subtitle: "fixed:ten-result", metrics: "fixed", metricValues: { "目標": "decimal-seconds", "記録": "decimal-seconds", "誤差": "signed-seconds" } },
                 tone: lastJudgment.tone,
                 eyebrow: lastJudgment.eyebrow,
                 title: lastJudgment.verdict,
@@ -2372,26 +2379,26 @@ const GameTools = {
 
       container.innerHTML = `
         <div class="tool-card text-center ten-sec-card">
-          <h3 class="tool-title">ジャスト対決</h3>
+          <h3 class="tool-title" data-furigana-ui="ジャスト対決">ジャスト対決</h3>
 
           <div class="target-select-row mb-3">
-            <span>目標: </span>
-            <button class="btn-pill ${targetTime === 3.00 ? 'active' : ''}" data-target="3">3秒</button>
-            <button class="btn-pill ${targetTime === 5.00 ? 'active' : ''}" data-target="5">5秒</button>
-            <button class="btn-pill ${targetTime === 10.00 ? 'active' : ''}" data-target="10">10秒</button>
-            <button class="btn-pill ${targetTime === 7.77 ? 'active' : ''}" data-target="7.77">7.77秒</button>
+            <span data-furigana-ui="目標:">目標: </span>
+            <button class="btn-pill ${targetTime === 3.00 ? 'active' : ''}" data-target="3" data-furigana-ui="3秒">3秒</button>
+            <button class="btn-pill ${targetTime === 5.00 ? 'active' : ''}" data-target="5" data-furigana-ui="5秒">5秒</button>
+            <button class="btn-pill ${targetTime === 10.00 ? 'active' : ''}" data-target="10" data-furigana-ui="10秒">10秒</button>
+            <button class="btn-pill ${targetTime === 7.77 ? 'active' : ''}" data-target="7.77" data-furigana-ui="7.77秒">7.77秒</button>
           </div>
 
           <div class="stopwatch-screen ${state === 'running' ? 'is-blind' : ''}" id="stopwatch-display">
             ${state === 'running' ? '??.??' : timeText}
-            <span class="unit">秒</span>
+            <span class="unit" data-furigana-ui="秒">秒</span>
           </div>
 
           ${resultMarkup}
 
           <div class="stopwatch-actions mt-3">
             ${state === 'ready' || state === 'stopped' ? `
-              <button class="btn btn-primary btn-lg btn-block" id="btn-sw-start">${state === 'stopped' ? 'もう一度挑戦する' : 'スタート'}</button>
+              <button class="btn btn-primary btn-lg btn-block" id="btn-sw-start" data-furigana-choices="もう一度挑戦する">${state === 'stopped' ? 'もう一度挑戦する' : 'スタート'}</button>
             ` : `
               <button class="btn btn-danger btn-lg btn-block pulse-scale" id="btn-sw-stop">ストップ</button>
             `}
@@ -2399,9 +2406,9 @@ const GameTools = {
 
           ${scores.length > 0 ? `
             <div class="scores-history-list mt-3">
-              <span class="field-label">直近の記録（誤差）</span>
+              <span class="field-label" data-furigana-ui="直近の記録（誤差）">直近の記録（誤差）</span>
               <div class="score-chips">
-                ${scores.map(s => `<span class="score-chip">${escapeHTML(s.time)}秒 (${escapeHTML(s.signedDiff)})</span>`).join('')}
+                ${scores.map(s => `<span class="score-chip" data-furigana-pattern="stopwatch-score">${escapeHTML(s.time)}秒 (${escapeHTML(s.signedDiff)})</span>`).join('')}
               </div>
             </div>
           ` : ''}
@@ -2644,10 +2651,10 @@ const GameTools = {
       container.innerHTML = `
         <div class="tool-card text-center talk-gacha-card">
           <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
-            <h3 class="tool-title" style="margin:0;">トークガチャ ＆ 究極の2択</h3>
+            <h3 class="tool-title" style="margin:0;" data-furigana-ui="トークガチャ ＆ 究極の2択">トークガチャ ＆ 究極の2択</h3>
             <div class="btn-toggle-group">
-              <button class="btn-toggle btn-sm ${mode === 'gacha' ? 'active' : ''}" data-talkmode="gacha">質問ガチャ</button>
-              <button class="btn-toggle btn-sm ${mode === 'choices' ? 'active' : ''}" data-talkmode="choices">究極の2択</button>
+              <button class="btn-toggle btn-sm ${mode === 'gacha' ? 'active' : ''}" data-talkmode="gacha" data-furigana-ui="質問ガチャ">質問ガチャ</button>
+              <button class="btn-toggle btn-sm ${mode === 'choices' ? 'active' : ''}" data-talkmode="choices" data-furigana-ui="究極の2択">究極の2択</button>
             </div>
           </div>
 
@@ -2656,32 +2663,32 @@ const GameTools = {
               <button class="btn-filter-tag ${selectedCat === 'all' ? 'active' : ''}" data-cat="all">すべて</button>
               <button class="btn-filter-tag ${selectedCat === 'ライト' ? 'active' : ''}" data-cat="ライト">ライト</button>
               <button class="btn-filter-tag ${selectedCat === 'もしも' ? 'active' : ''}" data-cat="もしも">もしも</button>
-              <button class="btn-filter-tag ${selectedCat === '本音' ? 'active' : ''}" data-cat="本音">本音</button>
-              <button class="btn-filter-tag ${selectedCat === '恋愛' ? 'active' : ''}" data-cat="恋愛">恋愛</button>
+              <button class="btn-filter-tag ${selectedCat === '本音' ? 'active' : ''}" data-cat="本音" data-furigana-ui="本音">本音</button>
+              <button class="btn-filter-tag ${selectedCat === '恋愛' ? 'active' : ''}" data-cat="恋愛" data-furigana-ui="恋愛">恋愛</button>
               <button class="btn-filter-tag ${selectedCat === 'ディープ' ? 'active' : ''}" data-cat="ディープ">ディープ</button>
             </div>
 
             <div class="gacha-question-display my-3">
-              <span class="gacha-badge">${escapeHTML(currentItem.category || currentItem.scene || "トーク")}</span>
+              <span class="gacha-badge" data-furigana-choices="本音|恋愛">${escapeHTML(currentItem.category || currentItem.scene || "トーク")}</span>
               <div class="gacha-text">${escapeHTML(currentItem.q || currentItem.text || "質問がここに表示されます")}</div>
             </div>
 
             <button class="btn btn-primary btn-lg btn-block font-bold" id="btn-spin-gacha">
-              <span>質問ガチャを回す</span>
+              <span data-furigana-ui="質問ガチャを回す">質問ガチャを回す</span>
             </button>
           ` : `
             <div class="two-choices-box my-3">
-              <span class="badge badge-warning text-xs font-black">究極の2択</span>
+              <span class="badge badge-warning text-xs font-black" data-furigana-ui="究極の2択">究極の2択</span>
               <div class="grid grid-cols-2 gap-2 my-3">
                 <div class="p-3 border rounded text-center choice-opt-a">
                   <span class="font-black text-xs choice-text-a">A</span>
                   <div class="font-bold text-sm my-2">${escapeHTML(choiceState.item.a)}</div>
-                  <button class="btn btn-xs btn-choice-a" id="btn-vote-a">投票 (${choiceState.votesA})</button>
+                  <button class="btn btn-xs btn-choice-a" id="btn-vote-a" data-furigana-pattern="vote-count">投票 (${choiceState.votesA})</button>
                 </div>
                 <div class="p-3 border rounded text-center choice-opt-b">
                   <span class="font-black text-xs choice-text-b">B</span>
                   <div class="font-bold text-sm my-2">${escapeHTML(choiceState.item.b)}</div>
-                  <button class="btn btn-xs btn-choice-b" id="btn-vote-b">投票 (${choiceState.votesB})</button>
+                  <button class="btn btn-xs btn-choice-b" id="btn-vote-b" data-furigana-pattern="vote-count">投票 (${choiceState.votesB})</button>
                 </div>
               </div>
 
@@ -2689,17 +2696,17 @@ const GameTools = {
                 ${choiceState.countdown > 0 ? `
                   <div class="font-black text-3xl text-primary animate-scale">${choiceState.countdown}</div>
                 ` : choiceState.countdown === 0 ? `
-                  <div class="font-black text-xl text-danger animate-scale">せーの、指差し！</div>
+                  <div class="font-black text-xl text-danger animate-scale" data-furigana-ui="せーの、指差し！">せーの、指差し！</div>
                 ` : `
-                  <div class="text-xs text-muted">「せーの」で選んだ方を一斉に指差しましょう</div>
+                  <div class="text-xs text-muted" data-furigana-ui="「せーの」で選んだ方を一斉に指差しましょう">「せーの」で選んだ方を一斉に指差しましょう</div>
                 `}
               </div>
 
               <div class="flex gap-2 mt-3">
-                <button class="btn btn-primary flex-1 font-bold" id="btn-choice-countdown">
+                <button class="btn btn-primary flex-1 font-bold" id="btn-choice-countdown" data-furigana-choices="せーので判定（3・2・1）">
                   せーのカウント
                 </button>
-                <button class="btn btn-outline" id="btn-choice-next">次の2択</button>
+                <button class="btn btn-outline" id="btn-choice-next" data-furigana-ui="次の2択">次の2択</button>
               </div>
             </div>
           `}
@@ -2935,13 +2942,13 @@ const GameTools = {
     function renderGachaSlip() {
       return state.writer < state.gachaCount ? `
                 <div class="topic-box text-center">
-                  <p>プレイヤー ${state.writer + 1} に端末を渡してください。</p>
-                  ${state.slipOpen ? `<p>${state.gachaWords[(state.writer + 1) % state.gachaCount].player} 用の札</p>
+                  <p data-furigana-pattern="pass-terminal">プレイヤー ${state.writer + 1} に端末を渡してください。</p>
+                  ${state.slipOpen ? `<p>${state.gachaWords[(state.writer + 1) % state.gachaCount].player} <span data-furigana-ui="用の札">用の札</span></p>
                     <strong class="ng-slip">${escapeHTML(state.gachaWords[(state.writer + 1) % state.gachaCount].word)}</strong>
-                    <p class="text-xs text-sub mt-2">書いた紙を本人に見せずに置いてください。</p>
-                    <button class="btn btn-primary mt-2" id="ng-slip-next">書いたので伏せる</button>` :
-                    '<button class="btn btn-primary mt-2" id="ng-slip-open">自分が書く札だけを見る</button>'}
-                </div>` : '<div class="topic-box text-center">全員の札ができました。自分の札だけが見えないように持ち、会話を始めましょう。</div>';
+                    <p class="text-xs text-sub mt-2" data-furigana-ui="書いた紙を本人に見せずに置いてください。">書いた紙を本人に見せずに置いてください。</p>
+                    <button class="btn btn-primary mt-2" id="ng-slip-next" data-furigana-ui="書いたので伏せる">書いたので伏せる</button>` :
+                    '<button class="btn btn-primary mt-2" id="ng-slip-open" data-furigana-ui="自分が書く札だけを見る">自分が書く札だけを見る</button>'}
+                </div>` : '<div class="topic-box text-center" data-furigana-ui="全員の札ができました。自分の札だけが見えないように持ち、会話を始めましょう。">全員の札ができました。自分の札だけが見えないように持ち、会話を始めましょう。</div>';
     }
 
     function bindGachaSlip() {
@@ -2966,6 +2973,7 @@ const GameTools = {
       const winnerCard = state.winner
         ? (typeof GameResult !== "undefined"
             ? GameResult.renderResultCard({
+                furigana: { eyebrow: "fixed", title: "fixed:player-winner", subtitle: "fixed", metrics: "fixed" },
                 tone: state.winner === "draw" ? "neutral" : "win",
                 eyebrow: state.winner === "draw" ? "タイムアップ" : "NGワード発動",
                 title: state.winner === "draw" ? "時間切れ・引き分け" : `PLAYER ${state.winner} の勝利`,
@@ -2977,7 +2985,7 @@ const GameTools = {
                   { label: "P2のNGワード", value: state.p2Word }
                 ],
                 actionsHtml: `
-                  <button class="btn btn-primary btn-sm flex-1 font-bold" id="btn-ng-duel-next">次の対戦</button>
+                  <button class="btn btn-primary btn-sm flex-1 font-bold" id="btn-ng-duel-next" data-furigana-ui="次の対戦">次の対戦</button>
                   ${state.winner === "draw" ? "" : '<button class="btn btn-outline btn-sm flex-1 font-bold" id="btn-ng-batsu">ソフトミッション</button>'}
                 `
               })
@@ -2985,7 +2993,7 @@ const GameTools = {
                 <div class="font-black text-lg text-danger">${state.winner === "draw" ? "時間切れ・引き分け" : `PLAYER ${state.winner} の勝利`}</div>
                 <div class="text-xs text-muted mt-1">P1のNG: [${escapeHTML(state.p1Word)}] / P2のNG: [${escapeHTML(state.p2Word)}]</div>
                 <div class="flex gap-2 mt-2">
-                  <button class="btn btn-primary btn-sm flex-1 font-bold" id="btn-ng-duel-next">次の対戦</button>
+                  <button class="btn btn-primary btn-sm flex-1 font-bold" id="btn-ng-duel-next" data-furigana-ui="次の対戦">次の対戦</button>
                   ${state.winner === "draw" ? "" : '<button class="btn btn-outline btn-sm flex-1 font-bold" id="btn-ng-batsu">ソフトミッション</button>'}
                 </div>
               </div>`)
@@ -2996,22 +3004,22 @@ const GameTools = {
           <div class="flex justify-between items-center mb-2 flex-wrap gap-2">
             <h3 class="tool-title text-base" style="margin:0;">NGワードゲーム</h3>
             <div class="btn-toggle-group">
-              <button class="btn-toggle btn-sm ${state.mode === 'duel' ? 'active' : ''}" data-ngmode="duel">2人対面</button>
-              <button class="btn-toggle btn-sm ${state.mode === 'gacha' ? 'active' : ''}" data-ngmode="gacha">複数人（お題）</button>
+              <button class="btn-toggle btn-sm ${state.mode === 'duel' ? 'active' : ''}" data-ngmode="duel" data-furigana-ui="2人対面">2人対面</button>
+              <button class="btn-toggle btn-sm ${state.mode === 'gacha' ? 'active' : ''}" data-ngmode="gacha" data-furigana-ui="複数人（お題）">複数人（お題）</button>
             </div>
           </div>
 
           ${state.mode === 'duel' && state.reader <= 2 ? `
             <div class="topic-box my-3 text-center">
-              <h4>プレイヤー ${state.reader} に渡してください</h4>
-              ${state.showingWord ? `<p>相手に言わせる言葉（札のどれか1語でアウト）</p><p class="ng-p-word font-bold">${escapeHTML(state.reader === 1 ? state.p2Word : state.p1Word)}</p>
-                <button class="btn btn-primary" id="ng-hide">伏せて${state.reader === 1 ? "次の人へ" : "会話を始める"}</button>` :
-                '<button class="btn btn-primary" id="ng-reveal">自分だけで確認する</button>'}
+              <h4 data-furigana-pattern="pass-player">プレイヤー ${state.reader} に渡してください</h4>
+              ${state.showingWord ? `<p data-furigana-ui="相手に言わせる言葉（札のどれか1語でアウト）">相手に言わせる言葉（札のどれか1語でアウト）</p><p class="ng-p-word font-bold">${escapeHTML(state.reader === 1 ? state.p2Word : state.p1Word)}</p>
+                <button class="btn btn-primary" id="ng-hide" data-furigana-choices="伏せて次の人へ|伏せて会話を始める">伏せて${state.reader === 1 ? "次の人へ" : "会話を始める"}</button>` :
+                '<button class="btn btn-primary" id="ng-reveal" data-furigana-ui="自分だけで確認する">自分だけで確認する</button>'}
             </div>` : state.mode === 'duel' ? `
             <div class="ng-duel-wrapper border rounded p-2" style="background: rgba(0,0,0,0.02); min-height: 400px; display: flex; flex-direction: column; justify-content: space-between;">
               <div class="border rounded p-3 text-center" style="background: rgba(239,68,68,0.06); border-color: rgba(239,68,68,0.3);">
-                <div class="text-xs font-bold text-danger mb-1">PLAYER 2（相手）</div>
-                <button class="btn btn-sm btn-danger btn-block mt-2 font-bold" id="btn-p1-said" ${state.winner ? 'disabled' : ''}>
+                <div class="text-xs font-bold text-danger mb-1" data-furigana-ui="PLAYER 2（相手）">PLAYER 2（相手）</div>
+                <button class="btn btn-sm btn-danger btn-block mt-2 font-bold" id="btn-p1-said" data-furigana-choices="P1が言った（P2の勝利）" ${state.winner ? 'disabled' : ''}>
                   P1が言った（P2の勝利）
                 </button>
               </div>
@@ -3019,20 +3027,20 @@ const GameTools = {
               <div class="my-2 py-2 border-y text-center">
                 ${state.winner ? winnerCard : `
                   <div class="flex justify-between items-center px-2">
-                    <span class="text-xs font-bold text-muted">トーク制限時間</span>
+                    <span class="text-xs font-bold text-muted" data-furigana-ui="トーク制限時間">トーク制限時間</span>
                     <span id="duel-ng-timer" class="font-black font-mono text-xl text-primary">3:00</span>
                     <div class="flex gap-1">
-                      <button class="btn btn-xs btn-primary" id="btn-duel-timer-toggle">スタート</button>
+                      <button class="btn btn-xs btn-primary" id="btn-duel-timer-toggle" data-furigana-choices="一時停止">スタート</button>
                       <button class="btn btn-xs btn-outline" id="btn-duel-timer-reset">リセット</button>
                     </div>
                   </div>
-                  <p class="text-xs text-muted mt-1">相手にだけ見えるNGワードを会話で自然に誘導しましょう</p>
+                  <p class="text-xs text-muted mt-1" data-furigana-ui="相手にだけ見えるNGワードを会話で自然に誘導しましょう">相手にだけ見えるNGワードを会話で自然に誘導しましょう</p>
                 `}
               </div>
 
               <div class="border rounded p-3 text-center" style="background: rgba(59,130,246,0.06); border-color: rgba(59,130,246,0.3);">
                 <div class="text-xs font-bold text-primary mb-1">PLAYER 1（あなた）</div>
-                <button class="btn btn-sm btn-primary btn-block mt-2 font-bold" id="btn-p2-said" ${state.winner ? 'disabled' : ''}>
+                <button class="btn btn-sm btn-primary btn-block mt-2 font-bold" id="btn-p2-said" data-furigana-choices="P2が言った（P1の勝利）" ${state.winner ? 'disabled' : ''}>
                   P2が言った（P1の勝利）
                 </button>
               </div>
@@ -3040,16 +3048,16 @@ const GameTools = {
           ` : `
             <div class="ng-gacha-wrapper text-left p-2">
               <div class="flex justify-between items-center mb-2">
-                <label class="text-xs font-bold">参加人数: <span class="badge-num">${state.gachaCount}人</span></label>
-                <button class="btn btn-sm btn-primary" id="btn-gacha-reroll">全員分再抽選</button>
+                <label class="text-xs font-bold"><span data-furigana-ui="参加人数:">参加人数:</span> <span data-furigana-pattern="people" class="badge-num">${state.gachaCount}人</span></label>
+                <button class="btn btn-sm btn-primary" id="btn-gacha-reroll" data-furigana-ui="全員分再抽選">全員分再抽選</button>
               </div>
               <input type="range" class="range-slider mb-3" min="2" max="8" value="${state.gachaCount}" id="range-ng-gacha-count" aria-label="参加人数">
 
-              <p class="text-sm text-sub mb-3">紙とペンを用意し、隣の人の札を1枚ずつ書きます。札のどれか1語を言ったらアウトです。</p>
+              <p class="text-sm text-sub mb-3" data-furigana-ui="紙とペンを用意し、隣の人の札を1枚ずつ書きます。札のどれか1語を言ったらアウトです。">紙とペンを用意し、隣の人の札を1枚ずつ書きます。札のどれか1語を言ったらアウトです。</p>
               ${renderGachaSlip()}
 
               <div class="flex gap-2 mt-4">
-                <button class="btn btn-secondary flex-1" id="btn-gacha-batsu">ソフトミッションを引く</button>
+                <button class="btn btn-secondary flex-1" id="btn-gacha-batsu" data-furigana-ui="ソフトミッションを引く">ソフトミッションを引く</button>
               </div>
             </div>
           `}
@@ -3360,42 +3368,42 @@ const GameTools = {
             <div class="result-stage-head">
               ${crestHtml ? `<div class="result-crest">${crestHtml}</div>` : ""}
               <div class="result-stage-copy">
-                <span class="result-eyebrow">${matchOver ? "3局決着" : `第${state.round}局の結果`}</span>
-                <h4 class="result-headline">${escapeHTML(resultText)}</h4>
+                <span class="result-eyebrow" data-furigana-choices="3局決着" data-furigana-pattern="poker-round">${matchOver ? "3局決着" : `第${state.round}局の結果`}</span>
+                <h4 class="result-headline" data-furigana-choices="両者フォールド（引き分け）|P1が降りたため、PLAYER 2の不戦勝|P2が降りたため、PLAYER 1の不戦勝|PLAYER 1の勝利（A最強）|PLAYER 2の勝利（A最強）|同じ数字のため引き分け">${escapeHTML(resultText)}</h4>
                 <p class="result-subline">P1: ${state.p1Suit}${getRank(state.p1Card)} ／ P2: ${state.p2Suit}${getRank(state.p2Card)}</p>
               </div>
             </div>
             <div class="result-metrics">
               <div class="result-metric-cell">
-                <span class="result-metric-label">この局（点）</span>
+                <span class="result-metric-label" data-furigana-ui="この局（点）">この局（点）</span>
                 <strong class="result-metric-value">P1 ${delta >= 0 ? `+${delta}` : delta} / P2 ${-delta >= 0 ? `+${-delta}` : -delta}</strong>
               </div>
               <div class="result-metric-cell">
-                <span class="result-metric-label">3局合計（点）</span>
+                <span class="result-metric-label" data-furigana-ui="3局合計（点）">3局合計（点）</span>
                 <strong class="result-metric-value">P1 ${total >= 0 ? `+${total}` : total} / P2 ${-total >= 0 ? `+${-total}` : -total}</strong>
               </div>
             </div>
-            ${matchOver ? `<div class="result-details text-center"><strong id="poker-champion">3局の結果：${escapeHTML(champion)}</strong></div>` : ""}
+            ${matchOver ? `<div class="result-details text-center"><strong id="poker-champion" data-furigana-pattern="poker-champion">3局の結果：${escapeHTML(champion)}</strong></div>` : ""}
             <div class="result-actions">
-              <button class="btn btn-primary flex-1" id="btn-poker-next">${matchOver ? "新しい3局を始める" : "次のディール"}</button>
+              <button class="btn btn-primary flex-1" id="btn-poker-next" data-furigana-choices="新しい3局を始める|次のディール">${matchOver ? "新しい3局を始める" : "次のディール"}</button>
               ${matchOver && total !== 0 ? '<button class="btn btn-outline flex-1" id="btn-poker-batsu">ソフトミッション</button>' : ''}
             </div>
           </div>`;
       } else if (state.p1Action && state.p2Action) {
-        panel = '<p class="mb-3">2人の選択が決まりました。画面を一緒に見てください。</p><button class="btn btn-primary btn-block" id="btn-poker-open">カードオープン判定</button>';
+        panel = '<p class="mb-3" data-furigana-ui="2人の選択が決まりました。画面を一緒に見てください。">2人の選択が決まりました。画面を一緒に見てください。</p><button class="btn btn-primary btn-block" id="btn-poker-open" data-furigana-ui="カードオープン判定">カードオープン判定</button>';
       } else if (player > 2) {
-        panel = '<p class="mb-3">数字を伏せて話し合いましょう。相談が終わったら順番に手を決めます。</p><button class="btn btn-primary btn-block" id="poker-begin-choices">手を決める</button>';
+        panel = '<p class="mb-3" data-furigana-ui="数字を伏せて話し合いましょう。相談が終わったら順番に手を決めます。">数字を伏せて話し合いましょう。相談が終わったら順番に手を決めます。</p><button class="btn btn-primary btn-block" id="poker-begin-choices" data-furigana-ui="手を決める">手を決める</button>';
       } else if (!state.revealing) {
-        panel = `<p class="mb-3">プレイヤー ${player} に渡してください。</p><button class="btn btn-primary btn-block" id="poker-reveal">自分だけで確認する</button>`;
+        panel = `<p class="mb-3" data-furigana-pattern="pass-player">プレイヤー ${player} に渡してください。</p><button class="btn btn-primary btn-block" id="poker-reveal" data-furigana-ui="自分だけで確認する">自分だけで確認する</button>`;
       } else {
-        panel = `<p class="mb-2">プレイヤー ${player} が見る相手のカード</p>${opponentCard()}
+        panel = `<p class="mb-2" data-furigana-pattern="poker-opponent">プレイヤー ${player} が見る相手のカード</p>${opponentCard()}
           <div class="btn-group-row mt-3">
-            ${state.choosing ? `<button class="btn btn-primary flex-1" id="btn-p${player}-bet">勝負する</button>
-              <button class="btn btn-outline flex-1" id="btn-p${player}-fold">降りる</button>` :
-              '<button class="btn btn-primary btn-block" id="poker-hide">伏せて進む</button>'}
+            ${state.choosing ? `<button class="btn btn-primary flex-1" id="btn-p${player}-bet" data-furigana-ui="勝負する">勝負する</button>
+              <button class="btn btn-outline flex-1" id="btn-p${player}-fold" data-furigana-ui="降りる">降りる</button>` :
+              '<button class="btn btn-primary btn-block" id="poker-hide" data-furigana-ui="伏せて進む">伏せて進む</button>'}
           </div>`;
       }
-      container.innerHTML = `<div class="tool-card text-center"><h3 class="tool-title">対面インディアンポーカー　第${state.round}局 / 3</h3><p class="text-sm text-sub mb-3">両者が勝負なら勝者＋2点・敗者−2点。片方が降りれば±1点。引き分けは0点です。</p>${panel}</div>`;
+      container.innerHTML = `<div class="tool-card text-center"><h3 class="tool-title" data-furigana-pattern="poker-game-title">対面インディアンポーカー　第${state.round}局 / 3</h3><p class="text-sm text-sub mb-3" data-furigana-ui="両者が勝負なら勝者＋2点・敗者−2点。片方が降りれば±1点。引き分けは0点です。">両者が勝負なら勝者＋2点・敗者−2点。片方が降りれば±1点。引き分けは0点です。</p>${panel}</div>`;
 
       function advance(action) {
         if (action) state[player === 1 ? "p1Action" : "p2Action"] = action;
@@ -3517,23 +3525,23 @@ const GameTools = {
       if (state.step === "setup") {
         container.innerHTML = `
           <div class="tool-card">
-            <h3 class="tool-title">ワンナイト人狼 設定</h3>
+            <h3 class="tool-title" data-furigana-ui="ワンナイト人狼 設定">ワンナイト人狼 設定</h3>
             <div class="setting-group">
-              <label class="setting-label">参加人数: <span id="val-ww-players" class="badge-num">${state.playerCount}人</span></label>
+              <label class="setting-label"><span data-furigana-ui="参加人数:">参加人数:</span> <span id="val-ww-players" data-furigana-pattern="people" class="badge-num">${state.playerCount}人</span></label>
               <input type="range" class="range-slider" min="3" max="${game.maxPlayers}" value="${state.playerCount}" id="range-ww-players" aria-label="参加人数">
             </div>
 
             <div class="topic-box mb-3 text-left">
-              <span class="topic-tag">使用される役職カード（<span id="ww-deck-count">${state.playerCount + 2}</span>枚）</span>
+              <span class="topic-tag"><span data-furigana-ui="使用される役職カード（">使用される役職カード（</span><span id="ww-deck-count">${state.playerCount + 2}</span><span data-furigana-ui="枚）">枚）</span></span>
               <div class="mt-2 text-sm">
-                人狼 2枚 ／ 占い師 1枚 ／ 怪盗 1枚 ／ 村人 <span id="ww-villagers">${state.playerCount - 2}</span>枚<br>
-                <span class="text-sub">※2枚は墓地（中央）に伏せられます。誰も人狼にならない平和村の可能性もあります。</span>
+                <span data-furigana-ui="人狼 2枚 ／ 占い師 1枚 ／ 怪盗 1枚 ／ 村人">人狼 2枚 ／ 占い師 1枚 ／ 怪盗 1枚 ／ 村人</span> <span id="ww-villagers">${state.playerCount - 2}</span><span data-furigana-ui="枚">枚</span><br>
+                <span class="text-sub" data-furigana-ui="※2枚は墓地（中央）に伏せられます。誰も人狼にならない平和村の可能性もあります。">※2枚は墓地（中央）に伏せられます。誰も人狼にならない平和村の可能性もあります。</span>
               </div>
             </div>
 
-            <details class="player-custom-accordion"><summary>席順と名前を設定（任意）</summary><div class="table-roster"></div></details>
+            <details class="player-custom-accordion"><summary data-furigana-ui="席順と名前を設定（任意）">席順と名前を設定（任意）</summary><div class="table-roster"></div></details>
             <button class="btn btn-primary btn-block btn-lg" id="btn-start-ww">
-              <span>夜の役職を配る</span>
+              <span data-furigana-ui="夜の役職を配る">夜の役職を配る</span>
             </button>
           </div>
         `;
@@ -3586,16 +3594,16 @@ const GameTools = {
 
         container.innerHTML = `
           <div class="tool-card text-center">
-            <div class="pass-indicator">順番: ${state.currentPlayerIdx + 1} / ${state.playerCount} 人目</div>
+            <div class="pass-indicator" data-furigana-pattern="pass-order">順番: ${state.currentPlayerIdx + 1} / ${state.playerCount} 人目</div>
             <h3 class="player-turn-title">${escapeHTML(p.name)} さん</h3>
-            <p class="pass-desc">端末を受け取ったら、下のボタンをタップして自分の役職を確認してください。</p>
+            <p class="pass-desc" data-furigana-ui="端末を受け取ったら、下のボタンをタップして自分の役職を確認してください。">端末を受け取ったら、下のボタンをタップして自分の役職を確認してください。</p>
 
             <div class="secret-box-wrapper">
               <button class="btn btn-secret" id="btn-reveal-role">
-                <span class="secret-text">タップして役職を見る</span>
+                <span class="secret-text" data-furigana-ui="タップして役職を見る">タップして役職を見る</span>
               </button>
               <div class="secret-word-card hidden" id="secret-role-card">
-                <span class="word-category">あなたの役職</span>
+                <span class="word-category" data-furigana-ui="あなたの役職">あなたの役職</span>
                 <div class="the-word">${role.name}</div>
                 <p class="word-caution">${role.desc}</p>
                 ${p.initialRole === 'werewolf' ? `
@@ -3611,16 +3619,16 @@ const GameTools = {
             <div class="role-action-section hidden mt-3" id="role-action-section">
               ${p.initialRole === 'seer' ? `
                 <div class="seer-action-box">
-                  <span class="field-label">占いのアクション（どちらか1つを選択）</span>
+                  <span class="field-label" data-furigana-ui="占いのアクション（どちらか1つを選択）">占いのアクション（どちらか1つを選択）</span>
                   <div class="mt-2 text-left">
-                    <p class="text-xs text-sub mb-1">1. 他のプレイヤー1人を占う</p>
+                    <p class="text-xs text-sub mb-1" data-furigana-ui="1. 他のプレイヤー1人を占う">1. 他のプレイヤー1人を占う</p>
                     <div class="btn-group-row flex-wrap mb-2">
                       ${state.players.filter(x => x.id !== p.id).map(x => `
                         <button class="btn btn-outline btn-xs btn-seer-target" data-target="${x.id}">${escapeHTML(x.name)}</button>
                       `).join('')}
                     </div>
-                    <p class="text-xs text-sub mb-1">2. 墓地（中央の2枚）を占う</p>
-                    <button class="btn btn-outline btn-xs btn-block" id="btn-seer-center">中央の2枚を見る</button>
+                    <p class="text-xs text-sub mb-1" data-furigana-ui="2. 墓地（中央の2枚）を占う">2. 墓地（中央の2枚）を占う</p>
+                    <button class="btn btn-outline btn-xs btn-block" id="btn-seer-center" data-furigana-ui="中央の2枚を見る">中央の2枚を見る</button>
                   </div>
                   <div id="seer-result-area" class="mt-2 font-bold text-primary"></div>
                 </div>
@@ -3628,7 +3636,7 @@ const GameTools = {
 
               ${p.initialRole === 'robber' ? `
                 <div class="robber-action-box">
-                  <span class="field-label">怪盗のアクション（誰かと役職を交換）</span>
+                  <span class="field-label" data-furigana-ui="怪盗のアクション（誰かと役職を交換）">怪盗のアクション（誰かと役職を交換）</span>
                   <div class="btn-group-row mt-2 flex-wrap">
                     ${state.players.filter(x => x.id !== p.id).map(x => `
                       <button class="btn btn-outline btn-sm btn-rob" data-target="${x.id}">${escapeHTML(x.name)}</button>
@@ -3639,7 +3647,7 @@ const GameTools = {
               ` : ''}
             </div>
 
-            <button class="btn btn-primary btn-block mt-4 hidden" id="btn-next-ww-player">
+            <button class="btn btn-primary btn-block mt-4 hidden" id="btn-next-ww-player" data-furigana-pattern="night-confirm" data-furigana-choices="確認完了・次の人へ|全員完了・朝の議論を始める">
               ${state.currentPlayerIdx + 1 < state.playerCount ? '確認完了・次の人へ' : '全員完了・朝の議論を始める'}
             </button>
           </div>
@@ -3733,6 +3741,7 @@ const GameTools = {
             const ok = typeof GameResult !== "undefined" && typeof GameResult.confirmAction === "function"
               ? await GameResult.confirmAction({
                   title: "夜のアクションが未実行です",
+                  furigana: { title: true, message: false, confirm: true, cancel: true },
                   message: `${role.name}の「${roleLabel}」をまだ実行していません。能力を使わずに次の人へ進みますか？`,
                   confirmLabel: "そのまま進む",
                   cancelLabel: "戻って選ぶ"
@@ -3758,13 +3767,13 @@ const GameTools = {
 
         container.innerHTML = `
           <div class="tool-card text-center">
-            <div class="timer-badge">朝の議論タイム</div>
+            <div class="timer-badge" data-furigana-ui="朝の議論タイム">朝の議論タイム</div>
             <div class="timer-display-lg" id="ww-talk-timer">${Math.floor(remaining / 60)}:00</div>
-            <p class="timer-guide">夜に何が起きたかを話し合い、人狼を見破りましょう（占い師や怪盗の騙りもOK）。</p>
+            <p class="timer-guide" data-furigana-ui="夜に何が起きたかを話し合い、人狼を見破りましょう（占い師や怪盗の騙りもOK）。">夜に何が起きたかを話し合い、人狼を見破りましょう（占い師や怪盗の騙りもOK）。</p>
 
             <div class="btn-group-row">
-              <button class="btn btn-secondary" id="btn-ww-toggle">一時停止</button>
-              <button class="btn btn-danger" id="btn-ww-finish">議論終了・投票へ</button>
+              <button class="btn btn-secondary" id="btn-ww-toggle" data-furigana-choices="一時停止|再開" data-furigana-ui="一時停止">一時停止</button>
+              <button class="btn btn-danger" id="btn-ww-finish" data-furigana-ui="議論終了・投票へ">議論終了・投票へ</button>
             </div>
           </div>
         `;
@@ -3790,7 +3799,7 @@ const GameTools = {
           onFinish: () => {
             if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
             else Sound.playSelect();
-            Toast.info("朝の議論タイム終了。投票に移ります");
+            Toast.info("朝の議論タイム終了。投票に移ります", { furigana: "fixed" });
             state.step = "vote";
             update();
           }
@@ -3813,27 +3822,27 @@ const GameTools = {
       } else if (state.step === "vote") {
         container.innerHTML = `
           <div class="tool-card text-center">
-            <h3 class="tool-title">投票フェーズ</h3>
-            <p class="vote-instruction">せーので怪しいと思う人を一斉に指差してください。</p>
+            <h3 class="tool-title" data-furigana-ui="投票フェーズ">投票フェーズ</h3>
+            <p class="vote-instruction" data-furigana-ui="せーので怪しいと思う人を一斉に指差してください。">せーので怪しいと思う人を一斉に指差してください。</p>
 
             <div class="topic-box mb-3 text-left">
-              <span class="topic-tag">投票ルール</span>
+              <span class="topic-tag" data-furigana-ui="投票ルール">投票ルール</span>
               <div class="text-sm mt-1">
-                ・最多票が並んだら該当者を全員選びます。全員が1票ずつなら誰も処刑しません。<br>
-                ・人狼を1人でも処刑できれば【村人チームの勝利】。<br>
-                ・人狼がいて1人も処刑できなければ【人狼チームの勝利】。平和村で誰かを処刑すると【全員敗北】。<br>
-                ・誰も人狼がいない平和村で「処刑なし」を選べれば【全員の勝利】。
+                <span data-furigana-ui="・最多票が並んだら該当者を全員選びます。全員が1票ずつなら誰も処刑しません。">・最多票が並んだら該当者を全員選びます。全員が1票ずつなら誰も処刑しません。</span><br>
+                <span data-furigana-ui="・人狼を1人でも処刑できれば【村人チームの勝利】。">・人狼を1人でも処刑できれば【村人チームの勝利】。</span><br>
+                <span data-furigana-ui="・人狼がいて1人も処刑できなければ【人狼チームの勝利】。平和村で誰かを処刑すると【全員敗北】。">・人狼がいて1人も処刑できなければ【人狼チームの勝利】。平和村で誰かを処刑すると【全員敗北】。</span><br>
+                <span data-furigana-ui="・誰も人狼がいない平和村で「処刑なし」を選べれば【全員の勝利】。">・誰も人狼がいない平和村で「処刑なし」を選べれば【全員の勝利】。</span>
               </div>
             </div>
 
-            <fieldset class="ww-votes"><legend>最多票の人を選択（同票は複数可）</legend>
+            <fieldset class="ww-votes"><legend data-furigana-ui="最多票の人を選択（同票は複数可）">最多票の人を選択（同票は複数可）</legend>
               ${state.players.map(p => `<label><input type="checkbox" data-voted="${p.id}"> ${escapeHTML(p.name)}</label>`).join("")}
-              <label><input type="checkbox" id="ww-peace"> 全員が1票ずつ（処刑なし）</label>
+              <label><input type="checkbox" id="ww-peace"> <span data-furigana-ui="全員が1票ずつ（処刑なし）">全員が1票ずつ（処刑なし）</span></label>
             </fieldset>
             <button class="btn btn-warning btn-lg btn-block" id="btn-open-ww-result" disabled>
-              <span>投票完了・結果発表</span>
+              <span data-furigana-ui="投票完了・結果発表">投票完了・結果発表</span>
             </button>
-            <button class="btn btn-outline btn-block mt-2" id="btn-ww-secret-vote">1台で順番に秘密投票</button>
+            <button class="btn btn-outline btn-block mt-2" id="btn-ww-secret-vote" data-furigana-ui="1台で順番に秘密投票">1台で順番に秘密投票</button>
           </div>
         `;
 
@@ -3863,13 +3872,13 @@ const GameTools = {
       } else if (state.step === "secret-vote") {
         const voter = state.players[state.ballots.length];
         container.innerHTML = `<div class="tool-card">
-          <h3 class="tool-title">${escapeHTML(voter.name)}の投票</h3>
-          <fieldset class="ww-votes"><legend>本人だけが画面を見て、怪しい人を1人選んでください。</legend>
+          <h3 class="tool-title">${escapeHTML(voter.name)}<span data-furigana-ui="の投票">の投票</span></h3>
+          <fieldset class="ww-votes"><legend data-furigana-ui="本人だけが画面を見て、怪しい人を1人選んでください。">本人だけが画面を見て、怪しい人を1人選んでください。</legend>
             ${state.players.filter(p => p.id !== voter.id).map(p =>
               `<label><input type="radio" name="ww-secret-choice" value="${p.id}"> ${escapeHTML(p.name)}</label>`
             ).join("")}
           </fieldset>
-          <button class="btn btn-primary btn-block" id="btn-ww-cast" disabled>投票を確定する</button>
+          <button class="btn btn-primary btn-block" id="btn-ww-cast" disabled data-furigana-ui="投票を確定する">投票を確定する</button>
         </div>`;
         const choices = container.querySelector(".ww-votes");
         const cast = container.querySelector("#btn-ww-cast");
@@ -3890,8 +3899,8 @@ const GameTools = {
         });
       } else if (state.step === "votes-ready") {
         container.innerHTML = `<div class="tool-card text-center">
-          <h3 class="tool-title">全員の投票が終わりました</h3>
-          <button class="btn btn-warning btn-block" id="btn-open-ww-result">みんなで結果を見る</button>
+          <h3 class="tool-title" data-furigana-ui="全員の投票が終わりました">全員の投票が終わりました</h3>
+          <button class="btn btn-warning btn-block" id="btn-open-ww-result" data-furigana-ui="みんなで結果を見る">みんなで結果を見る</button>
         </div>`;
         container.querySelector("#btn-open-ww-result").addEventListener("click", () => {
           state.step = "result";
@@ -3931,8 +3940,8 @@ const GameTools = {
               <div class="result-stage-head">
                 ${crestHtml ? `<div class="result-crest">${crestHtml}</div>` : ""}
                 <div class="result-stage-copy">
-                  <span class="result-eyebrow">${escapeHTML(judgment.eyebrow)}</span>
-                  <h3 id="ww-verdict" class="result-headline">${escapeHTML(judgment.verdict || judgment.title || "")}</h3><p class="result-subline">${escapeHTML(outcome)}</p>
+                  <span class="result-eyebrow" data-furigana-ui="${escapeHTML(judgment.eyebrow)}">${escapeHTML(judgment.eyebrow)}</span>
+                  <h3 id="ww-verdict" class="result-headline" data-furigana-ui="${escapeHTML(judgment.verdict || judgment.title || "")}">${escapeHTML(judgment.verdict || judgment.title || "")}</h3><p class="result-subline"${state.peaceVote ? ' data-furigana-ui="全員1票のため、処刑なし"' : ""}>${escapeHTML(outcome)}</p>
                 </div>
               </div>
             </div>
@@ -3948,14 +3957,14 @@ const GameTools = {
             </div>
 
             <div class="topic-box mt-3 text-left">
-              <span class="topic-tag">墓地（使われなかったカード）</span>
+              <span class="topic-tag" data-furigana-ui="墓地（使われなかったカード）">墓地（使われなかったカード）</span>
               <div class="font-bold mt-1">
                 ${ROLE_DEFS[state.centerCards[0]].name} ／ ${ROLE_DEFS[state.centerCards[1]].name}
               </div>
-              ${!hasWerewolf ? '<div class="text-success font-bold mt-1">この村には人狼がいませんでした（平和村）</div>' : ''}
+              ${!hasWerewolf ? '<div class="text-success font-bold mt-1" data-furigana-ui="この村には人狼がいませんでした（平和村）">この村には人狼がいませんでした（平和村）</div>' : ''}
             </div>
 
-            <button class="btn btn-primary btn-block mt-4" id="btn-restart-ww">もう一度遊ぶ</button>
+            <button class="btn btn-primary btn-block mt-4" id="btn-restart-ww" data-furigana-ui="もう一度遊ぶ">もう一度遊ぶ</button>
           </div>
         `;
 
@@ -4008,7 +4017,7 @@ const GameTools = {
       container.querySelector(`#${submitId}`)?.addEventListener("click", () => {
         const val = inp ? inp.value.trim() : "";
         if (!val) {
-          Toast.warning(emptyMsg);
+          Toast.warning(emptyMsg, { furigana: "fixed" });
           inp?.focus();
           return;
         }
@@ -4022,18 +4031,18 @@ const GameTools = {
       if (state.step === "input-kami") {
         container.innerHTML = `
           <div class="tool-card text-center">
-            <span class="card-badge badge-talk">詠み人知らず（1人目）</span>
-            <h3 class="tool-title mt-2">上の句（5文字）を入力</h3>
-            <p class="text-sm">一句を3人で作ります。4人以上なら、次の句はまだ書いていない人から時計回りに。</p>
-            <p class="text-sub text-sm mb-3">例: 「あさおきて」「すきなひと」「ねむれない」</p>
+            <span class="card-badge badge-talk" data-furigana-ui="詠み人知らず（1人目）">詠み人知らず（1人目）</span>
+            <h3 class="tool-title mt-2" data-furigana-ui="上の句（5文字）を入力">上の句（5文字）を入力</h3>
+            <p class="text-sm" data-furigana-ui="一句を3人で作ります。4人以上なら、次の句はまだ書いていない人から時計回りに。">一句を3人で作ります。4人以上なら、次の句はまだ書いていない人から時計回りに。</p>
+            <p class="text-sub text-sm mb-3" data-furigana-ui="例: 「あさおきて」「すきなひと」「ねむれない」">例: 「あさおきて」「すきなひと」「ねむれない」</p>
 
             <div class="haiku-input-box mb-3">
               <input type="text" class="decision-input" id="input-kami" placeholder="5文字程度のフレーズを入力..." maxlength="12" aria-label="上の句（5文字）">
-              <div id="haiku-char-count" class="text-xs font-bold text-sub mt-2" aria-live="polite">いま 0文字 ／ 目安 5文字</div>
+              <div id="haiku-char-count" data-furigana-pattern="haiku-count" class="text-xs font-bold text-sub mt-2" aria-live="polite" data-furigana-ui="いま 0文字 ／ 目安 5文字">いま 0文字 ／ 目安 5文字</div>
             </div>
 
             <button class="btn btn-primary btn-block btn-lg" id="btn-submit-kami">
-              <span>伏せて次の人へ渡す</span>
+              <span data-furigana-ui="伏せて次の人へ渡す">伏せて次の人へ渡す</span>
             </button>
           </div>
         `;
@@ -4050,17 +4059,17 @@ const GameTools = {
       } else if (state.step === "input-naka") {
         container.innerHTML = `
           <div class="tool-card text-center">
-            <span class="card-badge badge-talk">詠み人知らず（2人目）</span>
-            <h3 class="tool-title mt-2">中の句（7文字）を入力</h3>
-            <p class="text-sub text-sm mb-3">前の人が書いた上の句は秘密です。直感で7文字を入れましょう。<br>例: 「カレーをたべて」「電車にゆられ」「全力疾走」</p>
+            <span class="card-badge badge-talk" data-furigana-ui="詠み人知らず（2人目）">詠み人知らず（2人目）</span>
+            <h3 class="tool-title mt-2" data-furigana-ui="中の句（7文字）を入力">中の句（7文字）を入力</h3>
+            <p class="text-sub text-sm mb-3"><span data-furigana-ui="前の人が書いた上の句は秘密です。直感で7文字を入れましょう。">前の人が書いた上の句は秘密です。直感で7文字を入れましょう。</span><br><span data-furigana-ui="例: 「カレーをたべて」「電車にゆられ」「全力疾走」">例: 「カレーをたべて」「電車にゆられ」「全力疾走」</span></p>
 
             <div class="haiku-input-box mb-3">
               <input type="text" class="decision-input" id="input-naka" placeholder="7文字程度のフレーズを入力..." maxlength="15" aria-label="中の句（7文字）">
-              <div id="haiku-char-count" class="text-xs font-bold text-sub mt-2" aria-live="polite">いま 0文字 ／ 目安 7文字</div>
+              <div id="haiku-char-count" data-furigana-pattern="haiku-count" class="text-xs font-bold text-sub mt-2" aria-live="polite" data-furigana-ui="いま 0文字 ／ 目安 7文字">いま 0文字 ／ 目安 7文字</div>
             </div>
 
             <button class="btn btn-primary btn-block btn-lg" id="btn-submit-naka">
-              <span>伏せて次の人へ渡す</span>
+              <span data-furigana-ui="伏せて次の人へ渡す">伏せて次の人へ渡す</span>
             </button>
           </div>
         `;
@@ -4077,17 +4086,17 @@ const GameTools = {
       } else if (state.step === "input-shimo") {
         container.innerHTML = `
           <div class="tool-card text-center">
-            <span class="card-badge badge-talk">詠み人知らず（3人目）</span>
-            <h3 class="tool-title mt-2">下の句（5文字・締め）を入力</h3>
-            <p class="text-sub text-sm mb-3">上の句・中の句は秘密です。締めとなる5文字を入れましょう。<br>例: 「ふっとんだ」「ゆめでした」「ありがたや」</p>
+            <span class="card-badge badge-talk" data-furigana-ui="詠み人知らず（3人目）">詠み人知らず（3人目）</span>
+            <h3 class="tool-title mt-2" data-furigana-ui="下の句（5文字・締め）を入力">下の句（5文字・締め）を入力</h3>
+            <p class="text-sub text-sm mb-3"><span data-furigana-ui="上の句・中の句は秘密です。締めとなる5文字を入れましょう。">上の句・中の句は秘密です。締めとなる5文字を入れましょう。</span><br><span data-furigana-ui="例: 「ふっとんだ」「ゆめでした」「ありがたや」">例: 「ふっとんだ」「ゆめでした」「ありがたや」</span></p>
 
             <div class="haiku-input-box mb-3">
               <input type="text" class="decision-input" id="input-shimo" placeholder="5文字程度のフレーズを入力..." maxlength="12" aria-label="下の句（5文字）">
-              <div id="haiku-char-count" class="text-xs font-bold text-sub mt-2" aria-live="polite">いま 0文字 ／ 目安 5文字</div>
+              <div id="haiku-char-count" data-furigana-pattern="haiku-count" class="text-xs font-bold text-sub mt-2" aria-live="polite" data-furigana-ui="いま 0文字 ／ 目安 5文字">いま 0文字 ／ 目安 5文字</div>
             </div>
 
             <button class="btn btn-success btn-block btn-lg pulse-scale" id="btn-submit-shimo">
-              <span>完成・全員でオープン</span>
+              <span data-furigana-ui="完成・全員でオープン">完成・全員でオープン</span>
             </button>
           </div>
         `;
@@ -4118,17 +4127,18 @@ const GameTools = {
         `;
         const revealCard = typeof GameResult !== "undefined"
           ? GameResult.renderResultCard({
+              furigana: { eyebrow: "fixed", title: "fixed", subtitle: "fixed" },
               tone: "win",
               eyebrow: "一句完成",
               title: "合作の一句が完成しました",
               subtitle: "全員で声に出して読み上げましょう。次の句は、下の句を書いた人の隣から。",
               bodyHtml: haikuBody,
               actionsHtml: `
-                <button class="btn btn-outline flex-1" id="btn-copy-haiku">一句をコピー</button>
-                <button class="btn btn-primary flex-1" id="btn-restart-haiku">もう1句詠む</button>
+                <button class="btn btn-outline flex-1" id="btn-copy-haiku" data-furigana-ui="一句をコピー">一句をコピー</button>
+                <button class="btn btn-primary flex-1" id="btn-restart-haiku" data-furigana-ui="もう1句詠む">もう1句詠む</button>
               `
             })
-          : `<div class="asa-sore-banner">合作の一句が完成</div>${haikuBody}`;
+          : `<div class="asa-sore-banner" data-furigana-ui="合作の一句が完成">合作の一句が完成</div>${haikuBody}`;
 
         container.innerHTML = `<div class="tool-card text-center haiku-reveal-card">${revealCard}</div>`;
 
@@ -4138,7 +4148,7 @@ const GameTools = {
           const copied = typeof GameResult !== "undefined" && typeof GameResult.copyText === "function"
             ? await GameResult.copyText(haikuText)
             : false;
-          if (copied) Toast.success("一句をコピーしました");
+          if (copied) Toast.success("一句をコピーしました", { furigana: "fixed" });
           else Toast.warning("コピーできませんでした");
         });
 
@@ -4211,12 +4221,13 @@ const GameTools = {
         <div class="color-target-word" style="color: ${state.currentProblem.colorHex}">
           ${state.currentProblem.word}
         </div>
-        <small class="text-muted">文字の意味と色は一致している？</small>
+        <small class="text-muted" data-furigana-ui="文字の意味と色は一致している？">文字の意味と色は一致している？</small>
       ` : "";
       const winnerNum = state.scoreP1 >= 5 ? 1 : 2;
       const resultOverlayHtml = state.phase === "result"
         ? (typeof GameResult !== "undefined"
             ? GameResult.renderResultCard({
+                furigana: { eyebrow: "fixed", title: "player-winner", subtitle: "fixed", metrics: "fixed", metricValues: { "PLAYER 1": "count-points", "PLAYER 2": "count-points" } },
                 tone: "win",
                 compact: true,
                 className: "duel-result-card",
@@ -4228,14 +4239,14 @@ const GameTools = {
                   { label: "PLAYER 2", value: `${state.scoreP2} 点` }
                 ],
                 actionsHtml: `
-                  <button class="btn btn-primary btn-block" id="btn-color-retry">もう一度対決</button>
-                  <button class="btn btn-outline btn-block" id="btn-color-batsu">ソフトミッションを引く</button>
+                  <button class="btn btn-primary btn-block" id="btn-color-retry" data-furigana-ui="もう一度対決">もう一度対決</button>
+                  <button class="btn btn-outline btn-block" id="btn-color-batsu" data-furigana-ui="ソフトミッションを引く">ソフトミッションを引く</button>
                 `
               })
             : `<div class="tool-card text-center">
                 <h2>PLAYER ${winnerNum} の勝利</h2>
-                <button class="btn btn-primary btn-block mt-3" id="btn-color-retry">もう一度対決</button>
-                <button class="btn btn-outline btn-block mt-2" id="btn-color-batsu">ソフトミッションを引く</button>
+                <button class="btn btn-primary btn-block mt-3" id="btn-color-retry" data-furigana-ui="もう一度対決">もう一度対決</button>
+                <button class="btn btn-outline btn-block mt-2" id="btn-color-batsu" data-furigana-ui="ソフトミッションを引く">ソフトミッションを引く</button>
               </div>`)
         : "";
 
@@ -4245,22 +4256,22 @@ const GameTools = {
             <div class="duel-content rotate-180">
               <div class="duel-score">スコア: ${state.scoreP1} / 5</div>
               <div class="color-btn-group">
-                <button class="btn btn-success btn-lg" id="btn-p1-yes">一致</button>
-                <button class="btn btn-danger btn-lg" id="btn-p1-no">不一致</button>
+                <button class="btn btn-success btn-lg" id="btn-p1-yes" data-furigana-ui="一致">一致</button>
+                <button class="btn btn-danger btn-lg" id="btn-p1-no" data-furigana-ui="不一致">不一致</button>
               </div>
             </div>
           </div>
 
           <div class="color-center-card">
             ${state.phase === "playing" ? `<div class="rotate-180" aria-hidden="true">${problemHtml}</div>` : ""}
-            ${problemHtml || '準備完了'}
+            ${problemHtml || '<span data-furigana-ui="準備完了">準備完了</span>'}
           </div>
 
           <div class="duel-half duel-bottom">
             <div class="duel-content">
               <div class="color-btn-group">
-                <button class="btn btn-success btn-lg" id="btn-p2-yes">一致</button>
-                <button class="btn btn-danger btn-lg" id="btn-p2-no">不一致</button>
+                <button class="btn btn-success btn-lg" id="btn-p2-yes" data-furigana-ui="一致">一致</button>
+                <button class="btn btn-danger btn-lg" id="btn-p2-no" data-furigana-ui="不一致">不一致</button>
               </div>
               <div class="duel-score">スコア: ${state.scoreP2} / 5</div>
             </div>
@@ -4269,9 +4280,9 @@ const GameTools = {
           ${state.phase === 'ready' ? `
             <div class="duel-overlay">
               <div class="tool-card text-center duel-result-card">
-                <h3 class="tool-title">色・文字・反射バトル</h3>
-                <p class="text-sm text-sub">文字の意味と文字の色が一致しているかを即座にジャッジ。先に5点取った人が勝ちです。</p>
-                <button class="btn btn-primary btn-lg btn-block mt-3" id="btn-color-start">勝負スタート</button>
+                <h3 class="tool-title" data-furigana-ui="色・文字・反射バトル">色・文字・反射バトル</h3>
+                <p class="text-sm text-sub" data-furigana-ui="文字の意味と文字の色が一致しているかを即座にジャッジ。先に5点取った人が勝ちです。">文字の意味と文字の色が一致しているかを即座にジャッジ。先に5点取った人が勝ちです。</p>
+                <button class="btn btn-primary btn-lg btn-block mt-3" id="btn-color-start" data-furigana-ui="勝負スタート">勝負スタート</button>
               </div>
             </div>
           ` : ''}
@@ -4502,13 +4513,14 @@ const GameTools = {
       if (!message) return "";
       if (typeof GameResult !== "undefined") {
         return GameResult.renderResultCard({
+          furigana: { eyebrow: "fixed", title: "fixed", subtitle: message === "リズムに乗れず連想が途切れました" ? "fixed" : null },
           tone: "danger",
           compact: true,
           eyebrow: "ラウンド終了",
           title: "アウト判定",
           subtitle: message,
           actionsHtml: `
-            <button class="btn btn-primary btn-sm flex-1" id="${retryId}">次のラウンドへ</button>
+            <button class="btn btn-primary btn-sm flex-1" id="${retryId}" data-furigana-ui="次のラウンドへ">次のラウンドへ</button>
             <button class="btn btn-outline btn-sm flex-1" id="${batsuId}">ソフトミッション</button>
           `
         });
@@ -4532,9 +4544,9 @@ const GameTools = {
       if (currentSubTab === "yamanote") {
         subMarkup = `
           <div class="topic-box my-3">
-            <span class="topic-tag">山手線・古今東西 お題</span>
+            <span class="topic-tag" data-furigana-ui="山手線・古今東西 お題">山手線・古今東西 お題</span>
             <div class="topic-text font-bold text-lg">${escapeHTML(yamanoteState.currentTopic)}</div>
-            <button class="btn btn-sm btn-outline mt-2" id="btn-next-yamanote-topic">お題を変える</button>
+            <button class="btn btn-sm btn-outline mt-2" id="btn-next-yamanote-topic" data-furigana-ui="お題を変える">お題を変える</button>
           </div>
 
           <div class="rhythm-display-box my-3 ${yamanoteState.isPlaying ? 'beating' : ''}">
@@ -4545,7 +4557,7 @@ const GameTools = {
           ${renderFoulBanner(yamanoteState.foulMessage, "btn-yamanote-continue", "btn-yamanote-foul-batsu")}
 
           <div class="flex gap-2 justify-center my-2">
-            <button class="btn ${yamanoteState.isPlaying ? 'btn-danger' : 'btn-success'} btn-lg flex-1 font-bold" id="btn-toggle-yamanote">
+            <button class="btn ${yamanoteState.isPlaying ? 'btn-danger' : 'btn-success'} btn-lg flex-1 font-bold" id="btn-toggle-yamanote" data-furigana-choices="リズム停止|リズムスタート（手拍子）">
               ${yamanoteState.isPlaying ? 'リズム停止' : 'リズムスタート（手拍子）'}
             </button>
           </div>
@@ -4560,7 +4572,7 @@ const GameTools = {
           </div>
 
           <div class="flex gap-2 mt-3">
-            <button class="btn btn-danger flex-1 font-bold" id="btn-yamanote-foul">アウト判定</button>
+            <button class="btn btn-danger flex-1 font-bold" id="btn-yamanote-foul" data-furigana-ui="アウト判定">アウト判定</button>
             <button class="btn btn-secondary flex-1 font-bold" id="btn-yamanote-batsu">ソフトミッション</button>
           </div>
         `;
@@ -4568,23 +4580,23 @@ const GameTools = {
         const showCurrentBeat = bananaState.isPlaying && (preserveBeat || (game?.id === "magical-banana" && bananaState.beatStep === 0));
         subMarkup = `
           <div class="p-3 my-3 border rounded text-center rhythm-accent-panel rhythm-accent-amber">
-            <span class="topic-tag">最初のお題ワード</span>
+            <span class="topic-tag" data-furigana-ui="最初のお題ワード">最初のお題ワード</span>
             <div class="font-black text-2xl text-warning my-1">${escapeHTML(bananaState.currentWord)}</div>
-            <p class="text-xs text-muted">「${escapeHTML(bananaState.currentWord)}と言ったら〇〇！」と連想を繋ぎましょう。</p>
-            <button class="btn btn-xs btn-outline mt-1" id="btn-next-banana-word">お題を変える</button>
+            <p class="text-xs text-muted">「${escapeHTML(bananaState.currentWord)}<span data-furigana-ui="と言ったら〇〇！」と連想を繋ぎましょう。">と言ったら〇〇！」と連想を繋ぎましょう。</span></p>
+            <button class="btn btn-xs btn-outline mt-1" id="btn-next-banana-word" data-furigana-ui="お題を変える">お題を変える</button>
           </div>
 
           <div class="setting-group my-2">
             <label class="setting-label text-xs">テンポ (BPM)</label>
             <div class="btn-toggle-group">
               <button class="btn-toggle ${bananaState.bpm === 90 ? 'active' : ''}" data-banana-bpm="90">ゆっくり 90</button>
-              <button class="btn-toggle ${bananaState.bpm === 120 ? 'active' : ''}" data-banana-bpm="120">普通 120</button>
-              <button class="btn-toggle ${bananaState.bpm === 150 ? 'active' : ''}" data-banana-bpm="150">高速 150</button>
+              <button class="btn-toggle ${bananaState.bpm === 120 ? 'active' : ''}" data-banana-bpm="120" data-furigana-ui="普通 120">普通 120</button>
+              <button class="btn-toggle ${bananaState.bpm === 150 ? 'active' : ''}" data-banana-bpm="150" data-furigana-ui="高速 150">高速 150</button>
             </div>
           </div>
 
           <div class="my-2">
-            <div id="banana-beat-indicator" class="${showCurrentBeat ? bananaBeatClass() : `rhythm-beat-indicator ${bananaState.isPlaying ? 'is-playing' : 'is-idle'}`}">
+            <div id="banana-beat-indicator" data-furigana-choices="「リズムスタート」で開始|リズムに合わせて連想しよう|1拍目（パン）|2拍目（パン）|3拍目（言う）|4拍目（言う）" class="${showCurrentBeat ? bananaBeatClass() : `rhythm-beat-indicator ${bananaState.isPlaying ? 'is-playing' : 'is-idle'}`}">
               ${showCurrentBeat ? bananaBeatLabels[bananaState.beatStep] : bananaState.isPlaying ? 'リズムに合わせて連想しよう' : '「リズムスタート」で開始'}
             </div>
           </div>
@@ -4592,13 +4604,13 @@ const GameTools = {
           ${renderFoulBanner(bananaState.foulMessage, "btn-banana-continue", "btn-banana-foul-batsu")}
 
           <div class="flex gap-2 my-3">
-            <button class="btn ${bananaState.isPlaying ? 'btn-danger' : 'btn-primary'} btn-lg flex-1 font-bold" id="btn-toggle-banana">
+            <button class="btn ${bananaState.isPlaying ? 'btn-danger' : 'btn-primary'} btn-lg flex-1 font-bold" id="btn-toggle-banana" data-furigana-choices="リズム停止">
               ${bananaState.isPlaying ? 'リズム停止' : 'リズムスタート'}
             </button>
           </div>
 
           <div class="flex gap-2">
-            <button class="btn btn-danger flex-1 font-bold" id="btn-banana-foul">アウト判定</button>
+            <button class="btn btn-danger flex-1 font-bold" id="btn-banana-foul" data-furigana-ui="アウト判定">アウト判定</button>
             <button class="btn btn-secondary flex-1 font-bold" id="btn-banana-batsu">ソフトミッション</button>
           </div>
         `;
@@ -4607,22 +4619,22 @@ const GameTools = {
         const showCurrentBeat = doremiState.isPlaying && (preserveBeat || (game?.id === "doremi-song" && doremiState.beatStep === 0));
         subMarkup = `
           <div class="my-3 p-3 rounded border text-center rhythm-accent-panel rhythm-accent-blue">
-            <span class="topic-tag">指定された音階</span>
+            <span class="topic-tag" data-furigana-ui="指定された音階">指定された音階</span>
             <div class="font-black text-3xl text-primary my-1">${note.name}</div>
-            <button class="btn btn-xs btn-outline mt-1" id="btn-play-doremi-tone">音階を鳴らす (${note.key})</button>
+            <button class="btn btn-xs btn-outline mt-1" id="btn-play-doremi-tone" data-furigana-pattern="doremi-note">音階を鳴らす (${note.key})</button>
           </div>
 
           <div class="setting-group my-2">
             <label class="setting-label text-xs">テンポ (BPM)</label>
             <div class="btn-toggle-group">
-              <button class="btn-toggle ${doremiState.bpm === 100 ? 'active' : ''}" data-doremi-bpm="100">通常 100</button>
-              <button class="btn-toggle ${doremiState.bpm === 130 ? 'active' : ''}" data-doremi-bpm="130">高速 130</button>
-              <button class="btn-toggle ${doremiState.bpm === 160 ? 'active' : ''}" data-doremi-bpm="160">上級 160</button>
+              <button class="btn-toggle ${doremiState.bpm === 100 ? 'active' : ''}" data-doremi-bpm="100" data-furigana-ui="通常 100">通常 100</button>
+              <button class="btn-toggle ${doremiState.bpm === 130 ? 'active' : ''}" data-doremi-bpm="130" data-furigana-ui="高速 130">高速 130</button>
+              <button class="btn-toggle ${doremiState.bpm === 160 ? 'active' : ''}" data-doremi-bpm="160" data-furigana-ui="上級 160">上級 160</button>
             </div>
           </div>
 
           <div class="my-2">
-            <div id="doremi-beat-indicator" class="${showCurrentBeat ? doremiBeatClass() : `rhythm-beat-indicator ${doremiState.isPlaying ? 'is-playing' : 'is-idle'}`}">
+            <div id="doremi-beat-indicator" data-furigana-choices="「リズム開始」でスタート|テンポを刻み中…|1拍目（パン）|2拍目|3拍目|4拍目（歌う）" class="${showCurrentBeat ? doremiBeatClass() : `rhythm-beat-indicator ${doremiState.isPlaying ? 'is-playing' : 'is-idle'}`}">
               ${showCurrentBeat ? doremiBeatLabels[doremiState.beatStep] : doremiState.isPlaying ? 'テンポを刻み中…' : '「リズム開始」でスタート'}
             </div>
           </div>
@@ -4630,14 +4642,14 @@ const GameTools = {
           ${renderFoulBanner(doremiState.foulMessage, "btn-doremi-continue", "btn-doremi-foul-batsu")}
 
           <div class="flex flex-col gap-2 my-2">
-            <button class="btn btn-primary btn-block btn-lg py-3 font-bold" id="btn-next-doremi">
+            <button class="btn btn-primary btn-block btn-lg py-3 font-bold" id="btn-next-doremi" data-furigana-choices="次の音階をランダム指定">
               次の音階をランダム指定
             </button>
             <div class="flex gap-2">
-              <button class="btn btn-outline flex-1 font-bold" id="btn-toggle-doremi">
+              <button class="btn btn-outline flex-1 font-bold" id="btn-toggle-doremi" data-furigana-choices="リズム停止|リズム開始">
                 ${doremiState.isPlaying ? 'リズム停止' : 'リズム開始'}
               </button>
-              <button class="btn btn-danger flex-1 font-bold" id="btn-doremi-foul">歌詞・音程ミス</button>
+              <button class="btn btn-danger flex-1 font-bold" id="btn-doremi-foul" data-furigana-ui="歌詞・音程ミス">歌詞・音程ミス</button>
             </div>
             <button class="btn btn-secondary btn-block font-bold" id="btn-doremi-batsu">ソフトミッション</button>
           </div>
@@ -4648,9 +4660,9 @@ const GameTools = {
         <div class="tool-card text-center rhythm-box-card">
           ${renderSoundHintMarkup()}
           <div class="btn-toggle-group rhythm-subtab-group mb-3">
-            <button class="btn-toggle flex-1 ${currentSubTab === 'yamanote' ? 'active' : ''}" data-subtab="yamanote">古今東西</button>
+            <button class="btn-toggle flex-1 ${currentSubTab === 'yamanote' ? 'active' : ''}" data-subtab="yamanote" data-furigana-ui="古今東西">古今東西</button>
             <button class="btn-toggle flex-1 ${currentSubTab === 'magical-banana' ? 'active' : ''}" data-subtab="magical-banana">マジカルバナナ</button>
-            <button class="btn-toggle flex-1 ${currentSubTab === 'doremi' ? 'active' : ''}" data-subtab="doremi">ドレミの歌</button>
+            <button class="btn-toggle flex-1 ${currentSubTab === 'doremi' ? 'active' : ''}" data-subtab="doremi" data-furigana-ui="ドレミの歌">ドレミの歌</button>
           </div>
 
           ${subMarkup}
@@ -4889,6 +4901,7 @@ const GameTools = {
       const finishCard = finished
         ? (typeof GameResult !== "undefined"
             ? GameResult.renderResultCard({
+                furigana: { eyebrow: "fixed", title: "standup-finish", subtitle: "fixed", metrics: "fixed", metricValues: { "参加人数": "people", "残り親指": "thumbs" } },
                 tone: "win",
                 eyebrow: "ゲーム終了",
                 title: `終了！ プレイヤー ${lastPlayer} の負けです`,
@@ -4898,7 +4911,7 @@ const GameTools = {
                   { label: "残り親指", value: `${max}本` }
                 ],
                 actionsHtml: `
-                  <button class="btn btn-primary flex-1" id="stand-restart">新しい対戦</button>
+                  <button class="btn btn-primary flex-1" id="stand-restart" data-furigana-ui="新しい対戦">新しい対戦</button>
                   <button class="btn btn-outline flex-1" id="stand-batsu">ソフトミッション</button>
                 `
               })
@@ -4907,23 +4920,23 @@ const GameTools = {
 
       container.innerHTML = `<div class="tool-card text-center">
         <div class="setting-group">
-          <label class="setting-label" id="standup-participants-label">参加人数：${hands.length}人</label>
+          <label class="setting-label" id="standup-participants-label" data-furigana-pattern="participants">参加人数：${hands.length}人</label>
           <input class="range-slider" id="range-standup-players" aria-label="参加人数" type="range" min="2" max="8" value="${hands.length}" ${started ? "disabled" : ""}>
         </div>
-        <p class="text-sm text-sub" id="standup-total-thumbs">残っている親指：${max}本</p>
+        <p class="text-sm text-sub" id="standup-total-thumbs" data-furigana-pattern="remaining-thumbs">残っている親指：${max}本</p>
         ${finished ? finishCard : `
           <div class="topic-box my-3">
-            <span class="topic-tag">今の親番</span>
+            <span class="topic-tag" data-furigana-ui="今の親番">今の親番</span>
             <div class="mt-1"><strong class="parent-name-display text-xl">プレイヤー ${parent + 1}</strong></div>
-            <p class="text-sm mt-2" id="standup-call-range">「いっせーのーで、0〜${max}」から予想してコール</p>
+            <p class="text-sm mt-2" id="standup-call-range" data-furigana-pattern="standup-range">「いっせーのーで、0〜${max}」から予想してコール</p>
           </div>
           <div class="btn-group-row flex-wrap my-2">
-            <button class="btn btn-success flex-1" id="stand-hit">的中・片手を抜く</button>
-            <button class="btn btn-primary flex-1" id="btn-next-parent">外れ・次の親へ</button>
-            <button class="btn btn-outline btn-block mt-1" id="btn-random-parent">ランダム親指名</button>
+            <button class="btn btn-success flex-1" id="stand-hit" data-furigana-ui="的中・片手を抜く">的中・片手を抜く</button>
+            <button class="btn btn-primary flex-1" id="btn-next-parent" data-furigana-ui="外れ・次の親へ">外れ・次の親へ</button>
+            <button class="btn btn-outline btn-block mt-1" id="btn-random-parent" data-furigana-ui="ランダム親指名">ランダム親指名</button>
           </div>`}
-        <p class="text-sm text-sub mt-3" id="standup-player-status">${hands.map((n, i) => `P${i + 1}：${n ? n + "本" : "勝ち抜け"}`).join(" ／ ")}</p>
-        ${started && !finished ? '<button class="btn btn-outline btn-block mt-3" id="stand-restart">新しい対戦</button>' : ''}
+        <p class="text-sm text-sub mt-3" id="standup-player-status" data-furigana-pattern="standup-status">${hands.map((n, i) => `P${i + 1}：${n ? n + "本" : "勝ち抜け"}`).join(" ／ ")}</p>
+        ${started && !finished ? '<button class="btn btn-outline btn-block mt-3" id="stand-restart" data-furigana-ui="新しい対戦">新しい対戦</button>' : ''}
       </div>`;
 
       container.querySelector("#range-standup-players").oninput = event => {
@@ -5066,10 +5079,10 @@ const GameTools = {
 
     function updateDisplay() {
       const wordEl = container.querySelector(".pingpong-word");
-      const comboEl = container.querySelector(".pingpong-combo");
+      const comboEl = container.querySelector(".pingpong-combo-value");
       const bpmEl = container.querySelector("#pingpong-bpm-val");
       if (wordEl) wordEl.textContent = words[state.step];
-      if (comboEl) comboEl.textContent = `コンボ: ${state.combo} 回`;
+      if (comboEl && comboEl.textContent !== String(state.combo)) comboEl.textContent = String(state.combo);
       if (bpmEl) bpmEl.textContent = `${state.bpm}`;
     }
 
@@ -5077,6 +5090,7 @@ const GameTools = {
       const optionsOpen = container.querySelector("#pingpong-options")?.open;
       const summaryCard = state.lastSummary && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
+            furigana: { eyebrow: "fixed", title: "combo-stop", subtitle: "peak-bpm", metrics: "fixed", metricValues: { "到達コンボ": "count-times" } },
             tone: state.lastSummary.combo >= 9 ? "win" : "danger",
             compact: true,
             eyebrow: "ラウンド終了",
@@ -5087,7 +5101,7 @@ const GameTools = {
               { label: "最高BPM", value: `${state.lastSummary.peakBpm}` }
             ],
             actionsHtml: `
-              <button class="btn btn-primary btn-sm flex-1" id="btn-pingpong-retry">次のラウンドへ</button>
+              <button class="btn btn-primary btn-sm flex-1" id="btn-pingpong-retry" data-furigana-ui="次のラウンドへ">次のラウンドへ</button>
               <button class="btn btn-outline btn-sm flex-1" id="btn-pingpong-batsu">ソフトミッション</button>
             `
           })
@@ -5102,15 +5116,15 @@ const GameTools = {
 
           <div class="pingpong-display my-3 p-4 rounded border animate-scale" style="background: rgba(59,130,246,0.06); border-color: rgba(59,130,246,0.3);">
             <div class="pingpong-word font-black text-3xl text-primary">${words[state.step]}</div>
-            <div class="pingpong-combo badge badge-success mt-2">コンボ: ${state.combo} 回</div>
-            ${state.lastPeakCombo > 0 ? `<div class="text-xs text-sub mt-2">これまでの最高記録: ${state.lastPeakCombo}回コンボ</div>` : ""}
+            <div class="pingpong-combo badge badge-success mt-2">コンボ: <span class="pingpong-combo-value">${state.combo}</span> <span data-furigana-ui="回">回</span></div>
+            ${state.lastPeakCombo > 0 ? `<div class="text-xs text-sub mt-2" data-furigana-pattern="peak-combo">これまでの最高記録: ${state.lastPeakCombo}回コンボ</div>` : ""}
           </div>
 
           ${summaryCard ? `<div class="my-3">${summaryCard}</div>` : ""}
 
           <div class="setting-group my-2 flex justify-between items-center px-2">
-            <label class="setting-label text-xs mb-0">連続成功で自動加速</label>
-            <button class="btn btn-xs ${state.autoAccelerate ? 'btn-secondary' : 'btn-outline'}" id="btn-toggle-accel" aria-pressed="${state.autoAccelerate}">
+            <label class="setting-label text-xs mb-0" data-furigana-ui="連続成功で自動加速">連続成功で自動加速</label>
+            <button class="btn btn-xs ${state.autoAccelerate ? 'btn-secondary' : 'btn-outline'}" id="btn-toggle-accel" data-furigana-choices="ON（徐々に加速）|OFF（一定速）" aria-pressed="${state.autoAccelerate}">
               ${state.autoAccelerate ? 'ON（徐々に加速）' : 'OFF（一定速）'}
             </button>
           </div>
@@ -5124,8 +5138,8 @@ const GameTools = {
             </button>
           </div>
           <details class="tool-optional-settings" id="pingpong-options" ${optionsOpen ? "open" : ""}>
-            <summary>補助設定</summary>
-            <button class="btn btn-outline btn-block" id="btn-pingpong-next">手動で次の合図へ</button>
+            <summary data-furigana-ui="補助設定">補助設定</summary>
+            <button class="btn btn-outline btn-block" id="btn-pingpong-next" data-furigana-ui="手動で次の合図へ">手動で次の合図へ</button>
           </details>
         </div>
       `;
@@ -5207,6 +5221,7 @@ const GameTools = {
     function update(keyboardFocusSelector = "") {
       const resultBanner = state.result && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
+            furigana: { eyebrow: "fixed", title: "fixed", subtitle: "fixed", metrics: "fixed", metricValues: { "参加人数": "people" } },
             tone: state.resultTone,
             compact: true,
             eyebrow: "ラウンド終了",
@@ -5217,7 +5232,7 @@ const GameTools = {
               { label: "成功回数", value: `${state.currentCount}ニョッキ` }
             ],
             actionsHtml: `
-              <button class="btn btn-primary btn-sm flex-1" id="btn-takenoko-retry">もう1回遊ぶ</button>
+              <button class="btn btn-primary btn-sm flex-1" id="btn-takenoko-retry" data-furigana-ui="もう1回遊ぶ">もう1回遊ぶ</button>
               <button class="btn btn-outline btn-sm flex-1" id="btn-takenoko-batsu">ソフトミッション</button>
             `
           })
@@ -5228,29 +5243,29 @@ const GameTools = {
           <h3 class="tool-title">たけのこニョッキ カウンター</h3>
 
           <div class="setting-group my-3">
-            <label class="setting-label">参加人数: <span class="badge-num">${state.playerCount}人</span></label>
+            <label class="setting-label"><span data-furigana-ui="参加人数:">参加人数:</span> <span data-furigana-pattern="people" class="badge-num">${state.playerCount}人</span></label>
             <input type="range" class="range-slider" min="3" max="${game.maxPlayers}" value="${state.playerCount}" id="range-takenoko" aria-label="参加人数" ${state.currentCount || state.result ? "disabled" : ""}>
           </div>
 
           <div class="takenoko-display-box my-4">
-            <div class="takenoko-count font-black font-mono">${state.currentCount === 0 ? '準備中' : `${state.currentCount} ニョッキ`}</div>
+            <div class="takenoko-count font-black font-mono" data-furigana-choices="準備中">${state.currentCount === 0 ? '準備中' : `${state.currentCount} ニョッキ`}</div>
             <p id="takenoko-status-line" aria-live="polite">${escapeHTML(state.calloutText || state.result || "「たけのこたけのこニョッキッキ」でスタート")}</p>
           </div>
 
           ${!state.result && state.currentCount === 0 ? `
-            <button class="btn btn-outline btn-sm btn-block mb-3" id="btn-takenoko-call">開始の掛け声ガイド（リズム合図）</button>
+            <button class="btn btn-outline btn-sm btn-block mb-3" id="btn-takenoko-call" data-furigana-ui="開始の掛け声ガイド（リズム合図）">開始の掛け声ガイド（リズム合図）</button>
           ` : ''}
 
           ${resultBanner}
 
           <div class="flex gap-2 justify-center mt-3">
-            <button class="btn btn-success btn-lg flex-1" id="btn-takenoko-next" ${state.result ? "disabled" : ""}>
+            <button class="btn btn-success btn-lg flex-1" id="btn-takenoko-next" data-furigana-pattern="nyokki-record" ${state.result ? "disabled" : ""}>
               ${state.currentCount + 1}ニョッキを記録
             </button>
-            <button class="btn btn-danger btn-lg" id="btn-takenoko-foul" ${state.result ? "disabled" : ""}>被った</button>
+            <button class="btn btn-danger btn-lg" id="btn-takenoko-foul" ${state.result ? "disabled" : ""} data-furigana-ui="被った">被った</button>
           </div>
 
-          <button class="btn btn-outline btn-block mt-3" id="btn-takenoko-reset">ゲームやり直し</button>
+          <button class="btn btn-outline btn-block mt-3" id="btn-takenoko-reset" data-furigana-ui="ゲームやり直し">ゲームやり直し</button>
         </div>
       `;
 
@@ -5389,6 +5404,7 @@ const GameTools = {
       const wonMarkup = state.isWon
         ? (typeof GameResult !== "undefined"
             ? GameResult.renderResultCard({
+                furigana: { eyebrow: "fixed", title: "highlow-title", subtitle: "highlow-sub", metrics: "fixed", metricValues: { "予想回数": "count-times" } },
                 tone: "win",
                 eyebrow: "ジャスト一致",
                 title: `正解！ 数字は「${state.target}」でした`,
@@ -5397,32 +5413,32 @@ const GameTools = {
                   { label: "範囲", value: `1〜${state.maxRange}` },
                   { label: "予想回数", value: `${state.attempts}回` }
                 ],
-                actionsHtml: `<button class="btn btn-primary btn-block" id="btn-highlow-restart">次の問題へ</button>`
+                actionsHtml: `<button class="btn btn-primary btn-block" id="btn-highlow-restart" data-furigana-ui="次の問題へ">次の問題へ</button>`
               })
             : `<div class="won-box my-3">
                 <h2 class="text-success">正解！数字は【${state.target}】でした</h2>
-                <button class="btn btn-primary mt-2" id="btn-highlow-restart">次の問題へ</button>
+                <button class="btn btn-primary mt-2" id="btn-highlow-restart" data-furigana-ui="次の問題へ">次の問題へ</button>
               </div>`)
         : "";
 
       container.innerHTML = `
         <div class="tool-card text-center">
-          <h3 class="tool-title">数当てゲーム (High & Low)</h3>
+          <h3 class="tool-title" data-furigana-ui="数当てゲーム (High &amp; Low)">数当てゲーム (High & Low)</h3>
 
           <div class="btn-toggle-group my-3">
             <button class="btn-toggle ${state.maxRange === 100 ? 'active' : ''}" data-range="100">1〜100</button>
-            <button class="btn-toggle ${state.maxRange === 1000 ? 'active' : ''}" data-range="1000">1〜1000（上級）</button>
+            <button class="btn-toggle ${state.maxRange === 1000 ? 'active' : ''}" data-range="1000" data-furigana-ui="1〜1000（上級）">1〜1000（上級）</button>
           </div>
 
           <div class="highlow-range-box my-3">
-            <div class="range-text">絞り込み範囲: <strong class="text-primary font-mono">${state.min} 〜 ${state.max}</strong></div>
-            <div class="attempt-badge mt-1">予想回数: ${state.attempts}回</div>
+            <div class="range-text"><span data-furigana-ui="絞り込み範囲:">絞り込み範囲:</span> <strong class="text-primary font-mono">${state.min} 〜 ${state.max}</strong></div>
+            <div class="attempt-badge mt-1" data-furigana-pattern="attempt-count">予想回数: ${state.attempts}回</div>
           </div>
 
           ${!state.isWon ? `
             <form id="highlow-form" class="input-group my-3 flex gap-2 justify-center">
               <input type="number" inputmode="numeric" min="${state.min}" max="${state.max}" step="1" required class="input-num" id="input-highlow-guess" aria-label="予想する整数" placeholder="数字を入力">
-              <button class="btn btn-primary" id="btn-highlow-submit">判定</button>
+              <button class="btn btn-primary" id="btn-highlow-submit" data-furigana-ui="判定">判定</button>
             </form>
           ` : wonMarkup}
 
@@ -5539,6 +5555,7 @@ const GameTools = {
       const secretText = state.secretTopic ? extractTopicText(state.secretTopic) : "";
       const finishCard = state.outcome && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
+            furigana: { eyebrow: "fixed", title: "fixed:twenty-solved", subtitle: secretText ? null : "fixed", metrics: "fixed", metricValues: { "YESの数": "count-times" } },
             tone: state.outcome === "solved" ? "win" : "neutral",
             eyebrow: state.outcome === "solved" ? "正解クリア" : "ラウンド終了",
             title: state.outcome === "solved"
@@ -5549,14 +5566,14 @@ const GameTools = {
               { label: "使った質問", value: `${usedCount} / 20` },
               { label: "YESの数", value: `${state.logs.filter(l => l.type === "YES").length}回` }
             ],
-            actionsHtml: `<button class="btn btn-primary btn-block" id="btn-twenty-next-round">次の局を始める</button>`
+            actionsHtml: `<button class="btn btn-primary btn-block" id="btn-twenty-next-round" data-furigana-ui="次の局を始める">次の局を始める</button>`
           })
         : "";
 
       container.innerHTML = `
         <div class="tool-card text-center">
           <div class="remaining-badge-box my-3">
-            <span class="badge badge-info" id="twenty-count-label">残り質問可能数</span>
+            <span class="badge badge-info" id="twenty-count-label" data-furigana-ui="残り質問可能数">残り質問可能数</span>
             <div id="twenty-count-number" class="remaining-count ${state.remaining <= 5 ? 'text-danger' : 'text-primary'} font-black font-mono">
               ${state.remaining} / 20
             </div>
@@ -5565,9 +5582,9 @@ const GameTools = {
           ${topicList.length > 0 ? `
             <div class="secret-topic-drawer my-3 p-3 bg-light border rounded">
               <div class="flex gap-2 justify-center flex-wrap">
-                <button class="btn btn-sm btn-outline" id="btn-draw-secret">${state.secretTopic || state.logs.length ? "別のお題で新しい局を始める" : "出題者用：お題を引く"}</button>
+                <button class="btn btn-sm btn-outline" id="btn-draw-secret" data-furigana-choices="別のお題で新しい局を始める|出題者用：お題を引く">${state.secretTopic || state.logs.length ? "別のお題で新しい局を始める" : "出題者用：お題を引く"}</button>
                 ${state.secretTopic ? `
-                  <button class="btn btn-sm btn-secondary" id="btn-toggle-secret" ${awaitingGuess ? "disabled" : ""}>
+                  <button class="btn btn-sm btn-secondary" id="btn-toggle-secret" data-furigana-choices="お題を隠す|お題を見る" ${awaitingGuess ? "disabled" : ""}>
                     ${state.showSecret ? 'お題を隠す' : 'お題を見る'}
                   </button>
                 ` : ''}
@@ -5583,27 +5600,27 @@ const GameTools = {
           ${finishCard}
 
           ${!state.outcome ? `<div class="setting-group text-left">
-            <label for="input-twenty-question">質問メモ（任意）</label>
+            <label for="input-twenty-question" data-furigana-ui="質問メモ（任意）">質問メモ（任意）</label>
             <input type="text" id="input-twenty-question" ${awaitingGuess ? "disabled" : ""} maxlength="120" value="${escapeHTML(state.questionDraft)}">
           </div>` : ""}
           <div class="flex gap-2 justify-center my-3">
             <button class="btn btn-success flex-1" id="btn-log-yes" aria-label="はい (YES)" ${state.remaining === 0 || state.outcome ? "disabled" : ""}>はい</button>
             <button class="btn btn-danger flex-1" id="btn-log-no" aria-label="いいえ (NO)" ${state.remaining === 0 || state.outcome ? "disabled" : ""}>いいえ</button>
-            <button class="btn btn-outline flex-1" id="btn-log-irrelevant" ${state.remaining === 0 || state.outcome ? "disabled" : ""}>関係ない</button>
+            <button class="btn btn-outline flex-1" id="btn-log-irrelevant" ${state.remaining === 0 || state.outcome ? "disabled" : ""} data-furigana-ui="関係ない">関係ない</button>
           </div>
 
           ${!state.outcome ? `
             <div class="flex gap-2 my-2" id="twenty-verdict" role="group" tabindex="-1" aria-labelledby="twenty-count-label twenty-count-number">
-              <button class="btn btn-primary btn-sm flex-1" id="btn-twenty-solved">正解した！</button>
-              <button class="btn btn-outline btn-sm flex-1" id="btn-twenty-giveup">答えを見て終了</button>
+              <button class="btn btn-primary btn-sm flex-1" id="btn-twenty-solved" data-furigana-ui="正解した！">正解した！</button>
+              <button class="btn btn-outline btn-sm flex-1" id="btn-twenty-giveup" data-furigana-ui="答えを見て終了">答えを見て終了</button>
             </div>
           ` : ''}
 
           <div class="history-list mt-4">
-            <h4 class="text-sm font-bold text-muted">回答履歴:</h4>
+            <h4 class="text-sm font-bold text-muted" data-furigana-ui="回答履歴:">回答履歴:</h4>
             ${state.logs.map((l, i) => `
               <div class="log-item">
-                Q${i + 1}: ${l.question ? escapeHTML(l.question) + " — " : ""}${l.type === 'YES' ? '<span class="text-success font-bold">YES</span>' : l.type === 'NO' ? '<span class="text-danger font-bold">NO</span>' : '<span class="text-muted">関係なし</span>'}
+                Q${i + 1}: ${l.question ? escapeHTML(l.question) + " — " : ""}${l.type === 'YES' ? '<span class="text-success font-bold">YES</span>' : l.type === 'NO' ? '<span class="text-danger font-bold">NO</span>' : '<span class="text-muted" data-furigana-ui="関係なし">関係なし</span>'}
               </div>
             `).reverse().join('')}
           </div>
@@ -5634,6 +5651,7 @@ const GameTools = {
             const ok = typeof GameResult !== "undefined" && typeof GameResult.confirmAction === "function"
               ? await GameResult.confirmAction({
                   title: "新しいお題に切り替えますか？",
+                  furigana: { title: true, message: true, confirm: true, cancel: true },
                   message: "現在の回答履歴をリセットして、新しいお題を引きます。",
                   confirmLabel: "切り替える",
                   cancelLabel: "続ける"
@@ -5776,7 +5794,7 @@ const GameTools = {
           state.timerRunning = false;
           if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
           else Sound.playWrong();
-          Toast.warning("30秒経過。そろそろニュースを繋げましょう");
+          Toast.warning("30秒経過。そろそろニュースを繋げましょう", { furigana: "fixed" });
         }
         updateTimerDisplay();
       }, 1000);
@@ -5804,6 +5822,7 @@ const GameTools = {
       const isGood = state.turnType === "good";
       const finishedCard = state.finished && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
+            furigana: { eyebrow: "fixed", title: "story-title", metrics: "fixed", metricValues: { "繋いだターン": "story-count" } },
             tone: "win",
             eyebrow: "お話完成",
             title: `第${state.storyCount}話で物語が完結しました`,
@@ -5811,44 +5830,44 @@ const GameTools = {
             metrics: [
               { label: "繋いだターン", value: `${state.storyCount}話` }
             ],
-            actionsHtml: `<button class="btn btn-primary btn-block" id="btn-goodbad-new">新しい導入で始める</button>`
+            actionsHtml: `<button class="btn btn-primary btn-block" id="btn-goodbad-new" data-furigana-ui="新しい導入で始める">新しい導入で始める</button>`
           })
         : "";
 
       container.innerHTML = `
         <div class="tool-card text-center">
           <div class="flex justify-between items-center mb-1">
-            <h3 class="tool-title" style="margin:0;">良いニュースと悪いニュース</h3>
-            <span class="badge badge-info text-xs">第${state.storyCount}話</span>
+            <h3 class="tool-title" style="margin:0;" data-furigana-ui="良いニュースと悪いニュース">良いニュースと悪いニュース</h3>
+            <span class="badge badge-info text-xs" data-furigana-pattern="story-number">第${state.storyCount}話</span>
           </div>
 
           <div class="topic-box my-3">
-            <span class="topic-tag">お話のはじまり</span>
+            <span class="topic-tag" data-furigana-ui="お話のはじまり">お話のはじまり</span>
             <div class="topic-text font-bold">${escapeHTML(state.current)}</div>
-            <button class="btn btn-sm btn-outline mt-2" id="btn-next-situation">お題を変える</button>
+            <button class="btn btn-sm btn-outline mt-2" id="btn-next-situation" data-furigana-ui="お題を変える">お題を変える</button>
           </div>
 
           ${state.finished ? finishedCard : `
             <div class="p-3 my-3 rounded" style="background: ${isGood ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)'}; border: 2px solid ${isGood ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'};">
-              <div class="text-xs font-bold ${isGood ? 'text-success' : 'text-danger'} mb-1">
+              <div class="text-xs font-bold ${isGood ? 'text-success' : 'text-danger'} mb-1" data-furigana-choices="良いことを話す番|悪いことを話す番">
                 ${isGood ? '良いことを話す番' : '悪いことを話す番'}
               </div>
-              <div class="font-black text-xl ${isGood ? 'text-success' : 'text-danger'} animate-scale">
+              <div class="font-black text-xl ${isGood ? 'text-success' : 'text-danger'} animate-scale" data-furigana-choices="「良いニュースは、〇〇です！」|「しかし悪いニュースは、〇〇です！」">
                 ${isGood ? '「良いニュースは、〇〇です！」' : '「しかし悪いニュースは、〇〇です！」'}
               </div>
               <div class="mt-2 flex justify-between items-center px-2">
-                <span class="text-xs text-muted">考える時間</span>
-                <span id="goodbad-timer" class="font-mono font-bold text-sm text-sub">${state.timerSec}秒</span>
+                <span class="text-xs text-muted" data-furigana-ui="考える時間">考える時間</span>
+                <span id="goodbad-timer" data-furigana-pattern="seconds" class="font-mono font-bold text-sm text-sub">${state.timerSec}秒</span>
               </div>
             </div>
 
             <div class="flex flex-col gap-2 mt-3">
-              <button class="btn btn-primary btn-block btn-lg py-3 font-bold" id="btn-next-turn">
+              <button class="btn btn-primary btn-block btn-lg py-3 font-bold" id="btn-next-turn" data-furigana-choices="語り終わった・交代（悪いニュースへ）|語り終わった・交代（良いニュースへ）">
                 語り終わった・交代（${isGood ? '悪いニュースへ' : '良いニュースへ'}）
               </button>
               <div class="flex gap-2">
-                <button class="btn btn-outline flex-1 btn-sm" id="btn-start-timer">30秒タイマー</button>
-                <button class="btn btn-success flex-1 btn-sm" id="btn-story-finish">物語を締めくくる</button>
+                <button class="btn btn-outline flex-1 btn-sm" id="btn-start-timer" data-furigana-ui="30秒タイマー">30秒タイマー</button>
+                <button class="btn btn-success flex-1 btn-sm" id="btn-story-finish" data-furigana-ui="物語を締めくくる">物語を締めくくる</button>
               </div>
             </div>
           `}
@@ -5931,6 +5950,7 @@ const GameTools = {
     function update(keyboardFocusSelector = "") {
       const finishCard = state.finished && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
+            furigana: { eyebrow: "fixed", title: "count-reached", subtitle: "count-lost", metrics: "fixed" },
             tone: "danger",
             eyebrow: "ゲーム終了",
             title: `${state.target} に到達しました`,
@@ -5940,7 +5960,7 @@ const GameTools = {
               { label: "経過ターン", value: `${state.turns}ターン` }
             ],
             actionsHtml: `
-              <button class="btn btn-primary flex-1" id="btn-count30-retry">もう一度遊ぶ</button>
+              <button class="btn btn-primary flex-1" id="btn-count30-retry" data-furigana-ui="もう一度遊ぶ">もう一度遊ぶ</button>
               <button class="btn btn-outline flex-1" id="btn-count30-batsu">ソフトミッション</button>
             `
           })
@@ -5948,7 +5968,7 @@ const GameTools = {
 
       container.innerHTML = `
         <div class="tool-card text-center">
-          <h3 class="tool-title">30言ったら負け（21ゲーム）</h3>
+          <h3 class="tool-title" data-furigana-ui="30言ったら負け（21ゲーム）">30言ったら負け（21ゲーム）</h3>
 
           <div class="btn-toggle-group my-3">
             <button class="btn-toggle ${state.target === 21 ? 'active' : ''}" data-target="21">21ゲーム</button>
@@ -5956,18 +5976,18 @@ const GameTools = {
           </div>
 
           <div class="count-display-box my-4">
-            <span class="badge badge-warning">現在のカウント</span>
+            <span class="badge badge-warning" data-furigana-ui="現在のカウント">現在のカウント</span>
             <div class="current-number font-black font-mono ${state.current >= state.target - 3 ? 'text-danger' : 'text-primary'}">
               ${state.current} / ${state.target}
             </div>
-            <small class="text-muted">${state.target} を言わされたプレイヤーが敗北です</small>
+            <small class="text-muted" data-furigana-pattern="count-warning">${state.target} を言わされたプレイヤーが敗北です</small>
           </div>
 
           ${state.finished ? finishCard : `
             <div class="flex gap-2 justify-center my-3">
               ${[1, 2, 3].map(add => `<button class="btn btn-primary btn-lg flex-1 font-mono" data-add="${add}" aria-label="${add}進める" ${state.current + add > state.target ? "disabled" : ""}>+${add}</button>`).join("")}
             </div>
-            <button class="btn btn-outline btn-block mt-3" id="btn-reset-count30">ゲームやり直し</button>
+            <button class="btn btn-outline btn-block mt-3" id="btn-reset-count30" data-furigana-ui="ゲームやり直し">ゲームやり直し</button>
           `}
         </div>
       `;
@@ -6143,6 +6163,7 @@ const GameTools = {
         : "";
       const foulCard = state.foulMessage && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
+            furigana: { eyebrow: "fixed", title: "fixed", subtitle: state.foulMessage === "言葉が出ない・重複でアウトになりました" ? "fixed" : /^制限時間（\d{1,6}秒）オーバーでアウト$/u.test(state.foulMessage) ? "word-chain-timeout" : null, metrics: "fixed", metricValues: { "記録した言葉": "count-words" } },
             id: "word-chain-result",
             tone: "danger",
             compact: true,
@@ -6154,7 +6175,7 @@ const GameTools = {
               { label: "記録した言葉", value: `${state.words.length}語` }
             ],
             actionsHtml: `
-              <button class="btn btn-primary btn-sm flex-1" id="btn-chain-next-round">次のラウンドへ</button>
+              <button class="btn btn-primary btn-sm flex-1" id="btn-chain-next-round" data-furigana-ui="次のラウンドへ">次のラウンドへ</button>
               <button class="btn btn-outline btn-sm flex-1" id="btn-chain-foul-batsu">ソフトミッション</button>
             `
           })
@@ -6162,48 +6183,48 @@ const GameTools = {
 
       container.innerHTML = `
         <div class="tool-card text-center">
-          <h3 class="tool-title">縛りしりとり（スピードタイマー）</h3>
+          <h3 class="tool-title" data-furigana-ui="縛りしりとり（スピードタイマー）">縛りしりとり（スピードタイマー）</h3>
 
           <div class="topic-box my-3">
-            <span class="topic-tag">発動中の縛りルール</span>
+            <span class="topic-tag" data-furigana-ui="発動中の縛りルール">発動中の縛りルール</span>
             <div class="topic-text font-black text-xl text-danger my-1">${escapeHTML(state.currentRule)}</div>
-            <button class="btn btn-sm btn-outline mt-1" id="btn-next-rule">ルールを変える</button>
+            <button class="btn btn-sm btn-outline mt-1" id="btn-next-rule" data-furigana-ui="ルールを変える">ルールを変える</button>
           </div>
 
           <details class="tool-optional-settings" id="chain-word-details" ${logOpen ? "open" : ""}>
-            <summary>使った言葉を記録（重複・しりとりチェック）</summary>
+            <summary data-furigana-ui="使った言葉を記録（重複・しりとりチェック）">使った言葉を記録（重複・しりとりチェック）</summary>
             <form id="chain-word-form">
-              <label for="chain-word">今の言葉${lastNextKana ? `（次は「${escapeHTML(lastNextKana)}」から）` : ""}</label>
+              <label for="chain-word"><span data-furigana-ui="今の言葉">今の言葉</span>${lastNextKana ? `（次は「${escapeHTML(lastNextKana)}」から）` : ""}</label>
               <input id="chain-word" maxlength="100" required placeholder="ひらがな・カタカナで入力">
-              <button class="btn btn-sm btn-outline">記録</button>
+              <button class="btn btn-sm btn-outline" data-furigana-ui="記録">記録</button>
             </form>
             <p id="chain-word-list" aria-live="polite">${escapeHTML(state.words.join(" → "))}</p>
-            <button class="btn btn-sm btn-outline" id="chain-undo" ${state.words.length ? "" : "disabled"}>直前の言葉を取り消す</button>
-            <button class="btn btn-sm btn-outline" id="chain-clear">履歴を消す</button>
+            <button class="btn btn-sm btn-outline" id="chain-undo" ${state.words.length ? "" : "disabled"} data-furigana-ui="直前の言葉を取り消す">直前の言葉を取り消す</button>
+            <button class="btn btn-sm btn-outline" id="chain-clear" data-furigana-ui="履歴を消す">履歴を消す</button>
           </details>
           <div class="setting-group my-2">
-            <label class="setting-label text-xs">制限時間</label>
+            <label class="setting-label text-xs" data-furigana-ui="制限時間">制限時間</label>
             <div class="btn-toggle-group">
-              <button class="btn-toggle ${state.timerMax === 3 ? 'active' : ''}" data-timer-sec="3">3秒</button>
-              <button class="btn-toggle ${state.timerMax === 5 ? 'active' : ''}" data-timer-sec="5">5秒</button>
-              <button class="btn-toggle ${state.timerMax === 10 ? 'active' : ''}" data-timer-sec="10">10秒</button>
+              <button class="btn-toggle ${state.timerMax === 3 ? 'active' : ''}" data-timer-sec="3" data-furigana-ui="3秒">3秒</button>
+              <button class="btn-toggle ${state.timerMax === 5 ? 'active' : ''}" data-timer-sec="5" data-furigana-ui="5秒">5秒</button>
+              <button class="btn-toggle ${state.timerMax === 10 ? 'active' : ''}" data-timer-sec="10" data-furigana-ui="10秒">10秒</button>
             </div>
           </div>
 
           ${foulCard}
 
           <div class="p-4 my-3 border rounded text-center two-choice-panel">
-            <div id="word-chain-timer" class="font-black font-mono text-4xl text-primary my-2">${state.timerSec}秒</div>
-            <button class="btn ${state.timerRunning ? 'btn-warning pulse-scale' : 'btn-primary'} btn-block btn-lg font-black py-4 mt-2" id="btn-timer-toggle">
+            <div id="word-chain-timer" data-furigana-pattern="seconds" class="font-black font-mono text-4xl text-primary my-2">${state.timerSec}秒</div>
+            <button class="btn ${state.timerRunning ? 'btn-warning pulse-scale' : 'btn-primary'} btn-block btn-lg font-black py-4 mt-2" id="btn-timer-toggle" data-furigana-choices="次の人へ（タイマーリセット）">
               ${state.timerRunning ? '次の人へ（タイマーリセット）' : 'タイマースタート'}
             </button>
-            <button class="btn btn-outline btn-sm btn-block mt-2 ${state.timerRunning ? '' : 'hidden'}" id="btn-timer-stop">
+            <button class="btn btn-outline btn-sm btn-block mt-2 ${state.timerRunning ? '' : 'hidden'}" id="btn-timer-stop" data-furigana-choices="タイマーを止める">
               タイマーを止める
             </button>
           </div>
 
           <div class="flex gap-2 mt-3">
-            <button class="btn btn-danger flex-1 font-bold" id="btn-chain-foul">アウト判定</button>
+            <button class="btn btn-danger flex-1 font-bold" id="btn-chain-foul" data-furigana-ui="アウト判定">アウト判定</button>
             <button class="btn btn-secondary flex-1 font-bold" id="btn-chain-batsu">ソフトミッション</button>
           </div>
         </div>
@@ -6259,7 +6280,9 @@ const GameTools = {
           : { ok: !state.words.some(used => toHiragana(used) === toHiragana(word)), reason: "duplicate", message: "もう使った言葉です" };
         if (!check.ok) {
           Sound.playWrong();
-          Toast.warning(check.message);
+          const fixedWarning = (check.reason === "duplicate" || check.reason === "ends_with_n") &&
+            ["もう使った言葉です（重複アウト）", "「ん」で終わる言葉です（アウト）", "もう使った言葉です"].includes(check.message);
+          Toast.warning(check.message, fixedWarning ? { furigana: "fixed" } : undefined);
           if (check.reason === "ends_with_n" || check.reason === "duplicate") {
             stopTimer();
             state.resultRevision++;
@@ -6348,11 +6371,11 @@ const GameTools = {
     function update(keyboardFocusSelector = "") {
       container.innerHTML = `
         <div class="tool-card">
-          <p class="text-sm text-muted text-center mb-3">本当の出来事2つと、嘘の出来事1つを入力してシャッフルします。</p>
+          <p class="text-sm text-muted text-center mb-3" data-furigana-ui="本当の出来事2つと、嘘の出来事1つを入力してシャッフルします。">本当の出来事2つと、嘘の出来事1つを入力してシャッフルします。</p>
 
           ${promptList.length > 0 ? `
             <div class="mb-3 text-center">
-              <button class="btn btn-sm btn-outline" id="btn-suggest-prompt">ネタのヒントを引く</button>
+              <button class="btn btn-sm btn-outline" id="btn-suggest-prompt" data-furigana-ui="ネタのヒントを引く">ネタのヒントを引く</button>
               ${state.suggestedPrompt ? `
                 <div class="mt-2 text-xs font-bold text-primary animate-fade-in p-2 bg-light rounded border">
                   テーマ例: ${escapeHTML(extractTopicText(state.suggestedPrompt))}
@@ -6367,7 +6390,7 @@ const GameTools = {
             <input type="text" class="input-player-name mb-2" required id="input-ep3" placeholder="嘘のエピソード（1つ）" value="${escapeHTML(state.ep3)}">
           </div>
 
-          <button class="btn btn-primary btn-block btn-lg" id="btn-shuffle-truths">
+          <button class="btn btn-primary btn-block btn-lg" id="btn-shuffle-truths" data-furigana-choices="シャッフルしてお披露目">
             シャッフルしてお披露目
           </button>
         </div>
@@ -6395,7 +6418,7 @@ const GameTools = {
         if (missing >= 0) {
           const field = container.querySelector(`#input-ep${missing + 1}`);
           field.focus();
-          Toast.warning("本当の話を2つ、嘘の話を1つ入力してください");
+          Toast.warning("本当の話を2つ、嘘の話を1つ入力してください", { furigana: "fixed" });
           return;
         }
         const arr = [
@@ -6424,6 +6447,7 @@ const GameTools = {
         const lieIdx = items.findIndex(item => item.isLie);
         const resultSlotHtml = revealedAll && typeof GameResult !== "undefined"
           ? GameResult.renderResultCard({
+              furigana: { eyebrow: "fixed", title: "lie-title", metrics: "lie-metric" },
               tone: guessedRight === true ? "win" : guessedRight === false ? "wolf" : "neutral",
               compact: true,
               eyebrow: "結果発表",
@@ -6441,8 +6465,8 @@ const GameTools = {
 
         container.innerHTML = `
           <div class="tool-card text-center">
-            <h3 class="tool-title">どれが嘘？</h3>
-            <p class="text-sm text-muted">質問しながら怪しい番号に投票し、最後に正解をオープンしましょう。</p>
+            <h3 class="tool-title" data-furigana-ui="どれが嘘？">どれが嘘？</h3>
+            <p class="text-sm text-muted" data-furigana-ui="質問しながら怪しい番号に投票し、最後に正解をオープンしましょう。">質問しながら怪しい番号に投票し、最後に正解をオープンしましょう。</p>
 
             ${resultSlotHtml ? `<div id="two-truths-result-slot" class="my-3">${resultSlotHtml}</div>` : '<div id="two-truths-result-slot"></div>'}
 
@@ -6453,9 +6477,9 @@ const GameTools = {
                   ${!revealedAll ? `
                     <div class="flex gap-2 justify-center items-center mt-2 flex-wrap">
                       <button class="btn btn-xs btn-outline btn-vote-minus" data-idx="${idx}" ${item.votes === 0 ? "disabled" : ""}>-</button>
-                      <span class="text-xs font-bold">投票数: ${item.votes}票</span>
-                      <button class="btn btn-xs btn-secondary btn-vote-plus" data-idx="${idx}">怪しい (+1)</button>
-                      ${!item.opened ? `<button class="btn btn-xs btn-outline btn-check-lie" data-idx="${idx}">答えを見る</button>` : ''}
+                      <span class="text-xs font-bold" data-furigana-pattern="vote-count-label">投票数: ${item.votes}票</span>
+                      <button class="btn btn-xs btn-secondary btn-vote-plus" data-idx="${idx}" data-furigana-ui="怪しい (+1)">怪しい (+1)</button>
+                      ${!item.opened ? `<button class="btn btn-xs btn-outline btn-check-lie" data-idx="${idx}" data-furigana-ui="答えを見る">答えを見る</button>` : ''}
                     </div>
                   ` : ''}
                   ${item.opened ? `
@@ -6468,12 +6492,12 @@ const GameTools = {
             </div>
 
             ${!revealedAll ? `
-              <button class="btn btn-primary btn-block btn-lg mb-2" id="btn-reveal-all-truths">
+              <button class="btn btn-primary btn-block btn-lg mb-2" id="btn-reveal-all-truths" data-furigana-choices="投票終了・正解を発表する">
                 投票終了・正解を発表する
               </button>
             ` : ''}
 
-            <button class="btn btn-outline btn-block" id="btn-restart-truths">次の人の話を入力</button>
+            <button class="btn btn-outline btn-block" id="btn-restart-truths" data-furigana-ui="次の人の話を入力">次の人の話を入力</button>
           </div>
         `;
 

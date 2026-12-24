@@ -285,13 +285,23 @@
     const titleIdAttr = options.titleId ? ` id="${esc(options.titleId)}"` : "";
     const compactClass = options.compact ? " result-stage-compact" : "";
     const extraClass = options.className ? ` ${esc(options.className)}` : "";
+    const furigana = options.furigana || {};
+    const rubyAttr = (kind, value) => {
+      if (typeof kind !== "string" || !kind) return "";
+      const exact = kind === "fixed" || kind.startsWith("fixed:");
+      const pattern = kind.startsWith("fixed:") ? kind.slice(6) : kind === "fixed" ? "" : kind;
+      return (exact ? ' data-furigana-ui="' + esc(value) + '"' : "") +
+        (pattern ? ' data-furigana-pattern="' + esc(pattern) + '"' : "");
+    };
+    const metricKind = label => furigana.metricValues && Object.prototype.hasOwnProperty.call(furigana.metricValues, label)
+      ? furigana.metricValues[label] : "";
 
     const metricsHtml = metrics.length > 0
       ? `<div class="result-metrics" style="--metric-cols:${Math.min(3, metrics.length)}">
           ${metrics.map((m) => `
             <div class="result-metric-cell">
-              <span class="result-metric-label">${esc(m.label)}</span>
-              <strong class="result-metric-value">${esc(m.value)}</strong>
+              <span class="result-metric-label"${rubyAttr(furigana.metrics, m.label)}>${esc(m.label)}</span>
+              <strong class="result-metric-value"${rubyAttr(metricKind(m.label), m.value)}>${esc(m.value)}</strong>
             </div>
           `).join("")}
         </div>`
@@ -302,9 +312,9 @@
         <div class="result-stage-head">
           <div class="result-crest" aria-hidden="true">${renderCrestSvg(tone)}</div>
           <div class="result-stage-copy">
-            ${eyebrow ? `<span class="result-eyebrow">${esc(eyebrow)}</span>` : ""}
-            <h4 class="result-headline"${titleIdAttr}>${esc(title)}</h4>
-            ${subtitle ? `<p class="result-subline">${esc(subtitle)}</p>` : ""}
+            ${eyebrow ? `<span class="result-eyebrow"${rubyAttr(furigana.eyebrow, eyebrow)}>${esc(eyebrow)}</span>` : ""}
+            <h4 class="result-headline"${titleIdAttr}${rubyAttr(furigana.title, title)}>${esc(title)}</h4>
+            ${subtitle ? `<p class="result-subline"${rubyAttr(furigana.subtitle, subtitle)}>${esc(subtitle)}</p>` : ""}
           </div>
         </div>
         ${metricsHtml}
@@ -514,6 +524,13 @@
           </div>
         </div>
       `;
+
+      // Only explicitly fixed fields are annotated; never infer from role/user data.
+      const reading = options.furigana;
+      if (reading?.title) root.AsobiFurigana?.markFixedLabel(backdrop.querySelector("#asobi-confirm-title"), title);
+      if (reading?.message) root.AsobiFurigana?.markFixedLabel(backdrop.querySelector(".modal-body p"), message);
+      if (reading?.confirm) root.AsobiFurigana?.markFixedLabel(backdrop.querySelector('[data-confirm-choice="ok"]'), confirmLabel);
+      if (reading?.cancel) root.AsobiFurigana?.markFixedLabel(backdrop.querySelector('[data-confirm-choice="cancel"]'), cancelLabel);
 
       let settled = false;
       const close = (result) => {

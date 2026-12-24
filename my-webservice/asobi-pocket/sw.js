@@ -1,4 +1,4 @@
-const CACHE_NAME = "asobi-pocket-20261224-content-seo-v84";
+const CACHE_NAME = "asobi-pocket-20261224-furigana-v85";
 
 // 起動に必要な資産を一括で保存し、欠けた版を有効化しない。
 const CORE_ASSETS = [
@@ -7,12 +7,14 @@ const CORE_ASSETS = [
   "./terms.html",
   "./privacy.html",
   "./style.css",
-  "./style.css?v=20261216-game-fixes",
+  "./style.css?v=20261224-furigana",
   "./evolution.css?v=20261203-game-nav",
   "./js/evolution.js",
   "./assets/pocket-mark.svg",
   "./manifest.json",
   "./data/games.js",
+  "./data/furigana.js",
+  "./js/furigana.js",
   "./data/article-topics.js",
   "./js/audio.js",
   "./js/confetti.js",
