@@ -1,0 +1,27 @@
+import {test,expect} from '@playwright/test';
+test('ピンポンパンの前回結果は次の手動合図で消える',async({page,baseURL})=>{
+ const origin=new URL(baseURL).origin;await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+ await page.goto('./?asobi_test=1#game/ping-pong-pang');
+ const t=page.locator('#tool-mount-point');
+ await t.locator('#pingpong-options > summary').click();
+ for(let i=0;i<6;i++)await t.locator('#btn-pingpong-next').click();
+ await expect(t.locator('.pingpong-combo')).toHaveText('コンボ: 6 回');
+ await t.locator('#btn-pingpong-reset').click();
+ await expect(t.locator('#btn-pingpong-retry')).toBeVisible();
+ await expect(t.locator('#btn-pingpong-next')).toBeVisible();
+ await t.locator('#btn-pingpong-next').click();
+ await expect(t.locator('.pingpong-word')).toHaveText('ポン');
+ await expect(t.locator('.pingpong-combo')).toHaveText('コンボ: 1 回');
+ await expect(t.locator('#btn-pingpong-retry')).toHaveCount(0);
+ await expect(t).not.toContainText('6回コンボでストップ');
+ await expect(t).toContainText('これまでの最高記録: 6回コンボ');
+ await expect(t.locator('#btn-pingpong-next')).toBeVisible();
+ await t.locator('#btn-pingpong-reset').click();await t.locator('#btn-pingpong-retry').click();
+ await t.locator('#btn-toggle-accel').click();
+ const now=new Date('2026-12-23T00:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+60000));
+ await t.locator('#btn-pingpong-auto').dispatchEvent('click');await page.clock.runFor(600);await expect(t.locator('.pingpong-word')).toHaveText('ピン');
+ await page.clock.runFor(1200);await expect(t.locator('.pingpong-word')).toHaveText('パン（誰かを指名）');
+ await expect(t.locator('#pingpong-bpm-val')).toHaveText('100');
+ await t.locator('#btn-pingpong-auto').dispatchEvent('click');await page.clock.runFor(1800);await expect(t.locator('.pingpong-combo')).toHaveText('コンボ: 3 回');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
