@@ -5127,6 +5127,16 @@ const GameTools = {
 
     resetGame();
 
+    const keyboardActivated = event => event?.detail === 0 && document.activeElement === event.currentTarget;
+    const preventRepeat = event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
+    const focusKeyboard = selector => {
+      const next = container.querySelector(selector);
+      if (!next) return;
+      next.focus({ preventScroll: true });
+      const rect = next.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    };
+
     function update() {
       const wonMarkup = state.isWon
         ? (typeof GameResult !== "undefined"
@@ -5179,23 +5189,38 @@ const GameTools = {
       `;
 
       container.querySelectorAll("[data-range]").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("keydown", preventRepeat);
+        btn.addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           const maxRange = parseInt(btn.dataset.range, 10);
           if (maxRange === state.maxRange) return;
           Sound.playClick();
           state.maxRange = maxRange;
           resetGame();
           update();
+          if (keyboardFocus) focusKeyboard('[data-range="' + maxRange + '"]');
         });
       });
 
-      container.querySelector("#highlow-form")?.addEventListener("submit", (event) => {
+      const form = container.querySelector("#highlow-form");
+      let keyboardSubmit = false;
+      form?.addEventListener("pointerdown", () => { keyboardSubmit = false; });
+      form?.addEventListener("keydown", event => {
+        const triggersSubmit = event.key === "Enter" || (event.key === " " && event.target.id === "btn-highlow-submit");
+        if (!triggersSubmit) return;
+        if (event.repeat) { event.preventDefault(); return; }
+        keyboardSubmit = true;
+      });
+      form?.addEventListener("submit", event => {
         event.preventDefault();
-        doGuess();
+        const keyboardFocus = keyboardSubmit;
+        keyboardSubmit = false;
+        doGuess(keyboardFocus);
       });
 
       const restartBtn = container.querySelector("#btn-highlow-restart");
       if (restartBtn) {
+        restartBtn.addEventListener("keydown", preventRepeat);
         restartBtn.addEventListener("click", () => {
           Sound.playClick();
           resetGame();
@@ -5205,7 +5230,7 @@ const GameTools = {
       }
     }
 
-    function doGuess() {
+    function doGuess(keyboardFocus = false) {
       const inp = container.querySelector("#input-highlow-guess");
       const val = inp.valueAsNumber;
       if (!Number.isInteger(val) || val < state.min || val > state.max) return;
@@ -5231,6 +5256,8 @@ const GameTools = {
       update();
       if (!state.isWon) {
         container.querySelector("#input-highlow-guess")?.focus();
+      } else if (keyboardFocus) {
+        focusKeyboard("#btn-highlow-restart");
       }
     }
 
