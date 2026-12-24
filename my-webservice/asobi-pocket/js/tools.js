@@ -4632,7 +4632,7 @@ const GameTools = {
     let parent = 0;
     let started = false;
 
-    function render() {
+    function render(keyboardFocusSelector = "") {
       const available = hands.map((n, i) => n > 0 ? i : -1).filter(i => i >= 0);
       const max = hands.reduce((a, b) => a + b, 0);
       const finished = available.length <= 1;
@@ -4689,7 +4689,8 @@ const GameTools = {
         container.querySelector("#standup-call-range").textContent = `「いっせーのーで、0〜${total}」から予想してコール`;
         container.querySelector("#standup-player-status").textContent = hands.map((n, i) => `P${i + 1}：${n}本`).join(" ／ ");
       };
-      function next(hit) {
+      function next(hit, event) {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         started = true;
         if (hit) hands[parent]--;
         const remainingPlayers = hands.filter(n => n > 0).length;
@@ -4702,27 +4703,43 @@ const GameTools = {
           else Sound.playSelect();
         }
         window.StampRally?.markPlayed("stand-up-game");
-        render();
+        const focusSelector = remainingPlayers <= 1 ? "#stand-restart" : (hit ? "#stand-hit" : "#btn-next-parent");
+        render(keyboardFocus ? focusSelector : "");
       }
-      container.querySelector("#stand-hit")?.addEventListener("click", () => next(true));
-      container.querySelector("#btn-next-parent")?.addEventListener("click", () => next(false));
-      container.querySelector("#btn-random-parent")?.addEventListener("click", () => {
+      container.querySelector("#stand-hit")?.addEventListener("click", event => next(true, event));
+      container.querySelector("#btn-next-parent")?.addEventListener("click", event => next(false, event));
+      container.querySelector("#btn-random-parent")?.addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         const remaining = hands.map((n, i) => n > 0 ? i : -1).filter(i => i >= 0);
         parent = remaining[Math.floor(Math.random() * remaining.length)];
         Sound.playSelect();
-        render();
+        render(keyboardFocus ? "#btn-random-parent" : "");
       });
-      container.querySelector("#stand-restart")?.addEventListener("click", () => {
+      container.querySelector("#stand-restart")?.addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         Sound.playClick();
         hands.fill(2);
         parent = 0;
         started = false;
-        render();
+        render(keyboardFocus ? "#range-standup-players" : "");
       });
       container.querySelector("#stand-batsu")?.addEventListener("click", () => {
         Sound.playSelect();
         if (typeof window.openBatsuModal === "function") window.openBatsuModal();
       });
+      container.querySelectorAll("#stand-hit, #btn-next-parent, #btn-random-parent, #stand-restart").forEach(btn => {
+        btn.addEventListener("keydown", event => {
+          if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+        });
+      });
+      if (keyboardFocusSelector) {
+        const next = container.querySelector(keyboardFocusSelector);
+        if (next) {
+          next.focus({ preventScroll: true });
+          const rect = next.getBoundingClientRect();
+          if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        }
+      }
     }
     render();
   },
