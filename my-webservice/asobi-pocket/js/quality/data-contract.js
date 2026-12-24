@@ -379,6 +379,10 @@
         });
 
         container.querySelector("#btn-batsu-done").addEventListener("click", () => {
+          if (spinInterval) {
+            clearSpin();
+            render();
+          }
           markStarted();
           if (typeof Sound !== "undefined") Sound.playFanfare();
           if (typeof Confetti !== "undefined") Confetti.burst(46);
