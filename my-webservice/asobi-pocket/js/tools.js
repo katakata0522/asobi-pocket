@@ -5514,8 +5514,10 @@ const GameTools = {
 
       container.querySelectorAll("[data-target]").forEach(btn => {
         btn.addEventListener("click", () => {
+          const nextTarget = parseInt(btn.dataset.target, 10);
+          if (!state.finished && state.current > 0 && nextTarget === state.target) return;
           Sound.playClick();
-          resetCount(parseInt(btn.dataset.target, 10));
+          resetCount(nextTarget);
         });
       });
 
