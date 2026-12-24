@@ -2503,11 +2503,39 @@ const GameTools = {
       choiceState.countdown = -1;
     }
 
-    function startChoiceCountdown() {
+    function focusIdentity(el) {
+      if (!el || !container.contains?.(el)) return null;
+      if (el.id && ["btn-spin-gacha", "btn-vote-a", "btn-vote-b", "btn-choice-countdown", "btn-choice-next"].includes(el.id)) return {id: el.id};
+      if (el.dataset?.talkmode) return {mode: el.dataset.talkmode};
+      if (el.dataset?.cat) return {category: el.dataset.cat};
+      return null;
+    }
+    function keyboardFocus(event) {
+      return event?.detail === 0 && typeof document !== "undefined" && document.activeElement === event.currentTarget
+        ? focusIdentity(event.currentTarget) : null;
+    }
+    function currentKeyboardFocus() {
+      if (typeof document === "undefined") return null;
+      const active = document.activeElement;
+      return active?.matches?.(":focus-visible") ? focusIdentity(active) : null;
+    }
+    function restoreFocus(identity) {
+      if (!identity) return;
+      const el = identity.id ? container.querySelector(`#${identity.id}`)
+        : identity.mode ? [...container.querySelectorAll("[data-talkmode]")].find(btn => btn.dataset.talkmode === identity.mode)
+        : [...container.querySelectorAll(".btn-filter-tag")].find(btn => btn.dataset.cat === identity.category);
+      if (!el?.focus) return;
+      el.focus({ preventScroll: true });
+      const rect = el.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }
+    const preventRepeat = event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
+
+    function startChoiceCountdown(event) {
       stopChoiceCountdown();
       choiceState.countdown = 3;
       Sound.playTick(800);
-      render();
+      render(keyboardFocus(event));
 
       const deadline = performance.now() + 3 * 800;
       function scheduleTick(delay) {
@@ -2519,7 +2547,7 @@ const GameTools = {
             if (next !== choiceState.countdown) {
               choiceState.countdown = next;
               Sound.playTick(800 + (3 - next) * 200);
-              render();
+              render(currentKeyboardFocus());
             }
             scheduleTick(Math.max(1, remaining - (next - 1) * 800));
           } else {
@@ -2531,7 +2559,7 @@ const GameTools = {
               window.StampRally.markPlayed("talk-gacha");
               window.StampRally.markPlayed("two-choices");
             }
-            render();
+            render(currentKeyboardFocus());
           }
         }, delay);
         choiceState.countdownInterval = id;
@@ -2539,7 +2567,7 @@ const GameTools = {
       scheduleTick(800);
     }
 
-    function render() {
+    function render(identity = null) {
       container.innerHTML = `
         <div class="tool-card text-center talk-gacha-card">
           <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
@@ -2606,7 +2634,8 @@ const GameTools = {
       `;
 
       container.querySelectorAll("[data-talkmode]").forEach(btn => {
-        btn.onclick = () => {
+        btn.onclick = event => {
+          const focus = keyboardFocus(event);
           Sound.playClick();
           const nextMode = btn.dataset.talkmode;
           if (nextMode !== mode && choiceState.countdownInterval !== null) {
@@ -2614,29 +2643,31 @@ const GameTools = {
             choiceState.countdown = -1;
           }
           mode = nextMode;
-          render();
+          render(focus);
         };
       });
 
       if (mode === 'gacha') {
         container.querySelectorAll(".btn-filter-tag").forEach(b => {
-          b.onclick = () => {
+          b.onclick = event => {
+            const focus = keyboardFocus(event);
             Sound.playClick();
             selectedCat = b.dataset.cat;
             currentItem = drawGachaItem(selectedCat);
-            render();
+            render(focus);
           };
         });
 
         const spinBtn = container.querySelector("#btn-spin-gacha");
         if (spinBtn) {
-          spinBtn.onclick = () => {
+          spinBtn.onclick = event => {
+            const focus = keyboardFocus(event);
             Sound.playSelect();
             currentItem = drawGachaItem(selectedCat);
             if (typeof window !== "undefined" && window.StampRally) {
               window.StampRally.markPlayed("talk-gacha");
             }
-            render();
+            render(focus);
           };
         }
       }
@@ -2647,19 +2678,24 @@ const GameTools = {
 
         const btnNextChoice = container.querySelector("#btn-choice-next");
         if (btnNextChoice) {
-          btnNextChoice.onclick = () => {
+          btnNextChoice.onclick = event => {
+            const focus = keyboardFocus(event);
             Sound.playClick();
             drawChoiceItem();
-            render();
+            render(focus);
           };
         }
 
         const btnVoteA = container.querySelector("#btn-vote-a");
-        if (btnVoteA) btnVoteA.onclick = () => { Sound.playPop(); choiceState.votesA++; render(); };
+        if (btnVoteA) btnVoteA.onclick = event => { const focus = keyboardFocus(event); Sound.playPop(); choiceState.votesA++; render(focus); };
 
         const btnVoteB = container.querySelector("#btn-vote-b");
-        if (btnVoteB) btnVoteB.onclick = () => { Sound.playPop(); choiceState.votesB++; render(); };
+        if (btnVoteB) btnVoteB.onclick = event => { const focus = keyboardFocus(event); Sound.playPop(); choiceState.votesB++; render(focus); };
       }
+      container.querySelectorAll("[data-talkmode]").forEach(btn => btn.addEventListener?.("keydown", preventRepeat));
+      if (mode === 'gacha') container.querySelectorAll(".btn-filter-tag").forEach(btn => btn.addEventListener?.("keydown", preventRepeat));
+      ["#btn-spin-gacha", "#btn-vote-a", "#btn-vote-b", "#btn-choice-countdown", "#btn-choice-next"].forEach(selector => container.querySelector(selector)?.addEventListener?.("keydown", preventRepeat));
+      restoreFocus(identity);
     }
 
     render();

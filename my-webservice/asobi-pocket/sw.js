@@ -1,4 +1,4 @@
-const CACHE_NAME = "asobi-pocket-20261224-rhythm-keyboard-v77";
+const CACHE_NAME = "asobi-pocket-20261224-talkgacha-keyboard-v78";
 
 // 起動に必要な資産を一括で保存し、欠けた版を有効化しない。
 const CORE_ASSETS = [
