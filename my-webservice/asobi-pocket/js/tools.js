@@ -578,6 +578,21 @@ const GameTools = {
       }, 400);
     }
 
+    function renderPlayerNames() {
+      return Array.from({ length: state.playerCount }, (_, i) => `
+                  <input type="text" class="input-player-name" data-idx="${i}" value="${escapeHTML(state.playerNames[i] || 'プレイヤー' + (i + 1))}" placeholder="名前 ${i + 1}">
+                `).join('');
+    }
+
+    function bindPlayerNames() {
+      container.querySelectorAll(".input-player-name").forEach(inp => {
+        inp.addEventListener("input", (e) => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          state.playerNames[idx] = e.target.value.trim() || `プレイヤー${idx + 1}`;
+        });
+      });
+    }
+
     function update() {
       stopPeek();
       if (state.step === "setup") {
@@ -607,9 +622,7 @@ const GameTools = {
             <details class="player-custom-accordion">
               <summary class="player-custom-summary">プレイヤー名を個別設定する (任意)</summary>
               <div class="player-names-grid mt-2" id="ito-player-inputs">
-                ${Array.from({ length: state.playerCount }, (_, i) => `
-                  <input type="text" class="input-player-name" data-idx="${i}" value="${escapeHTML(state.playerNames[i] || 'プレイヤー' + (i + 1))}" placeholder="名前 ${i + 1}">
-                `).join('')}
+                ${renderPlayerNames()}
               </div>
             </details>
 
@@ -652,15 +665,11 @@ const GameTools = {
             state.playerNames.push(`プレイヤー${state.playerNames.length + 1}`);
           }
           container.querySelector("#val-ito-players").textContent = `${state.playerCount}人`;
-          update();
+          container.querySelector("#ito-player-inputs").innerHTML = renderPlayerNames();
+          bindPlayerNames();
         });
 
-        container.querySelectorAll(".input-player-name").forEach(inp => {
-          inp.addEventListener("input", (e) => {
-            const idx = parseInt(e.target.dataset.idx, 10);
-            state.playerNames[idx] = e.target.value.trim() || `プレイヤー${idx + 1}`;
-          });
-        });
+        bindPlayerNames();
 
         container.querySelectorAll("[data-cards]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -3088,6 +3097,14 @@ const GameTools = {
       return { resultText, winner, delta, total };
     }
 
+    function focusKeyboardControl(selector) {
+      const next = container.querySelector(selector);
+      if (!next) return;
+      next.focus({ preventScroll: true });
+      const rect = next.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }
+
     function render() {
       const { resultText, delta, total } = computeOutcome();
       const matchOver = state.round === 3;
@@ -3178,8 +3195,9 @@ const GameTools = {
 
       const btnOpen = container.querySelector("#btn-poker-open");
       if (btnOpen) {
-        btnOpen.onclick = () => {
+        btnOpen.onclick = event => {
           if (!state.p1Action || !state.p2Action) return;
+          const keyboardFocus = event.detail === 0 && document.activeElement === btnOpen;
           const outcome = computeOutcome();
           const isFinal = state.round === 3;
           if (isFinal && outcome.total !== 0) {
@@ -3198,17 +3216,20 @@ const GameTools = {
             window.StampRally.markPlayed("indian-poker");
           }
           render();
+          if (keyboardFocus) focusKeyboardControl("#btn-poker-next");
         };
       }
 
       const btnNext = container.querySelector("#btn-poker-next");
       if (btnNext) {
-        btnNext.onclick = () => {
+        btnNext.onclick = event => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === btnNext;
           Sound.playSelect();
           state.balance = matchOver ? 0 : total;
           state.round = matchOver ? 1 : state.round + 1;
           resetDuel();
           render();
+          if (keyboardFocus) focusKeyboardControl("#poker-reveal");
         };
       }
 
@@ -3219,6 +3240,11 @@ const GameTools = {
           if (typeof window.openBatsuModal === "function") window.openBatsuModal();
         };
       }
+      container.querySelectorAll("button").forEach(button => {
+        button.addEventListener("keydown", event => {
+          if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+        });
+      });
     }
 
     render();
