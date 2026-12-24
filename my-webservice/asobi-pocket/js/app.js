@@ -1348,7 +1348,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const gameId = card.dataset.id;
         if (gameId) {
           Sound.playSelect();
-          navigateToGame(gameId);
+          navigateToGame(gameId, "rules");
         }
       });
       card.addEventListener("keydown", (e) => {
@@ -1357,7 +1357,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const gameId = card.dataset.id;
           if (gameId) {
             Sound.playSelect();
-            navigateToGame(gameId);
+            navigateToGame(gameId, "rules");
           }
         }
       });
@@ -1807,8 +1807,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
   // ルーティング ＆ 個別詳細ビュー
   // ==========================================
-  function navigateToGame(gameId) {
-    window.location.hash = `game/${gameId}`;
+  function navigateToGame(gameId, requestedTab = null) {
+    window.location.hash = `game/${gameId}${requestedTab === "rules" ? "?tab=rules" : ""}`;
   }
 
   function handleRoute() {
@@ -1851,7 +1851,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           state.articleTopic = null;
         }
-        showGameDetail(game);
+        showGameDetail(game, game.section === "C" && params.get("tab") === "rules" ? "rules" : null);
         return;
       }
     }
@@ -1952,7 +1952,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
 
     const hasTool = game.toolType && game.toolType !== "guide-only";
-    state.activeTab = requestedTab === 'presets' && game.presets?.length ? 'presets' : (hasTool ? "tool" : "rules");
+    state.activeTab = requestedTab === 'rules' ? 'rules' : (requestedTab === 'presets' && game.presets?.length ? 'presets' : (hasTool ? "tool" : "rules"));
 
     // アフィリエイト商品紹介HTMLの生成
     const prod = game.officialProduct;
