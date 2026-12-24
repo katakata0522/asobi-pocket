@@ -1099,6 +1099,16 @@ const GameTools = {
       }
     }
 
+    const keyboardActivated = event => event?.detail === 0 && document.activeElement === event.currentTarget;
+    const preventRepeat = event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
+    const focusKeyboard = selector => {
+      const next = container.querySelector(selector);
+      if (!next) return;
+      next.focus({ preventScroll: true });
+      const rect = next.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    };
+
     function render() {
       const latestCardHtml = latestDecision && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
@@ -1178,52 +1188,71 @@ const GameTools = {
         </div>
       `;
 
-      container.querySelector("#btn-asa-next-round")?.addEventListener("click", () => {
+      container.querySelector("#btn-asa-next-round")?.addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playClick();
         latestDecision = null;
         currentKana = drawKana();
         currentTopic = getRandomTopic();
         asaTimer.reset(timerPreset);
         render();
+        if (keyboardFocus) focusKeyboard("#input-asa-answer");
       });
 
       container.querySelectorAll("[data-asa-sec]").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", event => {
+          const keyboardFocus = keyboardActivated(event);
           Sound.playClick();
           const draft = container.querySelector("#input-asa-answer")?.value ?? "";
           timerPreset = parseInt(btn.dataset.asaSec, 10);
           asaTimer.reset(timerPreset);
           render();
           container.querySelector("#input-asa-answer").value = draft;
+          if (keyboardFocus) focusKeyboard('[data-asa-sec="' + timerPreset + '"]');
         });
       });
 
-      container.querySelector("#asa-all-kana").addEventListener("change", event => {
+      const kanaToggle = container.querySelector("#asa-all-kana");
+      let kanaKeyboard = false;
+      kanaToggle.addEventListener("pointerdown", () => { kanaKeyboard = false; });
+      kanaToggle.addEventListener("keydown", event => {
+        if (event.key !== " ") return;
+        if (event.repeat) { event.preventDefault(); return; }
+        kanaKeyboard = true;
+      });
+      kanaToggle.addEventListener("change", event => {
         allKana = event.target.checked;
         currentKana = drawKana();
         render();
+        if (kanaKeyboard) focusKeyboard("#asa-all-kana");
       });
-      container.querySelector("#btn-shuffle-both").addEventListener("click", () => {
+      container.querySelector("#btn-shuffle-both").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playClick();
         latestDecision = null;
         currentKana = drawKana();
         currentTopic = getRandomTopic();
         asaTimer.reset(timerPreset);
         render();
+        if (keyboardFocus) focusKeyboard("#btn-shuffle-both");
       });
 
-      container.querySelector("#btn-shuffle-kana").addEventListener("click", () => {
+      container.querySelector("#btn-shuffle-kana").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playClick();
         latestDecision = null;
         currentKana = drawKana();
         render();
+        if (keyboardFocus) focusKeyboard("#btn-shuffle-kana");
       });
 
-      container.querySelector("#btn-shuffle-topic").addEventListener("click", () => {
+      container.querySelector("#btn-shuffle-topic").addEventListener("click", event => {
+        const keyboardFocus = keyboardActivated(event);
         Sound.playClick();
         latestDecision = null;
         currentTopic = getRandomTopic();
         render();
+        if (keyboardFocus) focusKeyboard("#btn-shuffle-topic");
       });
 
       container.querySelector("#btn-toggle-asa-timer").addEventListener("click", () => {
@@ -1240,8 +1269,18 @@ const GameTools = {
       });
 
       const inputAns = container.querySelector("#input-asa-answer");
-      container.querySelector("#asa-answer-form").addEventListener("submit", event => {
+      const answerForm = container.querySelector("#asa-answer-form");
+      let keyboardSubmit = false;
+      answerForm.addEventListener("pointerdown", () => { keyboardSubmit = false; });
+      answerForm.addEventListener("keydown", event => {
+        if (event.key !== "Enter" && !(event.key === " " && event.target.id === "btn-save-asa-answer")) return;
+        if (event.repeat) { event.preventDefault(); return; }
+        keyboardSubmit = true;
+      });
+      answerForm.addEventListener("submit", event => {
         event.preventDefault();
+        const keyboardFocus = keyboardSubmit;
+        keyboardSubmit = false;
         const val = inputAns.value.trim();
         if (val) {
           Sound.playFanfare();
@@ -1261,8 +1300,11 @@ const GameTools = {
           if (typeof GameResult !== "undefined") {
             GameResult.scrollResultIntoView(container.querySelector(".result-stage"));
           }
+          if (keyboardFocus) focusKeyboard(container.querySelector("#btn-asa-next-round") ? "#btn-asa-next-round" : "#input-asa-answer");
         }
       });
+
+      container.querySelectorAll("#btn-asa-next-round, [data-asa-sec], #btn-shuffle-both, #btn-shuffle-kana, #btn-shuffle-topic").forEach(btn => btn.addEventListener("keydown", preventRepeat));
 
       container.querySelectorAll(".btn-copy-sore").forEach(btn => {
         btn.addEventListener("click", async () => {
