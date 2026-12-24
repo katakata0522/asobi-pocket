@@ -1,0 +1,41 @@
+import {test,expect} from '@playwright/test';
+test.beforeEach(async({page,baseURL})=>{
+ const origin=new URL(baseURL).origin;await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+ await page.goto('./?asobi_test=1#game/twenty-questions');
+});
+test('twenty questions keyboard log, final decision, and retry',async({page})=>{
+ const draw=page.locator('#btn-draw-secret');await draw.focus();await page.keyboard.down('Enter');
+ const toggle=page.locator('#btn-toggle-secret');await expect(toggle).toBeFocused();
+ await expect(page.locator('.secret-topic-display')).toHaveCount(0);
+ await page.keyboard.down('Enter');await expect(page.locator('.secret-topic-display')).toHaveCount(0);await page.keyboard.up('Enter');
+ await page.keyboard.press('Enter');await expect(toggle).toBeFocused();await expect(page.locator('.secret-topic-display')).toBeVisible();
+ await page.keyboard.press('Enter');await expect(page.locator('.secret-topic-display')).toHaveCount(0);
+ await page.keyboard.press('Tab');const input=page.locator('#input-twenty-question');await expect(input).toBeFocused();await input.fill('A question');
+ await page.keyboard.press('Tab');const yes=page.locator('#btn-log-yes');await expect(yes).toBeFocused();
+ await page.keyboard.down('Enter');await expect(yes).toBeFocused();await expect(page.locator('#twenty-count-number')).toHaveText('19 / 20');
+ await page.keyboard.down('Enter');await expect(page.locator('#twenty-count-number')).toHaveText('19 / 20');await page.keyboard.up('Enter');
+ await expect(page.locator('.log-item').first()).toContainText('A question');
+ await page.keyboard.press('Tab');const no=page.locator('#btn-log-no');await expect(no).toBeFocused();await page.keyboard.press('Enter');await expect(no).toBeFocused();
+ await page.keyboard.press('Tab');const irrelevant=page.locator('#btn-log-irrelevant');await expect(irrelevant).toBeFocused();await page.keyboard.press('Space');await expect(irrelevant).toBeFocused();
+ for(let i=0;i<17;i++)await page.keyboard.press('Enter');
+ const verdict=page.locator('#twenty-verdict');await expect(verdict).toBeFocused();await expect(page.locator('#twenty-count-number')).toHaveText('0 / 20');await expect(page.locator('.secret-topic-display')).toHaveCount(0);
+ await page.keyboard.press('Enter');await expect(verdict).toBeFocused();await expect(page.locator('#btn-twenty-next-round')).toHaveCount(0);
+ await page.keyboard.press('Tab');const solved=page.locator('#btn-twenty-solved');await expect(solved).toBeFocused();await page.keyboard.down('Enter');
+ const retry=page.locator('#btn-twenty-next-round');await expect(retry).toBeFocused();await expect(retry).toBeInViewport();
+ await page.keyboard.down('Enter');await expect(retry).toBeVisible();await page.keyboard.up('Enter');
+ await page.keyboard.press('Enter');await expect(input).toBeFocused();await expect(input).toBeInViewport();await expect(page.locator('#twenty-count-number')).toHaveText('20 / 20');await expect(page.locator('.secret-topic-display')).toHaveCount(0);
+});
+test('twenty keyboard re-draw confirmation, give-up and reset',async({page})=>{
+ const draw=page.locator('#btn-draw-secret');await draw.focus();await page.keyboard.press('Enter');
+ const toggle=page.locator('#btn-toggle-secret');await expect(toggle).toBeFocused();
+ const yes=page.locator('#btn-log-yes');await yes.focus();await page.keyboard.press('Enter');
+ await draw.focus();await page.keyboard.press('Enter');const dialog=page.getByRole('dialog');
+ await expect(dialog).toBeVisible();await dialog.getByRole('button',{name:'\u7d9a\u3051\u308b'}).focus();await page.keyboard.press('Enter');
+ await expect(dialog).toBeHidden();await expect(page.locator('.log-item')).toHaveCount(1);await expect(page.locator('.secret-topic-display')).toHaveCount(0);
+ await draw.focus();await page.keyboard.press('Enter');await dialog.getByRole('button',{name:'\u5207\u308a\u66ff\u3048\u308b'}).focus();await page.keyboard.press('Enter');
+ await expect(page.locator('.log-item')).toHaveCount(0);await expect(toggle).toBeFocused();await expect(page.locator('.secret-topic-display')).toHaveCount(0);
+ await page.locator('#btn-twenty-giveup').focus();await page.keyboard.press('Enter');
+ const retry=page.locator('#btn-twenty-next-round');await expect(retry).toBeFocused();await expect(retry).toBeInViewport();
+ await page.keyboard.press('Enter');const input=page.locator('#input-twenty-question');await expect(input).toBeFocused();await expect(page.locator('.secret-topic-display')).toHaveCount(0);
+ await page.locator('#btn-reset-twenty').focus();await page.keyboard.press('Enter');await expect(input).toBeFocused();await expect(toggle).toHaveCount(0);await expect(page.locator('#twenty-count-number')).toHaveText('20 / 20');
+});
