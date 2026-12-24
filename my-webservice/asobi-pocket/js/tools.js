@@ -616,7 +616,7 @@ const GameTools = {
 
             <div class="setting-group">
               <label class="setting-label">参加人数: <span id="val-ito-players" class="badge-num">${state.playerCount}人</span></label>
-              <input type="range" class="range-slider" min="2" max="8" value="${state.playerCount}" id="range-ito-players">
+              <input type="range" class="range-slider" min="2" max="8" value="${state.playerCount}" id="range-ito-players" aria-label="参加人数">
             </div>
 
             <details class="player-custom-accordion">
@@ -2823,7 +2823,7 @@ const GameTools = {
                 <label class="text-xs font-bold">参加人数: <span class="badge-num">${state.gachaCount}人</span></label>
                 <button class="btn btn-sm btn-primary" id="btn-gacha-reroll">全員分再抽選</button>
               </div>
-              <input type="range" class="range-slider mb-3" min="2" max="8" value="${state.gachaCount}" id="range-ng-gacha-count">
+              <input type="range" class="range-slider mb-3" min="2" max="8" value="${state.gachaCount}" id="range-ng-gacha-count" aria-label="参加人数">
 
               <p class="text-sm text-sub mb-3">紙とペンを用意し、隣の人の札を1枚ずつ書きます。札のどれか1語を言ったらアウトです。</p>
               ${renderGachaSlip()}
@@ -3283,7 +3283,7 @@ const GameTools = {
             <h3 class="tool-title">ワンナイト人狼 設定</h3>
             <div class="setting-group">
               <label class="setting-label">参加人数: <span id="val-ww-players" class="badge-num">${state.playerCount}人</span></label>
-              <input type="range" class="range-slider" min="3" max="${game.maxPlayers}" value="${state.playerCount}" id="range-ww-players">
+              <input type="range" class="range-slider" min="3" max="${game.maxPlayers}" value="${state.playerCount}" id="range-ww-players" aria-label="参加人数">
             </div>
 
             <div class="topic-box mb-3 text-left">
@@ -4307,7 +4307,7 @@ const GameTools = {
             <label class="setting-label text-xs">テンポ (BPM)</label>
             <div class="flex gap-2 justify-center items-center">
               <button class="btn btn-sm btn-outline" id="btn-bpm-down">-10</button>
-              <input type="range" class="range-slider" min="60" max="160" value="${yamanoteState.bpm}" id="range-yamanote-bpm">
+              <input type="range" class="range-slider" min="60" max="160" value="${yamanoteState.bpm}" id="range-yamanote-bpm" aria-label="テンポ (BPM)">
               <button class="btn btn-sm btn-outline" id="btn-bpm-up">+10</button>
             </div>
           </div>
@@ -4637,7 +4637,7 @@ const GameTools = {
       container.innerHTML = `<div class="tool-card text-center">
         <div class="setting-group">
           <label class="setting-label" id="standup-participants-label">参加人数：${hands.length}人</label>
-          <input class="range-slider" id="range-standup-players" type="range" min="2" max="8" value="${hands.length}" ${started ? "disabled" : ""}>
+          <input class="range-slider" id="range-standup-players" aria-label="参加人数" type="range" min="2" max="8" value="${hands.length}" ${started ? "disabled" : ""}>
         </div>
         <p class="text-sm text-sub" id="standup-total-thumbs">残っている親指：${max}本</p>
         ${finished ? finishCard : `
@@ -4958,7 +4958,7 @@ const GameTools = {
 
           <div class="setting-group my-3">
             <label class="setting-label">参加人数: <span class="badge-num">${state.playerCount}人</span></label>
-            <input type="range" class="range-slider" min="3" max="${game.maxPlayers}" value="${state.playerCount}" id="range-takenoko" ${state.currentCount || state.result ? "disabled" : ""}>
+            <input type="range" class="range-slider" min="3" max="${game.maxPlayers}" value="${state.playerCount}" id="range-takenoko" aria-label="参加人数" ${state.currentCount || state.result ? "disabled" : ""}>
           </div>
 
           <div class="takenoko-display-box my-4">
@@ -5111,10 +5111,10 @@ const GameTools = {
                 tone: "win",
                 eyebrow: "ジャスト一致",
                 title: `正解！ 数字は「${state.target}」でした`,
-                subtitle: `${state.attempts}回のコールで当て切りました`,
+                subtitle: `${state.attempts}回で正解しました`,
                 metrics: [
                   { label: "範囲", value: `1〜${state.maxRange}` },
-                  { label: "コール回数", value: `${state.attempts}回` }
+                  { label: "予想回数", value: `${state.attempts}回` }
                 ],
                 actionsHtml: `<button class="btn btn-primary btn-block" id="btn-highlow-restart">次の問題へ</button>`
               })
@@ -5135,12 +5135,12 @@ const GameTools = {
 
           <div class="highlow-range-box my-3">
             <div class="range-text">絞り込み範囲: <strong class="text-primary font-mono">${state.min} 〜 ${state.max}</strong></div>
-            <div class="attempt-badge mt-1">コール回数: ${state.attempts}回</div>
+            <div class="attempt-badge mt-1">予想回数: ${state.attempts}回</div>
           </div>
 
           ${!state.isWon ? `
             <form id="highlow-form" class="input-group my-3 flex gap-2 justify-center">
-              <input type="number" inputmode="numeric" min="${state.min}" max="${state.max}" step="1" required class="input-num" id="input-highlow-guess" aria-label="予想する整数" placeholder="予想数字を入力">
+              <input type="number" inputmode="numeric" min="${state.min}" max="${state.max}" step="1" required class="input-num" id="input-highlow-guess" aria-label="予想する整数" placeholder="数字を入力">
               <button class="btn btn-primary" id="btn-highlow-submit">判定</button>
             </form>
           ` : wonMarkup}
@@ -5235,7 +5235,7 @@ const GameTools = {
       outcome: null // null | "solved" | "giveup"
     };
 
-    function update() {
+    function update(keyboardFocusSelector = "") {
       const usedCount = 20 - state.remaining;
       const awaitingGuess = state.remaining === 0 && !state.outcome;
       const secretText = state.secretTopic ? extractTopicText(state.secretTopic) : "";
@@ -5314,7 +5314,7 @@ const GameTools = {
         </div>
       `;
 
-      const resetBoard = (drawNew) => {
+      const resetBoard = (drawNew, focusSelector = "") => {
         state.remaining = 20;
         state.logs = [];
         state.questionDraft = "";
@@ -5325,11 +5325,12 @@ const GameTools = {
         } else if (!drawNew) {
           state.secretTopic = null;
         }
-        update();
+        update(focusSelector);
       };
 
       if (container.querySelector("#btn-draw-secret")) {
-        container.querySelector("#btn-draw-secret").addEventListener("click", async () => {
+        container.querySelector("#btn-draw-secret").addEventListener("click", async (event) => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
           Sound.playSelect();
           if (state.logs.length && !state.outcome) {
             const ok = typeof GameResult !== "undefined" && typeof GameResult.confirmAction === "function"
@@ -5342,57 +5343,77 @@ const GameTools = {
               : true;
             if (!ok) return;
           }
-          resetBoard(true);
+          resetBoard(true, keyboardFocus ? "#btn-toggle-secret" : "");
         });
       }
 
       if (container.querySelector("#btn-toggle-secret")) {
-        container.querySelector("#btn-toggle-secret").addEventListener("click", () => {
+        container.querySelector("#btn-toggle-secret").addEventListener("click", (event) => {
+          const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
           if (state.remaining === 0 && !state.outcome) return;
           Sound.playClick();
           state.showSecret = !state.showSecret;
-          update();
+          update(keyboardFocus ? "#btn-toggle-secret" : "");
         });
       }
 
       container.querySelector("#input-twenty-question")?.addEventListener("input", event => {
         state.questionDraft = event.target.value;
       });
-      container.querySelector("#btn-log-yes").addEventListener("click", () => addLog("YES"));
-      container.querySelector("#btn-log-no").addEventListener("click", () => addLog("NO"));
-      container.querySelector("#btn-log-irrelevant").addEventListener("click", () => addLog("IRRELEVANT"));
+      container.querySelector("#btn-log-yes").addEventListener("click", event => addLog("YES", event));
+      container.querySelector("#btn-log-no").addEventListener("click", event => addLog("NO", event));
+      container.querySelector("#btn-log-irrelevant").addEventListener("click", event => addLog("IRRELEVANT", event));
 
-      container.querySelector("#btn-twenty-solved")?.addEventListener("click", () => {
+      container.querySelector("#btn-twenty-solved")?.addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         if (state.outcome) return;
         state.outcome = "solved";
         if (state.secretTopic) state.showSecret = true;
         Sound.playFanfare();
         if (typeof Confetti !== "undefined") Confetti.burst(48);
         window.StampRally?.markPlayed("twenty-questions");
-        update();
+        update(keyboardFocus ? "#btn-twenty-next-round" : "");
       });
 
-      container.querySelector("#btn-twenty-giveup")?.addEventListener("click", () => {
+      container.querySelector("#btn-twenty-giveup")?.addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         if (state.outcome) return;
         state.outcome = "giveup";
         if (state.secretTopic) state.showSecret = true;
         Sound.playClick();
         window.StampRally?.markPlayed("twenty-questions");
-        update();
+        update(keyboardFocus ? "#btn-twenty-next-round" : "");
       });
 
-      container.querySelector("#btn-twenty-next-round")?.addEventListener("click", () => {
+      container.querySelector("#btn-twenty-next-round")?.addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         Sound.playSelect();
-        resetBoard(Boolean(state.secretTopic));
+        resetBoard(Boolean(state.secretTopic), keyboardFocus ? "#input-twenty-question" : "");
       });
 
-      container.querySelector("#btn-reset-twenty").addEventListener("click", () => {
+      container.querySelector("#btn-reset-twenty").addEventListener("click", (event) => {
+        const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
         Sound.playClick();
-        resetBoard(false);
+        resetBoard(false, keyboardFocus ? "#input-twenty-question" : "");
       });
+      container.querySelectorAll("#btn-draw-secret, #btn-toggle-secret, #btn-log-yes, #btn-log-no, #btn-log-irrelevant, #btn-twenty-solved, #btn-twenty-giveup, #btn-twenty-next-round, #btn-reset-twenty").forEach(btn => {
+        btn.addEventListener("keydown", event => {
+          if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+        });
+      });
+      if (keyboardFocusSelector) {
+        const next = container.querySelector(keyboardFocusSelector);
+        if (next) {
+          next.focus({ preventScroll: true });
+          const rect = next.getBoundingClientRect();
+          if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        }
+      }
     }
 
-    function addLog(type) {
+    function addLog(type, event) {
+      const keyboardFocus = event.detail === 0 && document.activeElement === event.currentTarget;
+      const focusSelector = "#"+event.currentTarget.id;
       if (state.remaining <= 0 || state.outcome) return;
       state.remaining--;
       state.logs.push({ type, question: state.questionDraft.trim().slice(0, 120) });
@@ -5409,7 +5430,7 @@ const GameTools = {
       } else {
         Sound.playClick();
       }
-      update();
+      update(keyboardFocus && state.remaining > 0 ? focusSelector : "");
       // A repeated Enter must not reveal the answer by activating a verdict button.
       if (state.remaining === 0) container.querySelector("#twenty-verdict")?.focus();
     }
@@ -5481,7 +5502,7 @@ const GameTools = {
       }
     }
 
-    function render() {
+    function render(keyboardFocusSelector = "") {
       const isGood = state.turnType === "good";
       const finishedCard = state.finished && typeof GameResult !== "undefined"
         ? GameResult.renderResultCard({
@@ -5504,7 +5525,7 @@ const GameTools = {
           </div>
 
           <div class="topic-box my-3">
-            <span class="topic-tag">導入シチュエーション</span>
+            <span class="topic-tag">お話のはじまり</span>
             <div class="topic-text font-bold">${escapeHTML(state.current)}</div>
             <button class="btn btn-sm btn-outline mt-2" id="btn-next-situation">お題を変える</button>
           </div>
@@ -5512,13 +5533,13 @@ const GameTools = {
           ${state.finished ? finishedCard : `
             <div class="p-3 my-3 rounded" style="background: ${isGood ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)'}; border: 2px solid ${isGood ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'};">
               <div class="text-xs font-bold ${isGood ? 'text-success' : 'text-danger'} mb-1">
-                ${isGood ? 'ポジティブに受ける番' : 'ハプニングを起こす番'}
+                ${isGood ? '良いことを話す番' : '悪いことを話す番'}
               </div>
               <div class="font-black text-xl ${isGood ? 'text-success' : 'text-danger'} animate-scale">
                 ${isGood ? '「良いニュースは、〇〇です！」' : '「しかし悪いニュースは、〇〇です！」'}
               </div>
               <div class="mt-2 flex justify-between items-center px-2">
-                <span class="text-xs text-muted">シンキングタイム</span>
+                <span class="text-xs text-muted">考える時間</span>
                 <span id="goodbad-timer" class="font-mono font-bold text-sm text-sub">${state.timerSec}秒</span>
               </div>
             </div>
@@ -5536,25 +5557,28 @@ const GameTools = {
         </div>
       `;
 
-      const resetStory = () => {
+      const resetStory = (event) => {
+        const keyboardFocus = event?.detail === 0 && document.activeElement === event.currentTarget;
+        const focusSelector = event?.currentTarget?.id === "btn-goodbad-new" ? "#btn-next-turn" : "#btn-next-situation";
         Sound.playClick();
         state.current = extractTopicText(drawShuffledTopic(game.id || "good-bad-news", state.situations)) || "無人島に漂着した";
         state.turnType = "good";
         state.storyCount = 1;
         state.finished = false;
         stopTimer();
-        render();
+        render(keyboardFocus ? focusSelector : "");
       };
 
       container.querySelector("#btn-next-situation").addEventListener("click", resetStory);
       container.querySelector("#btn-goodbad-new")?.addEventListener("click", resetStory);
 
-      container.querySelector("#btn-next-turn")?.addEventListener("click", () => {
+      container.querySelector("#btn-next-turn")?.addEventListener("click", (event) => {
+        const keyboardFocus = event?.detail === 0 && document.activeElement === event.currentTarget;
         Sound.playSelect();
         state.turnType = state.turnType === "good" ? "bad" : "good";
         state.storyCount++;
         startTimer();
-        render();
+        render(keyboardFocus ? "#btn-next-turn" : "");
       });
 
       container.querySelector("#btn-start-timer")?.addEventListener("click", () => {
@@ -5562,7 +5586,8 @@ const GameTools = {
         startTimer();
       });
 
-      container.querySelector("#btn-story-finish")?.addEventListener("click", () => {
+      container.querySelector("#btn-story-finish")?.addEventListener("click", (event) => {
+        const keyboardFocus = event?.detail === 0 && document.activeElement === event.currentTarget;
         stopTimer();
         state.finished = true;
         Sound.playFanfare();
@@ -5570,8 +5595,21 @@ const GameTools = {
         if (typeof window !== "undefined" && window.StampRally) {
           window.StampRally.markPlayed("good-and-bad-news");
         }
-        render();
+        render(keyboardFocus ? "#btn-goodbad-new" : "");
       });
+      ["#btn-next-situation", "#btn-next-turn", "#btn-start-timer", "#btn-story-finish", "#btn-goodbad-new"].forEach(selector => {
+        container.querySelector(selector)?.addEventListener("keydown", event => {
+          if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+        });
+      });
+      if (keyboardFocusSelector) {
+        const next = container.querySelector(keyboardFocusSelector);
+        if (next) {
+          next.focus({ preventScroll: true });
+          const rect = next.getBoundingClientRect();
+          if (rect.top < 0 || rect.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        }
+      }
     }
 
     render();
