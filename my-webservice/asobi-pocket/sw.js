@@ -1,4 +1,4 @@
-const CACHE_NAME = "asobi-pocket-20261224-color-copy-v46";
+const CACHE_NAME = "asobi-pocket-20261224-rule-copy-v47";
 
 // 起動に必要な資産を一括で保存し、欠けた版を有効化しない。
 const CORE_ASSETS = [
