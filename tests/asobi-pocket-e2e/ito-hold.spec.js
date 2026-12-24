@@ -105,12 +105,16 @@ test('Ito reveals at scrolled tablet width without layout-triggered cancellation
   const { peeks, masks } = await enterTalk(page, async buttons => {
     await buttons.first().evaluate(async button => {
       button.focus({preventScroll:true});
-      window.scrollTo({top:232,behavior:'instant'});
+      // Keep the first card's button below the fixed page header at a scrolled width.
+      const rect = button.getBoundingClientRect();
+      window.scrollTo({top:Math.max(1,window.scrollY+rect.top+rect.height/2-180),behavior:'instant'});
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     });
   });
   const btn = peeks.first();
   const box = await btn.boundingBox();
+  expect(await page.evaluate(()=>window.scrollY)).toBeGreaterThan(0);
+  expect(await btn.evaluate((button,point)=>document.elementFromPoint(point.x,point.y)?.closest('button')===button,{x:box.x+box.width/2,y:box.y+box.height/2})).toBe(true);
   const prior = await page.evaluate(()=>document.scrollingElement.style.overflowAnchor);
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
   await page.mouse.down();
