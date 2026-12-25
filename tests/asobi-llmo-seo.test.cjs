@@ -75,8 +75,15 @@ test('llms.txt と llms-full.txt が全32ゲーム・全38正規記事を網羅�
     .sort();
   assert.equal(canonicalArticles.length, 38);
 
+  const hub = fs.readFileSync(path.join(SEO_ROOT, 'index.html'), 'utf8');
+  const list = parseJsonLd(hub).find(n => n['@type'] === 'CollectionPage').mainEntity;
+  assert.equal(list.numberOfItems, canonicalArticles.length);
+  assert.equal(list.itemListElement.length, canonicalArticles.length);
+  const listed = new Set(list.itemListElement.map(item => item.url));
   for (const file of canonicalArticles) {
     const url = `https://katakatalab.com/asobi-pocket/seo/${file}`;
+    assert.ok(listed.has(url), `特集一覧の構造化データに ${file} がありません`);
+    assert.ok(llms.includes(url), `llms.txt missing canonical guide ${file}`);
     assert.ok(llmsFull.includes(url), `llms-full.txt missing canonical guide ${file}`);
   }
 });
@@ -104,6 +111,11 @@ test('トップ index.html に llms.txt 参照と WebApplication / ItemList / FA
   assert.ok(types.has('FAQPage'));
 
   const webApp = nodes.find(n => n['@type'] === 'WebApplication');
+  const games = loadGames();
+  const list = nodes.find(n => n['@type'] === 'ItemList');
+  assert.equal(list.numberOfItems, games.length);
+  assert.deepEqual(list.itemListElement.map(item => [item.name, item.url]),
+    Array.from(games, game => [game.title, 'https://katakatalab.com/asobi-pocket/#game/' + game.id]));
   assert.ok(Array.isArray(webApp.featureList) && webApp.featureList.length >= 4);
   const faq = nodes.find(n => n['@type'] === 'FAQPage');
   assert.equal(faq.mainEntity.length, 3);
@@ -132,6 +144,10 @@ test('全38正規SEO記事に回答要約ボックス・更新日・Article/FAQP
     assertVisibleFaq(html, nodes.find(n => n['@type'] === 'FAQPage'), file);
 
     const article = nodes.find(n => n['@type'] === 'Article');
+    assert.equal(article.url, article.mainEntityOfPage, file);
+    const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    assert.ok(description, file);
+    assert.equal(article.description, description.replace(/&amp;/g, '&').replace(/&quot;/g, '"'), file);
     const timeMatch = html.match(/<time\s+datetime="(\d{4}-\d{2}-\d{2})"/);
     assert.ok(timeMatch, `${file}: missing visible <time datetime>`);
     assert.equal(timeMatch[1], article.dateModified, `${file}: <time> must match Article.dateModified`);
