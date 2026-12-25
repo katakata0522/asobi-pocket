@@ -32,7 +32,7 @@
   <meta property="og:image:alt" content="あそびポケット。スマホ1台、みんなで遊ぼう。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="あそびポケット｜スマホ1台で遊べる無料パーティーゲーム">
-  <meta name="twitter:description" content="スマホ1台で、2人の待ち時間も友達との集まりもすぐ遊びの時間に。人数と気分から選べて、ワードウルフ・ito・反射神経対決など全32種を登録なし・無料で楽しめます。">
+  <meta name="twitter:description" content="スマホ1台で、2人の待ち時間も友達との集まりもすぐ遊びの時間に。人数と気分から選べて、ワードウルフ・ito・反射神経対決・ウミガメのスープなど全32種のパーティーゲームを登録なし・無料で楽しめます。遊び方とお題集も充実。">
   <meta name="twitter:image" content="https://katakatalab.com/asobi-pocket/assets/share-card.png">
   <meta name="theme-color" content="#F7F5EE">
 
@@ -659,7 +659,8 @@
         "name": "あそびポケット",
         "url": "https://katakatalab.com/asobi-pocket/",
         "inLanguage": "ja-JP",
-        "description": "スマホ1台で、2人の待ち時間も友達との集まりもすぐ遊びの時間に。人数と気分から選べて、ワードウルフ・ito・反射神経対決・ウミガメのスープなど全32種のパーティーゲームを登録なし・無料で楽しめます。"
+        "description": "スマホ1台で、2人の待ち時間も友達との集まりもすぐ遊びの時間に。人数と気分から選べて、ワードウルフ・ito・反射神経対決・ウミガメのスープなど全32種のパーティーゲームを登録なし・無料で楽しめます。",
+        "@id": "https://katakatalab.com/asobi-pocket/#website"
       },
       {
         "@type": "WebApplication",
@@ -672,7 +673,11 @@
         "browserRequirements": "Requires JavaScript. Modern mobile or desktop browser.",
         "inLanguage": "ja-JP",
         "isAccessibleForFree": true,
-        "publisher": {"@type": "Organization", "name": "KatakataLab", "url": "https://katakatalab.com/asobi-pocket/"},
+        "publisher": {
+          "@type": "Organization",
+          "name": "KatakataLab",
+          "url": "https://katakatalab.com/asobi-pocket/"
+        },
         "featureList": [
           "スマホ1台・登録不要・無料で全32種類のパーティーゲームをプレイ可能",
           "2人専用の画面分割対戦ゲーム（反射神経・連打・カラー早見分け）搭載",
@@ -680,25 +685,212 @@
           "一度読み込めば電波のない場所でも遊べるPWAオフライン対応",
           "こどもモード（ふりがな表示）・ダークモード・安全配慮の罰ゲーム機能"
         ],
-        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        },
+        "isPartOf": {
+          "@id": "https://katakatalab.com/asobi-pocket/#website"
+        }
       },
       {
         "@type": "ItemList",
-        "name": "あそびポケットの代表的な無料パーティーゲーム",
-        "numberOfItems": 12,
+        "name": "あそびポケットのゲーム一覧",
+        "numberOfItems": 32,
         "itemListElement": [
-          {"@type": "ListItem", "position": 1, "name": "ito（イト・価値観連想ゲーム）", "url": "https://katakatalab.com/asobi-pocket/#game/ito"},
-          {"@type": "ListItem", "position": 2, "name": "ワードウルフ (Word Wolf)", "url": "https://katakatalab.com/asobi-pocket/#game/word-wolf"},
-          {"@type": "ListItem", "position": 3, "name": "ワンナイト人狼 (One Night Werewolf)", "url": "https://katakatalab.com/asobi-pocket/#game/one-night-werewolf"},
-          {"@type": "ListItem", "position": 4, "name": "朝それ（朝までそれ正解）", "url": "https://katakatalab.com/asobi-pocket/#game/asa-sore"},
-          {"@type": "ListItem", "position": 5, "name": "ウミガメのスープ (水平思考推理クイズ)", "url": "https://katakatalab.com/asobi-pocket/#game/sea-turtle"},
-          {"@type": "ListItem", "position": 6, "name": "反射神経タップ対決 (2人画面分割)", "url": "https://katakatalab.com/asobi-pocket/#game/duel-reflex"},
-          {"@type": "ListItem", "position": 7, "name": "カタカナ禁止ゲーム（ボブジテン風）", "url": "https://katakatalab.com/asobi-pocket/#game/katakana-ban"},
-          {"@type": "ListItem", "position": 8, "name": "NGワードゲーム", "url": "https://katakatalab.com/asobi-pocket/#game/ng-word"},
-          {"@type": "ListItem", "position": 9, "name": "究極の2択 ＆ 価値観トーク", "url": "https://katakatalab.com/asobi-pocket/#game/two-choices"},
-          {"@type": "ListItem", "position": 10, "name": "爆弾タイマー ＆ 古今東西", "url": "https://katakatalab.com/asobi-pocket/#game/bomb-timer"},
-          {"@type": "ListItem", "position": 11, "name": "20の扉 (20 Questions ログボード)", "url": "https://katakatalab.com/asobi-pocket/#game/twenty-questions"},
-          {"@type": "ListItem", "position": 12, "name": "30言ったら負け (21カウント対戦ボード)", "url": "https://katakatalab.com/asobi-pocket/#game/counting-game-30"}
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ito（イト・価値観連想ゲーム）",
+            "url": "https://katakatalab.com/asobi-pocket/#game/ito"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "朝それ（朝までそれ正解）",
+            "url": "https://katakatalab.com/asobi-pocket/#game/asa-sore"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "ワードウルフ (Word Wolf)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/word-wolf"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "反射神経タップ対決 (2人画面分割)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/duel-reflex"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "連打パワーバトル (2人画面分割・綱引き)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/duel-mash"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "カラー早見分けバトル (ストループ効果対決)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/duel-color"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "爆弾タイマー ＆ 古今東西",
+            "url": "https://katakatalab.com/asobi-pocket/#game/bomb-timer"
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "name": "カタカナ禁止ゲーム（ボブジテン風）",
+            "url": "https://katakatalab.com/asobi-pocket/#game/katakana-ban"
+          },
+          {
+            "@type": "ListItem",
+            "position": 9,
+            "name": "指置きロシアンルーレット (Chwazi風)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/finger-roulette"
+          },
+          {
+            "@type": "ListItem",
+            "position": 10,
+            "name": "究極の2択 ＆ 価値観トーク",
+            "url": "https://katakatalab.com/asobi-pocket/#game/two-choices"
+          },
+          {
+            "@type": "ListItem",
+            "position": 11,
+            "name": "ウミガメのスープ (水平思考推理クイズ)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/sea-turtle"
+          },
+          {
+            "@type": "ListItem",
+            "position": 12,
+            "name": "体内時計ジャスト対決",
+            "url": "https://katakatalab.com/asobi-pocket/#game/ten-seconds"
+          },
+          {
+            "@type": "ListItem",
+            "position": 13,
+            "name": "深掘りトークガチャ ＆ 究極の2択",
+            "url": "https://katakatalab.com/asobi-pocket/#game/talk-gacha"
+          },
+          {
+            "@type": "ListItem",
+            "position": 14,
+            "name": "NGワードゲーム (2人対面バトル＆お題ガチャ)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/ng-word"
+          },
+          {
+            "@type": "ListItem",
+            "position": 15,
+            "name": "2人対戦：対面インディアンポーカー",
+            "url": "https://katakatalab.com/asobi-pocket/#game/indian-poker"
+          },
+          {
+            "@type": "ListItem",
+            "position": 16,
+            "name": "ワンナイト人狼 (One Night Werewolf)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/one-night-werewolf"
+          },
+          {
+            "@type": "ListItem",
+            "position": 17,
+            "name": "詠み人知らず（リレー五七五）",
+            "url": "https://katakatalab.com/asobi-pocket/#game/yomibito"
+          },
+          {
+            "@type": "ListItem",
+            "position": 18,
+            "name": "罰ゲームルーレット＆ミッションガチャ",
+            "url": "https://katakatalab.com/asobi-pocket/#game/batsu-roulette"
+          },
+          {
+            "@type": "ListItem",
+            "position": 19,
+            "name": "バラエティ・リズムボックス (古今東西・マジカルバナナ・ドレミ)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/rhythm-box"
+          },
+          {
+            "@type": "ListItem",
+            "position": 20,
+            "name": "山手線ゲーム（古今東西）",
+            "url": "https://katakatalab.com/asobi-pocket/#game/yamanote-game"
+          },
+          {
+            "@type": "ListItem",
+            "position": 21,
+            "name": "指スマ / いっせーのせ (親番＆コールアシスト)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/stand-up-game"
+          },
+          {
+            "@type": "ListItem",
+            "position": 22,
+            "name": "ピンポンパンゲーム",
+            "url": "https://katakatalab.com/asobi-pocket/#game/ping-pong-pang"
+          },
+          {
+            "@type": "ListItem",
+            "position": 23,
+            "name": "たけのこニョッキ (掛け声カウンター)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/takenoko-nyokki"
+          },
+          {
+            "@type": "ListItem",
+            "position": 24,
+            "name": "数当てゲーム (High & Low / 1〜1000)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/high-and-low-guess"
+          },
+          {
+            "@type": "ListItem",
+            "position": 25,
+            "name": "マジカルバナナ",
+            "url": "https://katakatalab.com/asobi-pocket/#game/magical-banana"
+          },
+          {
+            "@type": "ListItem",
+            "position": 26,
+            "name": "20の扉（20 Questions）",
+            "url": "https://katakatalab.com/asobi-pocket/#game/twenty-questions"
+          },
+          {
+            "@type": "ListItem",
+            "position": 27,
+            "name": "良いニュースと悪いニュース (お題ガチャ付)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/good-and-bad-news"
+          },
+          {
+            "@type": "ListItem",
+            "position": 28,
+            "name": "30言ったら負け（21ゲーム）",
+            "url": "https://katakatalab.com/asobi-pocket/#game/counting-game-30"
+          },
+          {
+            "@type": "ListItem",
+            "position": 29,
+            "name": "縛りしりとり (即死スピードタイマー)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/word-chain-limit"
+          },
+          {
+            "@type": "ListItem",
+            "position": 30,
+            "name": "嘘つき自己紹介（2真1偽）",
+            "url": "https://katakatalab.com/asobi-pocket/#game/two-truths-one-lie"
+          },
+          {
+            "@type": "ListItem",
+            "position": 31,
+            "name": "ドレミの歌ゲーム",
+            "url": "https://katakatalab.com/asobi-pocket/#game/doremi-song"
+          },
+          {
+            "@type": "ListItem",
+            "position": 32,
+            "name": "サイレント・ジェスチャーゲーム (お題＆タイマー)",
+            "url": "https://katakatalab.com/asobi-pocket/#game/silent-gesture"
+          }
         ]
       },
       {
