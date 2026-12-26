@@ -410,13 +410,34 @@
       toggleButton?.setAttribute("aria-expanded", String(Boolean(open)));
     };
 
-    const render = () => {
+    let rendered = null;
+    const render = (reuseLegacy = false) => {
       if (!list) return;
       const players = displayed.rows;
       const add = document.getElementById("btn-add-player");
       if (add) {
         add.disabled = players.length >= MAX_SCORE_PLAYERS;
         add.title = `最大${MAX_SCORE_PLAYERS}人`;
+      }
+      // 同じ行の入力と加減点ボタンを保持する。名前のchangeでクリック先を
+      // 破棄せず、キーボードの連続加減点でもフォーカスが飛ばないようにする。
+      const nodes = Array.from(list.children);
+      const sameRows = rendered && rendered.rows.length === players.length && nodes.length === players.length
+        && rendered.rows.every((row, index) => row.id
+          ? row.id === players[index].id
+          : rendered.raw === displayed.raw || reuseLegacy);
+      if (sameRows) {
+        const controls = nodes.map(node => ({ input: node.querySelector(".score-player-name"), value: node.querySelector(".score-value") }));
+        if (controls.every(control => control.input && control.value)) {
+          controls.forEach(({ input, value }, index) => {
+            const player = players[index];
+            if (input.value !== player.name) input.value = player.name;
+            value.textContent = String(player.score);
+            value.className = `score-value ${player.score > 0 ? "score-pos" : player.score < 0 ? "score-neg" : ""}`;
+          });
+          rendered = displayed;
+          return;
+        }
       }
       list.innerHTML = players.map((player, index) => `
         <div class="scoreboard-row">
@@ -428,6 +449,7 @@
             ${players.length > 1 ? `<button class="btn-score-del" data-quality-score="del" data-idx="${index}" title="削除">✕</button>` : ""}
           </div>
         </div>`).join("");
+      rendered = displayed;
     };
 
     const rowIndex = (rows, before, index, unchanged) => before?.id
@@ -448,6 +470,7 @@
         render();
         return;
       }
+      let reuseLegacy = false;
       try {
         const ids = new Set(newest.map(row => row.id).filter(Boolean));
         for (const row of newest) {
@@ -462,13 +485,15 @@
           const raw = JSON.stringify(newest);
           localStorage.setItem(KEY, raw);
           displayed = { raw, rows: newest };
+          // 同じ保存値への編集が成功した場合だけ、ID付与前の行も再利用する。
+          reuseLegacy = rendered?.raw === expected.raw && saved.raw === expected.raw;
         } else {
           displayed = read() ?? saved;
         }
       } catch {
         displayed = saved;
       }
-      render();
+      render(reuseLegacy);
     };
 
     const interceptClick = (event) => {
