@@ -28,6 +28,7 @@ class Element {
     this.dataset = attrs;
     this.id = id;
     this.hidden = true;
+    this.children = [];
     this.classList = { toggle: (_, hidden) => { this.hidden = hidden; },
       contains: () => this.hidden };
   }
@@ -38,6 +39,25 @@ class Element {
     return null;
   }
   contains(el) { return !el.detached; }
+  // The real DOM exposes children and live form/text properties. Rebuilding
+  // innerHTML replaces rows, while assigning input.value preserves the row.
+  set innerHTML(html) {
+    for (const row of this.children) row.detached = true;
+    this.children = [...html.matchAll(/<div class="scoreboard-row">\s*<input[^>]*value="([^"]*)"[^>]*>\s*<div class="score-controls">[\s\S]*?<span class="(score-value[^"]*)">(-?\d+)<\/span>[\s\S]*?<\/div>\s*<\/div>/g)].map(match => {
+      const decode = v => v.replace(/&(?:amp|lt|gt|quot|#39);/g, entity =>
+        ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" })[entity]);
+      const row = new Element();
+      row.input = Object.assign(new Element(), { value: decode(match[1]) });
+      row.score = Object.assign(new Element(), { className: match[2], textContent: match[3] });
+      return row;
+    });
+    assert.equal(this.children.length, (html.match(/<div class="scoreboard-row">/g) || []).length);
+  }
+  querySelector(selector) {
+    if (selector === '.score-player-name') return this.input ?? null;
+    if (selector === '.score-value') return this.score ?? null;
+    return null;
+  }
   setAttribute() {}
 }
 function session(initial = seed()) {
@@ -77,7 +97,8 @@ function session(initial = seed()) {
       toggle: () => button('btn-toggle-scoreboard'),
       offerReset: () => button('btn-reset-scores'),
       async answer(yes = true) { confirm(yes); await Promise.resolve(); },
-      html: () => node('scoreboard-players-list').innerHTML,
+      visibleNames: () => node('scoreboard-players-list').children.map(row => row.input.value),
+      visibleScores: () => node('scoreboard-players-list').children.map(row => Number(row.score.textContent)),
     };
   }
   return {
@@ -89,7 +110,6 @@ function session(initial = seed()) {
   };
 }
 const equalRows = (s, expected) => assert.deepEqual(nameScore(s.read()), nameScore(expected));
-const badgeScores = html => [...html.matchAll(/class="score-value[^"]*">(-?\d+)<\/span>/g)].map(m => Number(m[1]));
 
 test('same row in two tabs: both deltas survive', () => {
   const s = session();
@@ -133,7 +153,7 @@ test('a second rename does not undo the first rename from another tab', () => {
   s.a.rename(0, 'あかり');
   s.b.rename(0, 'みお');
   equalRows(s, [row(1, 'あかり'), row(2, 'ゆい')]);
-  assert.match(s.b.html(), /value="あかり"/);
+  assert.equal(s.b.visibleNames()[0], 'あかり');
 });
 test('delete refused when the selected row was changed by another tab', () => {
   const s = session();
@@ -146,7 +166,7 @@ test('stale legacy row refuses identity guessing; next deliberate click works', 
   const s = session([row(0, 'あき'), row(0, 'あき'), row(0, 'あき')]);
   s.a.action('del', 0);
   s.b.action('plus', 1);
-  assert.deepEqual(badgeScores(s.b.html()), [0, 0]);
+  assert.deepEqual(s.b.visibleScores(), [0, 0]);
   assert.equal(s.writes(), 1);
   assert.equal(new Set(s.read().map(p => p.id)).size, 2);
   assert.ok(s.read().every(p => typeof p.id === 'string'));
@@ -172,7 +192,7 @@ test('stale dialog cannot reset new scores saved while confirm is open', async (
   s.b.action('plus', 1);
   await s.a.answer();
   equalRows(s, seed(6, 4));
-  assert.deepEqual(badgeScores(s.a.html()), [6, 4]);
+  assert.deepEqual(s.a.visibleScores(), [6, 4]);
 });
 test('declining score reset still cancels without mutation', async () => {
   const s = session(seed(6, 3));
@@ -209,7 +229,7 @@ test('a tab opening the drawer sees scores already saved by its peer', () => {
   const s = session(seed(6, 3));
   s.a.action('plus', 0);
   s.b.toggle();
-  assert.deepEqual(badgeScores(s.b.html()), [7, 3]);
+  assert.deepEqual(s.b.visibleScores(), [7, 3]);
 });
 test('invalid storage is not overwritten by default rows', () => {
   const s = session();
@@ -222,7 +242,7 @@ test('write errors do not display false scores or retry a stale write', () => {
   const s = session(seed(6, 3));
   s.io.writeError = true; s.a.action('plus', 0); s.io.writeError = false;
   equalRows(s, seed(6, 3));
-  assert.deepEqual(badgeScores(s.a.html()), [6, 3]);
+  assert.deepEqual(s.a.visibleScores(), [6, 3]);
 });
 test('read errors do not overwrite existing data', () => {
   const s = session();
