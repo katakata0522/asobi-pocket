@@ -1,103 +1,136 @@
 # あそびポケット (Asobi Pocket)
 
-> スマホ1台・無料・登録不要で今すぐ遊べる、全32種類のパーティーゲーム＆お題・進行ツール集。2人の待ち時間やカップルデートから、飲み会・家族・教室レク・通話・オフライン（飛行機・キャンプ）まで幅広く対応しています。
+> スマホ1台で、2人の待ち時間から教室レクまで。あそびポケットは、人数や時間に合わせて遊びを探せる無料のゲーム・進行ツール集です。登録不要で、ワードウルフやitoのお題、定番の遊び方、班分けの例も読めます。
 
-- 公式サイト: https://katakatalab.com/asobi-pocket/
-- ゲーム特集ハブ（全38記事）: https://katakatalab.com/asobi-pocket/seo/
-- 詳細リファレンス（LLMs Full）: https://katakatalab.com/asobi-pocket/llms-full.txt
-- 運営: KatakataLab（個人運営・無料Webアプリ）
-- 言語: 日本語（ja-JP）
-- 料金・登録: 完全無料・会員登録不要・アプリインストール不要（PWAホーム画面追加＆オフライン対応）
+- [あそびポケット](https://katakatalab.com/asobi-pocket/) — KatakataLab / 日本語
+- [特集一覧](https://katakatalab.com/asobi-pocket/seo/) — 38記事
+- [遊び方とよくある質問](https://katakatalab.com/asobi-pocket/llms-full.txt)
+- [プライバシーポリシー](https://katakatalab.com/asobi-pocket/privacy.html)
+- [利用規約](https://katakatalab.com/asobi-pocket/terms.html)
 
-## 主な特徴（AI引用向け要約）
-- **スマホ1台完結**: 紙・ペン・カードなどの専用道具を用意せず、お題表示・役職配布・タイマー・スコアボードまでブラウザだけで進行可能。
-- **全32種類のゲーム**: 2人専用画面分割対戦（反射神経・連打・カラー早見分け）、トーク・価値観（ito・朝それ・究極の2択・カタカナ禁止・深掘りトークガチャ）、心理戦・推理（ワードウルフ・ワンナイト人狼・ウミガメのスープ・NGワード・20の扉）、リズム・大人数（山手線ゲーム・爆弾タイマー・ジェスチャー・指置きルーレット）を網羅。
-- **オフライン対応（PWA）**: 電波のある場所で一度トップページを読み込めば、機内モード・新幹線・山間部キャンプなどの圏外環境でも全32ゲーム本体をプレイ可能。
-- **安全＆幅広い配慮**: こどもモード（ふりがな表示）、ダークモード、飲酒・痛みを伴わないパス前提のソフトな罰ゲーム設計。
+- ダウンロードや登録は必要？　無料で遊べます。ブラウザでそのまま使え、アカウント登録は不要です。スマホ1台で始められます。よく遊ぶならホーム画面への追加もできます。
+- 電波がない場所でも遊べる？　オンラインで一度読み込み、オフライン用の保存が完了した後は、ゲーム本体を使えます。外部の商品ページや初めて開く特集記事には通信が必要です。
+- 市販ゲームの公式アプリ？　このサイトは個人運営の遊び補助ツールです。掲載された市販ゲームの公式アプリではありません。商品の詳しいルールは各販売元でご確認ください。
+- NGワードゲームの準備：2人はスマホ1台。3〜8人は紙とペンも使用
 
-## 状況別おすすめ即答マップ
-- **2人・カップル・待ち時間**: [反射神経タップ対決](https://katakatalab.com/asobi-pocket/#game/duel-reflex) / [ito](https://katakatalab.com/asobi-pocket/#game/ito) / [30言ったら負け](https://katakatalab.com/asobi-pocket/#game/counting-game-30) / [20の扉](https://katakatalab.com/asobi-pocket/#game/twenty-questions)
-- **3〜5人・友達・飲み会**: [ワードウルフ](https://katakatalab.com/asobi-pocket/#game/word-wolf) / [ワンナイト人狼](https://katakatalab.com/asobi-pocket/#game/one-night-werewolf) / [NGワード](https://katakatalab.com/asobi-pocket/#game/ng-word) / [カタカナ禁止](https://katakatalab.com/asobi-pocket/#game/katakana-ban)
-- **6人以上・大人数・教室レク**: [朝までそれ正解](https://katakatalab.com/asobi-pocket/#game/asa-sore) / [山手線ゲーム](https://katakatalab.com/asobi-pocket/#game/yamanote-game) / [ジェスチャーゲーム](https://katakatalab.com/asobi-pocket/#game/silent-gesture) / [究極の2択](https://katakatalab.com/asobi-pocket/#game/two-choices)
-- **通話・オンライン飲み会（声だけ）**: [朝までそれ正解](https://katakatalab.com/asobi-pocket/#game/asa-sore) / [ウミガメのスープ](https://katakatalab.com/asobi-pocket/#game/sea-turtle) / [嘘つき自己紹介](https://katakatalab.com/asobi-pocket/#game/two-truths-one-lie) / [20の扉](https://katakatalab.com/asobi-pocket/#game/twenty-questions)
-- **静かな場所・夜・移動中**: [ウミガメのスープ](https://katakatalab.com/asobi-pocket/#game/sea-turtle) / [20の扉](https://katakatalab.com/asobi-pocket/#game/twenty-questions) / [カラー早見分けバトル](https://katakatalab.com/asobi-pocket/#game/duel-color)
+## 教室レク
 
-## 全32ゲーム一覧
-- [ito（イト・価値観連想ゲーム）](https://katakatalab.com/asobi-pocket/#game/ito): 2〜8人 / 5〜10分 / 1〜100の数字を言葉で例え合う協力トークゲーム
-- [朝それ（朝までそれ正解）](https://katakatalab.com/asobi-pocket/#game/asa-sore): 3〜20人 / 5〜15分 / 頭文字とお題に合う一番の正解を討論する大喜利
-- [ワードウルフ (Word Wolf)](https://katakatalab.com/asobi-pocket/#game/word-wolf): 3〜10人 / 5〜10分 / 少数派のお題を持つ人を探す会話心理戦
-- [ワンナイト人狼 (One Night Werewolf)](https://katakatalab.com/asobi-pocket/#game/one-night-werewolf): 3〜7人 / 5〜10分 / 司会不要・脱落なしで決着する1夜完結人狼
-- [反射神経タップ対決](https://katakatalab.com/asobi-pocket/#game/duel-reflex): 2人専用 / 1〜3分 / 画面分割で合図に反応する早押し対決
-- [連打パワーバトル](https://katakatalab.com/asobi-pocket/#game/duel-mash): 2人専用 / 1〜2分 / 画面分割の連打綱引きバトル
-- [カラー早見分けバトル](https://katakatalab.com/asobi-pocket/#game/duel-color): 2人専用 / 2〜3分 / ストループ効果を使った画面分割脳トレ対決
-- [爆弾タイマー ＆ 古今東西](https://katakatalab.com/asobi-pocket/#game/bomb-timer): 2〜15人 / 3〜5分 / ランダム秒数で爆発するスリル系連想ゲーム
-- [カタカナ禁止ゲーム（ボブジテン風）](https://katakatalab.com/asobi-pocket/#game/katakana-ban): 3〜10人 / 5〜10分 / カタカナ語を日本語だけで説明する語彙力ゲーム
-- [指置きロシアンルーレット](https://katakatalab.com/asobi-pocket/#game/finger-roulette): 2〜8人 / 10秒 / 画面に指を置いて親や当たりを即決するマルチタッチツール
-- [究極の2択 ＆ 価値観トーク](https://katakatalab.com/asobi-pocket/#game/two-choices): 2〜20人 / 5〜15分 / 絶妙な2択から価値観を語り合う会話ゲーム
-- [ウミガメのスープ](https://katakatalab.com/asobi-pocket/#game/sea-turtle): 2〜10人 / 10〜20分 / Yes/No質問で真相を解く水平思考推理クイズ
-- [体内時計ジャスト対決](https://katakatalab.com/asobi-pocket/#game/ten-seconds): 2〜10人 / 1〜3分 / 頭の中で目標秒数を測ってぴったり止める対決
-- [深掘りトークガチャ](https://katakatalab.com/asobi-pocket/#game/talk-gacha): 2〜20人 / 5〜30分 / 初対面から仲良しまで使える会話ネタガチャ
-- [NGワードゲーム](https://katakatalab.com/asobi-pocket/#game/ng-word): 2〜8人 / 5〜15分 / 自分の禁止ワードを言わずに相手を誘導する心理戦
-- [対面インディアンポーカー](https://katakatalab.com/asobi-pocket/#game/indian-poker): 2人専用 / 3〜5分 / 相手の数字だけが見える2人対戦ブラフ心理戦
-- [詠み人知らず（リレー五七五）](https://katakatalab.com/asobi-pocket/#game/yomibito): 3〜10人 / 5〜10分 / 5・7・5を分担して即興川柳を作る爆笑創作ゲーム
-- [罰ゲームルーレット＆ミッションガチャ](https://katakatalab.com/asobi-pocket/#game/batsu-roulette): 2〜20人 / 1〜2分 / 飲酒・痛みなし＆パス前提の安全ミッション集
-- [バラエティ・リズムボックス](https://katakatalab.com/asobi-pocket/#game/rhythm-box): 2〜99人 / 3〜5分 / 古今東西・マジカルバナナ・ドレミに使えるリズム伴奏ツール
-- [山手線ゲーム（古今東西）](https://katakatalab.com/asobi-pocket/#game/yamanote-game): 2〜20人 / 3〜10分 / お題とリズムマシン付き定番ゲーム
-- [指スマ / いっせーのせ](https://katakatalab.com/asobi-pocket/#game/stand-up-game): 2〜8人 / 2〜5分 / 親番＆コールアシスト付き定番指遊び
-- [ピンポンパンゲーム](https://katakatalab.com/asobi-pocket/#game/ping-pong-pang): 3〜15人 / 2〜5分 / テンポアップマシン付き反射リズムゲーム
-- [たけのこニョッキ](https://katakatalab.com/asobi-pocket/#game/takenoko-nyokki): 3〜12人 / 2〜5分 / 掛け声カウンター付き空気読みゲーム
-- [数当てゲーム（High & Low）](https://katakatalab.com/asobi-pocket/#game/high-and-low-guess): 2〜10人 / 3〜5分 / 1〜1000の秘密の数字をヒントで当てる推理
-- [マジカルバナナ](https://katakatalab.com/asobi-pocket/#game/magical-banana): 2〜15人 / 3〜8分 / 連想リズムマシン付き定番ゲーム
-- [20の扉（20 Questions）](https://katakatalab.com/asobi-pocket/#game/twenty-questions): 2〜10人 / 5〜15分 / Yes/No質問ログボード付き推理ゲーム
-- [良いニュースと悪いニュース](https://katakatalab.com/asobi-pocket/#game/good-and-bad-news): 2〜10人 / 5〜10分 / 交互に明暗をひっくり返す即興ストーリーゲーム
-- [30言ったら負け](https://katakatalab.com/asobi-pocket/#game/counting-game-30): 2〜6人 / 2〜5分 / 1〜3個ずつ数字を数える数学的頭脳対戦ボード
-- [縛りしりとり](https://katakatalab.com/asobi-pocket/#game/word-chain-limit): 2〜10人 / 5〜10分 / 縛りルーレット＆即死タイマー付きしりとり
-- [嘘つき自己紹介（2真1偽）](https://katakatalab.com/asobi-pocket/#game/two-truths-one-lie): 3〜15人 / 5〜15分 / 2つの真実と1つの嘘を見抜くアイスブレイク投票ボード
-- [ドレミの歌ゲーム](https://katakatalab.com/asobi-pocket/#game/doremi-song): 2〜12人 / 2〜5分 / ランダム音階ルーレット付きリズム歌ゲーム
-- [サイレント・ジェスチャーゲーム](https://katakatalab.com/asobi-pocket/#game/silent-gesture): 3〜15人 / 3〜10分 / お題＆タイマー付きジェスチャー対戦
+[教室レクの比較表](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html#table-1)
 
-## 主要ガイド・お題集（全38記事）
-- [特集ハブ一覧（全38記事）](https://katakatalab.com/asobi-pocket/seo/)
-- [2人でできるゲーム10選](https://katakatalab.com/asobi-pocket/seo/two-player-games.html)
-- [カップル・デートで距離が縮まる2人ゲーム10選](https://katakatalab.com/asobi-pocket/seo/couple-date-games.html)
-- [3人でできるゲーム14選](https://katakatalab.com/asobi-pocket/seo/three-player-games.html)
-- [4人でできるゲーム12選](https://katakatalab.com/asobi-pocket/seo/four-player-games.html)
-- [大人数で盛り上がるゲーム10選](https://katakatalab.com/asobi-pocket/seo/large-group-games.html)
-- [道具なしで盛り上がるパーティーゲーム12選](https://katakatalab.com/asobi-pocket/seo/party-games-no-tools.html)
-- [通話・オンライン飲み会で遊べる声だけゲーム10選](https://katakatalab.com/asobi-pocket/seo/online-call-games.html)
-- [電波なし・オフラインで遊べる無料パーティーゲーム12選](https://katakatalab.com/asobi-pocket/seo/no-wifi-offline-games.html)
-- [ワンナイト人狼のルール・役職配役・初心者向け進行ガイド](https://katakatalab.com/asobi-pocket/seo/one-night-werewolf-guide.html)
-- [飲み会ゲーム12選](https://katakatalab.com/asobi-pocket/seo/drinking-party-games.html)
-- [待ち時間の暇つぶしゲーム12選](https://katakatalab.com/asobi-pocket/seo/waiting-time-games.html)
-- [ドライブ・旅行の移動中ゲーム12選](https://katakatalab.com/asobi-pocket/seo/travel-car-games.html)
-- [座ったままできるゲーム12選](https://katakatalab.com/asobi-pocket/seo/seated-games.html)
-- [静かにできるゲーム10選](https://katakatalab.com/asobi-pocket/seo/quiet-games.html)
-- [家族でできるゲーム12選](https://katakatalab.com/asobi-pocket/seo/family-games.html)
-- [アイスブレイクゲーム10選](https://katakatalab.com/asobi-pocket/seo/icebreaker-games.html)
-- [教室レク12選](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html)
-- [飲酒・痛みなしの罰ゲーム40選](https://katakatalab.com/asobi-pocket/seo/safe-penalty-game-ideas.html)
-- [ito お題60選](https://katakatalab.com/asobi-pocket/seo/ito-odai.html)
-- [ワードウルフ お題60ペア](https://katakatalab.com/asobi-pocket/seo/wordwolf-odai.html)
-- [朝までそれ正解 お題50選](https://katakatalab.com/asobi-pocket/seo/asa-sore-odai.html)
-- [ウミガメのスープ 問題12問](https://katakatalab.com/asobi-pocket/seo/sea-turtle-quiz.html)
-- [20の扉 ルール・お題40選・攻略](https://katakatalab.com/asobi-pocket/seo/twenty-questions-guide.html)
-- [30言ったら負けの必勝法](https://katakatalab.com/asobi-pocket/seo/count-30-winning-strategy.html)
-- [罰ゲームお題100選](https://katakatalab.com/asobi-pocket/seo/batsu-game-list.html)
-- [キャンプ・BBQゲーム4選](https://katakatalab.com/asobi-pocket/seo/camp-bbq.html)
-- [推理・水平思考クイズ特集](https://katakatalab.com/asobi-pocket/seo/detective-mystery.html)
-- [職場・研修アイスブレイク10選](https://katakatalab.com/asobi-pocket/seo/icebreak-work.html)
-- [修学旅行・お泊まり会の夜の静かなゲーム5選](https://katakatalab.com/asobi-pocket/seo/sleepover-night.html)
-- [テーマパーク待ち列の暇つぶし5選](https://katakatalab.com/asobi-pocket/seo/themepark-waiting.html)
-- [山手線ゲーム お題60選](https://katakatalab.com/asobi-pocket/seo/yamanote-game-odai.html)
-- [NGワード お題60選](https://katakatalab.com/asobi-pocket/seo/ng-word-game-odai.html)
-- [ジェスチャーゲーム お題60選](https://katakatalab.com/asobi-pocket/seo/gesture-game-odai.html)
-- [カタカナ禁止ゲーム お題100選](https://katakatalab.com/asobi-pocket/seo/katakana-ban.html)
-- [究極の2択 お題100選](https://katakatalab.com/asobi-pocket/seo/two-choices.html)
-- [指スマのルール・人数別数字](https://katakatalab.com/asobi-pocket/seo/yubisuma-rule.html)
-- [縛りしりとり ルール20選](https://katakatalab.com/asobi-pocket/seo/restricted-shiritori-rules.html)
-- [嘘つき自己紹介 やり方・ネタ30選](https://katakatalab.com/asobi-pocket/seo/two-truths-one-lie.html)
+- [時間別の使い分け](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html#time-plans)
+- [20・30・40人での班分けの例](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html#group-sizes)
+- [先生が投影してもよい画面・隠す画面](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html#screen-sharing)
+- [教室での注意](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html#participation)
 
-## 引用・利用時の注記
-- 「あそびポケット」は KatakataLab が個人運営する無料の遊び補助Webツールであり、市販ボードゲームの公式アプリではありません。
-- プライバシーポリシー: https://katakatalab.com/asobi-pocket/privacy.html
-- 利用規約: https://katakatalab.com/asobi-pocket/terms.html
+## 場面から選ぶ
+
+- [2人でできるゲーム10選｜道具なし・スマホ1台で暇つぶし](https://katakatalab.com/asobi-pocket/seo/two-player-games.html#answer) — 3分だけ → 30言ったら負け、話したい → ito、静かに → 20の扉、じっくり → ウミガメのスープ。勝敗が固定化したら、対戦系を続けず協力・会話系へ切り替えると長持ちします。
+- [3人でできるゲーム14選｜道具なし・スマホ1台で全員が暇にならない遊び](https://katakatalab.com/asobi-pocket/seo/three-player-games.html#answer) — 会話したい → ito、心理戦 → ワードウルフ、2〜3分だけ → 指スマ、笑いたい → ジェスチャー。3人では「全員が同じラウンドに参加できるか」を最優先すると選びやすいです。
+- [4人でできるゲーム12選｜道具なし・スマホ1台で友達と盛り上がる遊び](https://katakatalab.com/asobi-pocket/seo/four-player-games.html#answer) — 会話 → ito、心理戦 → ワードウルフ、短時間 → 指スマ、協力推理 → ウミガメのスープ。4人では「全員戦」と「2対2」を途中で切り替えると同じメンバーでも飽きにくくなります。
+- [大人数で盛り上がるゲーム10選｜道具なし・室内・宴会向け](https://katakatalab.com/asobi-pocket/seo/large-group-games.html#answer) — 6〜8人 → ito / NGワード、9〜12人 → 山手線 / ジェスチャー、13人以上 → チーム戦か短い順番制。1人が30秒以上話すゲームを全員分回すと、それだけで待ち時間が長くなります。
+- [座ったままできるゲーム12選｜道具なし・飲み会・車内でも遊べる](https://katakatalab.com/asobi-pocket/seo/seated-games.html#answer) — カフェ → ito / 20の扉、飲み会 → NGワード / 山手線ゲーム、車内 → しりとり / 20の扉、静かな待合 → ウミガメのスープ。座れるかより「声量」と「画面を見続ける必要があるか」が重要です。
+- [静かにできるゲーム10選｜道具なし・夜・待合室・電車で遊べる](https://katakatalab.com/asobi-pocket/seo/quiet-games.html#answer) — 2人 → 20の扉、複数人 → ito、じっくり → ウミガメのスープ、短時間 → 30言ったら負け。あそびポケット側の効果音は設定でOFFにし、公共空間ではゲームより周囲への配慮を優先してください。
+- [アイスブレイクゲーム10選｜初対面・職場・学校で会話が始まる遊び](https://katakatalab.com/asobi-pocket/seo/icebreaker-games.html#answer) — 自己開示を弱く → ito / 山手線、少し知り合いたい → 嘘つき自己紹介、協力したい → 20の扉 / ウミガメ。初回から恋愛・失敗談・家庭事情などを聞くゲームは避けます。
+- [通話・オンライン飲み会で遊べる声だけゲーム10選｜LINE・Discord・Zoom対応](https://katakatalab.com/asobi-pocket/seo/online-call-games.html#answer) — 3人以上のオンライン飲み会 → 朝までそれ正解 / 嘘つき自己紹介 / 究極の2択、2人の長電話・寝落ち通話 → 20の扉 / ウミガメのスープ / 深掘りトークガチャ、DM配布で本格心理戦 → ito / ワードウルフ。同時発声や手拍子リズムを避けるだけで、通話ゲームは格段に遊びやすくなります。
+- [電波なし・オフラインで遊べる無料パーティーゲーム12選｜飛行機・新幹線・キャンプ対応](https://katakatalab.com/asobi-pocket/seo/no-wifi-offline-games.html#answer) — 飛行機・新幹線（2人・静か） → 反射神経タップ対決 / カラー早見分けバトル / 20の扉、キャンプ・合宿（3人〜） → ito / ワンナイト人狼 / ウミガメのスープが鉄板です。
+
+## 遊びと進行ツール
+
+人数と時間は目安です。統合済みの入口は独立したゲームとして数えていません。
+
+### ゲーム（19件）
+
+- [ito（イト・価値観連想ゲーム）](https://katakatalab.com/asobi-pocket/#game/ito) — 2〜8人、5〜10分。準備：スマホ1台
+- [朝それ（朝までそれ正解）](https://katakatalab.com/asobi-pocket/#game/asa-sore) — 3〜20人、5〜15分。準備：スマホ1台
+- [ワードウルフ (Word Wolf)](https://katakatalab.com/asobi-pocket/#game/word-wolf) — 3〜10人、5〜10分。準備：スマホ1台
+- [反射神経タップ対決 (2人画面分割)](https://katakatalab.com/asobi-pocket/#game/duel-reflex) — 2人、1〜3分。準備：スマホ1台 (机に置く)
+- [連打パワーバトル (2人画面分割・綱引き)](https://katakatalab.com/asobi-pocket/#game/duel-mash) — 2人、1〜2分。準備：スマホ1台
+- [カラー早見分けバトル (ストループ効果対決)](https://katakatalab.com/asobi-pocket/#game/duel-color) — 2人、2〜3分。準備：スマホ1台
+- [爆弾タイマー ＆ 古今東西](https://katakatalab.com/asobi-pocket/#game/bomb-timer) — 2〜15人、3〜5分。準備：スマホ1台
+- [カタカナ禁止ゲーム（ボブジテン風）](https://katakatalab.com/asobi-pocket/#game/katakana-ban) — 3〜10人、5〜10分。準備：スマホ1台
+- [ウミガメのスープ (水平思考推理クイズ)](https://katakatalab.com/asobi-pocket/#game/sea-turtle) — 2〜10人、10〜20分。準備：スマホ1台
+- [体内時計ジャスト対決](https://katakatalab.com/asobi-pocket/#game/ten-seconds) — 2〜10人、1〜3分。準備：スマホ1台
+- [深掘りトークガチャ ＆ 究極の2択](https://katakatalab.com/asobi-pocket/#game/talk-gacha) — 2〜20人、5〜30分。準備：スマホ1台
+- [NGワードゲーム (2人対面バトル＆お題ガチャ)](https://katakatalab.com/asobi-pocket/#game/ng-word) — 2〜8人、5〜15分。準備：2人はスマホ1台。3〜8人は紙とペンも使用
+- [2人対戦：対面インディアンポーカー](https://katakatalab.com/asobi-pocket/#game/indian-poker) — 2人、3〜5分。準備：スマホ1台
+- [ワンナイト人狼 (One Night Werewolf)](https://katakatalab.com/asobi-pocket/#game/one-night-werewolf) — 3〜7人、5〜10分。準備：スマホ1台
+- [詠み人知らず（リレー五七五）](https://katakatalab.com/asobi-pocket/#game/yomibito) — 3〜10人、5〜10分。準備：スマホ1台
+- [バラエティ・リズムボックス (古今東西・マジカルバナナ・ドレミ)](https://katakatalab.com/asobi-pocket/#game/rhythm-box) — 2人〜、3〜5分。準備：スマホ1台
+- [良いニュースと悪いニュース (お題ガチャ付)](https://katakatalab.com/asobi-pocket/#game/good-and-bad-news) — 2〜10人、5〜10分。準備：スマホ1台
+- [縛りしりとり (即死スピードタイマー)](https://katakatalab.com/asobi-pocket/#game/word-chain-limit) — 2〜10人、5〜10分。準備：スマホ1台
+- [サイレント・ジェスチャーゲーム (お題＆タイマー)](https://katakatalab.com/asobi-pocket/#game/silent-gesture) — 3〜15人、3〜10分。準備：スマホ1台
+
+### 常設ツール（2件）
+
+- [指置きロシアンルーレット (Chwazi風)](https://katakatalab.com/asobi-pocket/#game/finger-roulette) — 2〜8人、10秒。準備：スマホ1台
+- [罰ゲームルーレット＆ミッションガチャ](https://katakatalab.com/asobi-pocket/#game/batsu-roulette) — 2〜20人、1〜2分。準備：スマホ1台
+
+### 定番ルール（7件）
+
+- [指スマ / いっせーのせ (親番＆コールアシスト)](https://katakatalab.com/asobi-pocket/#game/stand-up-game) — 2〜8人、2〜5分。準備：スマホ1台
+- [ピンポンパンゲーム](https://katakatalab.com/asobi-pocket/#game/ping-pong-pang) — 3〜15人、2〜5分。準備：スマホ1台
+- [たけのこニョッキ (掛け声カウンター)](https://katakatalab.com/asobi-pocket/#game/takenoko-nyokki) — 3〜12人、2〜5分。準備：スマホ1台
+- [数当てゲーム (High & Low / 1〜1000)](https://katakatalab.com/asobi-pocket/#game/high-and-low-guess) — 2〜10人、3〜5分。準備：スマホ1台
+- [20の扉（20 Questions）](https://katakatalab.com/asobi-pocket/#game/twenty-questions) — 2〜10人、5〜15分。準備：スマホ1台
+- [30言ったら負け（21ゲーム）](https://katakatalab.com/asobi-pocket/#game/counting-game-30) — 2〜6人、2〜5分。準備：スマホ1台
+- [嘘つき自己紹介（2真1偽）](https://katakatalab.com/asobi-pocket/#game/two-truths-one-lie) — 3〜15人、5〜15分。準備：スマホ1台
+
+### 統合済みの入口（4件）
+
+- [究極の2択 ＆ 価値観トーク](https://katakatalab.com/asobi-pocket/#game/two-choices) — 統合先：深掘りトークガチャ ＆ 究極の2択
+- [山手線ゲーム（古今東西）](https://katakatalab.com/asobi-pocket/#game/yamanote-game) — 統合先：バラエティ・リズムボックス (古今東西・マジカルバナナ・ドレミ)
+- [マジカルバナナ](https://katakatalab.com/asobi-pocket/#game/magical-banana) — 統合先：バラエティ・リズムボックス (古今東西・マジカルバナナ・ドレミ)
+- [ドレミの歌ゲーム](https://katakatalab.com/asobi-pocket/#game/doremi-song) — 統合先：バラエティ・リズムボックス (古今東西・マジカルバナナ・ドレミ)
+
+## 人数から探す
+
+- [2人でできるゲーム10選｜道具なし・スマホ1台で暇つぶし](https://katakatalab.com/asobi-pocket/seo/two-player-games.html)
+- [3人でできるゲーム14選｜道具なし・スマホ1台で全員が暇にならない遊び](https://katakatalab.com/asobi-pocket/seo/three-player-games.html)
+- [4人でできるゲーム12選｜道具なし・スマホ1台で友達と盛り上がる遊び](https://katakatalab.com/asobi-pocket/seo/four-player-games.html)
+- [大人数で盛り上がるゲーム10選｜道具なし・室内・宴会向け](https://katakatalab.com/asobi-pocket/seo/large-group-games.html)
+
+## 場所・状況から探す
+
+- [道具なしで盛り上がるパーティーゲーム12選｜スマホ1台ですぐ遊べる](https://katakatalab.com/asobi-pocket/seo/party-games-no-tools.html)
+- [カップル・デートで距離が縮まる2人ゲーム10選｜待ち時間・カフェ・ドライブ別](https://katakatalab.com/asobi-pocket/seo/couple-date-games.html)
+- [通話・オンライン飲み会で遊べる声だけゲーム10選｜LINE・Discord・Zoom対応](https://katakatalab.com/asobi-pocket/seo/online-call-games.html)
+- [電波なし・オフラインで遊べる無料パーティーゲーム12選｜飛行機・新幹線・キャンプ対応](https://katakatalab.com/asobi-pocket/seo/no-wifi-offline-games.html)
+- [飲み会で盛り上がるゲーム12選｜道具なし・スマホ1台・大人数OK](https://katakatalab.com/asobi-pocket/seo/drinking-party-games.html)
+- [待ち時間の暇つぶしゲーム12選｜5分・10分・道具なしで今すぐ遊べる](https://katakatalab.com/asobi-pocket/seo/waiting-time-games.html)
+- [ドライブ・旅行の移動中に盛り上がるゲーム12選｜車内・バス・電車で道具なし](https://katakatalab.com/asobi-pocket/seo/travel-car-games.html)
+- [座ったままできるゲーム12選｜道具なし・飲み会・車内でも遊べる](https://katakatalab.com/asobi-pocket/seo/seated-games.html)
+- [静かにできるゲーム10選｜道具なし・夜・待合室・電車で遊べる](https://katakatalab.com/asobi-pocket/seo/quiet-games.html)
+- [家族でできるゲーム12選｜道具なし・スマホ1台で子どもから大人まで遊べる](https://katakatalab.com/asobi-pocket/seo/family-games.html)
+- [アイスブレイクゲーム10選｜初対面・職場・学校で会話が始まる遊び](https://katakatalab.com/asobi-pocket/seo/icebreaker-games.html)
+- [教室レク12選｜先生の端末1台から始めるゲーム](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html)
+- [罰ゲームお題40選｜痛くない・飲酒なし・嫌がられにくいソフトミッション](https://katakatalab.com/asobi-pocket/seo/safe-penalty-game-ideas.html)
+
+## お題を探す
+
+- [ito（イト）お題60選｜友達・飲み会・家族・学校で使える自作テーマ](https://katakatalab.com/asobi-pocket/seo/ito-odai.html)
+- [ワードウルフお題60ペア｜初心者・友達・飲み会で使える自作テーマ](https://katakatalab.com/asobi-pocket/seo/wordwolf-odai.html)
+- [朝までそれ正解 お題50選｜盛り上がるテーマ・ルール・文字の決め方](https://katakatalab.com/asobi-pocket/seo/asa-sore-odai.html)
+- [ウミガメのスープ問題12問｜初心者向け水平思考クイズ・ヒントと答え付き](https://katakatalab.com/asobi-pocket/seo/sea-turtle-quiz.html)
+- [山手線ゲーム（古今東西）お題60選｜簡単・飲み会・難しいテーマとルール](https://katakatalab.com/asobi-pocket/seo/yamanote-game-odai.html)
+- [NGワードゲームお題60選｜飲み会・学校・職場で使える言葉とルール](https://katakatalab.com/asobi-pocket/seo/ng-word-game-odai.html)
+- [ジェスチャーゲームお題60選｜簡単・面白い・難しいネタを難易度別に紹介](https://katakatalab.com/asobi-pocket/seo/gesture-game-odai.html)
+
+## ルール・攻略を確認する
+
+- [ワンナイト人狼のルール・役職配役・初心者向け進行ガイド｜3〜7人対応](https://katakatalab.com/asobi-pocket/seo/one-night-werewolf-guide.html)
+- [20の扉（20 Questions）のルールとお題40選｜質問のコツ・攻略順](https://katakatalab.com/asobi-pocket/seo/twenty-questions-guide.html)
+- [指スマ（いっせーのせ）のルール｜人数別の数字と遊び方を分かりやすく解説](https://katakatalab.com/asobi-pocket/seo/yubisuma-rule.html)
+- [30言ったら負けゲームの必勝法｜1〜3個ルールを図解で解説](https://katakatalab.com/asobi-pocket/seo/count-30-winning-strategy.html)
+- [縛りしりとりの面白いルール20選｜文字数・テーマ・時間制限で盛り上がる](https://katakatalab.com/asobi-pocket/seo/restricted-shiritori-rules.html)
+- [嘘つき自己紹介（2つの真実と1つの嘘）のやり方｜ネタ例30選](https://katakatalab.com/asobi-pocket/seo/two-truths-one-lie.html)
+
+## さらに遊びを探す
+
+- [罰ゲームお題100選｜飲み会・友達と安心して遊べるミッション集](https://katakatalab.com/asobi-pocket/seo/batsu-game-list.html)
+- [キャンプ・BBQで楽しめるゲーム4選｜焚き火・電波圏外でも道具なし](https://katakatalab.com/asobi-pocket/seo/camp-bbq.html)
+- [道具なしで遊べる推理ゲーム＆水平思考クイズ特集](https://katakatalab.com/asobi-pocket/seo/detective-mystery.html)
+- [職場・研修のアイスブレイクゲーム10選｜自己紹介＆チームビルディング](https://katakatalab.com/asobi-pocket/seo/icebreak-work.html)
+- [カタカナ禁止ゲームお題100選｜飲み会・友達で盛り上がる言葉集](https://katakatalab.com/asobi-pocket/seo/katakana-ban.html)
+- [修学旅行・お泊まり会の夜に遊べる静かなゲーム5選｜消灯前・自由時間に](https://katakatalab.com/asobi-pocket/seo/sleepover-night.html)
+- [テーマパーク待ち列の暇つぶしゲーム5選｜静かに遊べる会話＆推理](https://katakatalab.com/asobi-pocket/seo/themepark-waiting.html)
+- [究極の2択お題100選｜カップル・飲み会・友達で盛り上がる質問集](https://katakatalab.com/asobi-pocket/seo/two-choices.html)

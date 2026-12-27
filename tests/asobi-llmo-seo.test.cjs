@@ -37,6 +37,56 @@ function parseJsonLd(html) {
   return nodes;
 }
 
+test('本文・ゲームデータと構造化データ・テキスト索引を同期する', () => {
+  const { execFileSync } = require('node:child_process');
+  execFileSync(process.platform === 'win32' ? 'python' : 'python3',
+    [path.join(__dirname, '../scripts/sync-asobi-references.py'), '--check']);
+  const read = name => fs.readFileSync(path.join(APP_ROOT, name), 'utf8');
+  const catalog = parseJsonLd(read('index.html')).find(n => n['@type'] === 'ItemList');
+  const games = loadGames();
+  for (const [i, entry] of catalog.itemListElement.entries()) {
+    const g = games[i];
+    assert.equal(entry.item['@id'], entry.url);
+    assert.equal(entry.item.name, g.title);
+    if (['U', 'merged'].includes(g.section)) {
+      assert.notEqual(entry.item['@type'], 'Game');
+    } else {
+      const count = entry.item.numberOfPlayers;
+      assert.equal(count.minValue, g.minPlayers);
+      assert.equal(count.maxValue, g.maxPlayers === 99 ? undefined : g.maxPlayers);
+    }
+  }
+  const full = read('llms-full.txt');
+  for (const text of [full, read('llms.txt')]) {
+    assert.ok(text.includes(games.find(g => g.id === 'ng-word').preparation));
+    assert.doesNotMatch(text, /全32ゲーム|全32種類のゲーム|99人/);
+  }
+  const hub = parseJsonLd(read('seo/index.html')).find(n => n['@type'] === 'CollectionPage');
+  for (const entry of hub.mainEntity.itemListElement) {
+    const src = read('seo/' + path.basename(entry.url));
+    const nodes = parseJsonLd(src);
+    const article = nodes.find(n => n['@type'] === 'Article');
+    assert.equal(entry.item['@id'], article['@id']);
+    assert.ok(visibleBody(src).includes(article.abstract), entry.url);
+    const questions = nodes.find(n => n['@type'] === 'FAQPage').mainEntity;
+    for (const part of [...article.hasPart, ...questions]) {
+      const url = new URL(part.url);
+      assert.equal(url.origin + url.pathname, article.url);
+      assert.ok(url.hash);
+      assert.equal(src.split(' id="' + url.hash.slice(1) + '"').length, 2, part.url);
+      assert.ok(full.includes(part.url), part.url);
+    }
+    for (const item of article.mentions) {
+      assert.ok(src.includes('#game/' + item.url.split('#game/')[1]));
+      assert.ok(catalog.itemListElement.some(g => g.url === item.url));
+    }
+  }
+  for (const id of ['group-sizes', 'time-plans', 'screen-sharing', 'participation']) {
+    assert.ok(full.includes('classroom-recreation-games.html#' + id));
+  }
+  assert.ok(full.includes('30人 / 6班×5人'));
+});
+
 function visibleBody(html) {
   return html.slice(html.indexOf('<body'))
     .replace(/<script\b[\s\S]*?<\/script>/gi, '')
