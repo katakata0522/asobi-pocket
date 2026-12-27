@@ -390,11 +390,15 @@
   /**
    * 縛りしりとりの入力語バリデーション（重複・「ん」終了・頭文字不一致）
    */
-  function validateWordChainEntry(word, existingWords = [], toHiraganaFn = defaultToHiragana) {
+  function validateWordChainEntry(word, existingWords = [], toHiraganaFn = defaultToHiragana, linkLength = 1) {
     const trimmed = String(word || "").trim();
     if (!trimmed) return { ok: false, reason: "empty", message: "言葉を入力してください" };
     const norm = (v) => (typeof toHiraganaFn === "function" ? toHiraganaFn(v) : defaultToHiragana(v));
     const currentNorm = norm(trimmed);
+    const two = linkLength === 2;
+    const nextLink = text => two
+      ? text.replace(/[〜～・\s、。！？!?]+$/g, "").slice(-2)
+      : extractLastKana(text);
     const list = Array.isArray(existingWords) ? existingWords : [];
 
     if (list.some((used) => norm(used) === currentNorm)) {
@@ -403,10 +407,10 @@
 
     if (list.length > 0) {
       const prevNorm = norm(list[list.length - 1]);
-      const expected = extractLastKana(prevNorm);
-      const actual = extractFirstKana(currentNorm);
+      const expected = nextLink(prevNorm);
+      const actual = two ? currentNorm.slice(0, expected.length) : extractFirstKana(currentNorm);
       const isKana = (ch) => /^[\u3041-\u3096]$/.test(ch);
-      if (isKana(expected) && isKana(actual) && expected !== actual) {
+      if ((two || (isKana(expected) && isKana(actual))) && expected !== actual) {
         return {
           ok: false,
           reason: "mismatch",
@@ -422,7 +426,10 @@
       return { ok: false, reason: "ends_with_n", message: "「ん」で終わる言葉です（アウト）" };
     }
 
-    return { ok: true, reason: "ok", nextKana: lastChar };
+    if (two && nextLink(currentNorm).length < 2) {
+      return { ok: false, reason: "short", message: "2文字以上の言葉を入れてください" };
+    }
+    return { ok: true, reason: "ok", nextKana: nextLink(currentNorm) };
   }
 
   /**

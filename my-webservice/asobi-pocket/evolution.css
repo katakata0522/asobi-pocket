@@ -3643,14 +3643,29 @@ html.dark-mode .card-title-link {
 }
 
 .ito-player-tag {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
   font-weight: 700;
   color: var(--ink, #1c1b18);
   font-size: 0.96rem;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.4;
   max-width: 100%;
+}
+.ito-player-tag b { white-space: nowrap; }
+.ito-player-tag span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 480px) {
+  .ito-card-item {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 6px 10px;
+    padding: 9px 10px;
+  }
+  .ito-card-item .ito-card-moves { grid-column: 1 / -1; justify-content: flex-end; }
+  .ito-card-item .ito-card-moves button { min-width: 40px; min-height: 40px; }
+  .ten-sec-card .stopwatch-screen { font-size: clamp(1.65rem, 10vw, 3rem); white-space: nowrap; padding: 16px 4px; margin: 12px 0; }
+  .ten-sec-card .target-select-row { gap: 4px; }
+  .ten-sec-card .target-select-row .btn-pill { padding-inline: 8px; }
 }
 
 .ito-card-masked {
@@ -5545,3 +5560,10 @@ html.dark-mode .btn-choice-b:hover {
     margin-inline-start: auto;
   }
 }
+
+/* 選択肢と票の追加を区別する。 */
+.talk-gacha-card .btn-toggle-group:has(> [data-talkmode]) { width: 100%; }
+.talk-gacha-card [data-talkmode] { min-height: 44px; padding-inline: 6px; }
+.talk-gacha-card :is(#btn-vote-a, #btn-vote-b)::before { content: "＋ "; }
+.talk-gacha-card :is(#btn-vote-a, #btn-vote-b, #btn-undo-a, #btn-undo-b) { min-height: 40px; min-width: 40px; }
+.detail-tab-btn:disabled { opacity: .8; cursor: default; }

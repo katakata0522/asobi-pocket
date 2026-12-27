@@ -21,6 +21,8 @@ test('saved katakana topics join the normal deck; removed topics are not drawn',
   }
   const assertDeck = async expected => {
     await page.locator('[data-tab="tool"]').click();
+    await expect(target).toHaveCount(0);
+    await page.locator('#btn-kata-timer').click();
     await expect(target).toBeVisible();
     const drawn = await page.evaluate(count => {
       const words = [];

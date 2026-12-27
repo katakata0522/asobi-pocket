@@ -11,7 +11,7 @@ test('truths keyboard voting, reveal, and next person with repeat protection',as
  await page.keyboard.press('Enter');await expect(plus).toBeFocused();await expect(page.locator('#truth-card-0')).toContainText('1\u7968');
  await page.keyboard.press('Shift+Tab');const minus=page.locator('.btn-vote-minus[data-idx="0"]');await expect(minus).toBeFocused();
  await page.keyboard.press('Enter');await expect(minus).toBeDisabled();await expect(plus).toBeFocused();
- const truth=page.locator('.topic-box').filter({hasText:'True A'});const check=truth.locator('.btn-check-lie');await check.focus();await page.keyboard.press('Enter');await expect(truth.locator('.btn-vote-plus')).toBeFocused();
+ const truth=page.locator('.topic-box').filter({hasText:'True A'});const check=truth.locator('.btn-check-lie');await check.focus();await page.keyboard.press('Enter');await expect(page.locator('#btn-reveal-all-truths')).toBeFocused();await expect(page.locator('.btn-vote-plus')).toHaveCount(0);
  await expect(truth.locator('.btn-check-lie')).toHaveCount(0);
  const lie=page.locator('.topic-box').filter({hasText:'False C'});await lie.locator('.btn-check-lie').focus();await page.keyboard.down('Enter');const restart=page.locator('#btn-restart-truths');await expect(restart).toBeFocused();await expect(restart).toBeInViewport();
  await page.keyboard.down('Enter');await expect(restart).toBeVisible();await page.keyboard.up('Enter');

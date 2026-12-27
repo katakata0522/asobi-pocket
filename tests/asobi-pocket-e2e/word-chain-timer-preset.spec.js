@@ -1,8 +1,10 @@
+import { useSingleLink } from './game-navigation';
 import { test, expect } from '@playwright/test';
 
 test('しりとりの制限時間だけ変えても、記録と入力途中の言葉は残る', async ({ page }) => {
   await page.route('https://**', route => route.abort());
   await page.goto('./?asobi_test=1#game/word-chain-limit');
+  await useSingleLink(page);
   await page.clock.install();
   const now = await page.evaluate(() => Date.now());
   await page.clock.pauseAt(new Date(now + 60000));

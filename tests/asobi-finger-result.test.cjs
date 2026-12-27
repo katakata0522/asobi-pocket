@@ -34,7 +34,7 @@ function createBoard(pickCount = 1) {
   });
   const canvas = { getContext: () => ctx, getBoundingClientRect: () => rect };
   const buttons = [1,2].map(n => ({
-    dataset: { pick:n }, classList: { toggle() {} },
+    setAttribute(key, value) { this[key] = value; }, dataset: { pick:n }, classList: { toggle() {} },
     addEventListener(kind, fn) { this[kind] = fn; },
   }));
   const container = {
@@ -54,9 +54,10 @@ function createBoard(pickCount = 1) {
   });
   const cleanup = GameTools.renderFingerRoulette(container);
   buttons[pickCount - 1].click({ stopPropagation(){} });
+  assert.equal(buttons[pickCount - 1]['aria-pressed'], 'true');
   return {
     cleanup, toasts,
-    touch(kind, ...touches) { handlers.get(kind)({ touches, preventDefault(){} }); },
+    touch(kind, ...touches) { handlers.get(kind)({ target: {closest: () => null}, touches, preventDefault(){} }); },
     click(x,y) { handlers.get('click')({target:{closest:()=>null},detail:1,clientX:x,clientY:y}); },
     step(ms = 0) {
       const end = now + ms;

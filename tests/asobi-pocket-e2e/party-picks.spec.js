@@ -35,6 +35,7 @@ async function play(page, id, info) {
       await button('#btn-start-wolf'); await button('#btn-reveal-word');
       await expect(page.locator('.the-word')).toBeVisible(); break;
     case 'katakana-ban':
+      await page.locator('#btn-kata-timer').click();
       await button('#btn-kata-correct');
       await expect(page.locator(tool)).toContainText(/正解数:\s*1/); break;
     case 'bomb-timer':
