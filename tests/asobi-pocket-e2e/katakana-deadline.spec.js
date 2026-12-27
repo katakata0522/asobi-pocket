@@ -12,6 +12,7 @@ for (const action of ['correct', 'fail', 'pass']) {
     await page.clock.install({ time });
     await page.clock.pauseAt(new Date(time.getTime() + 1000));
     await page.evaluate(() => { window.__now = Date.now; window.__base = Date.now(); });
+    await page.locator('#btn-kata-timer').click();
     await page.locator('#btn-kata-correct').click();
     await expect(page.locator('.score-badge strong')).toHaveText('1');
     await page.evaluate(() => { Date.now = () => window.__base + 59999; });

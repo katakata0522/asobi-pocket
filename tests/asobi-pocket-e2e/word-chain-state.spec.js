@@ -1,8 +1,10 @@
+import { useSingleLink } from './game-navigation';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://**', route => route.abort());
   await page.goto('./?asobi_test=1#game/word-chain-limit');
+  await useSingleLink(page);
   await page.locator('#chain-word-details summary').click();
 });
 

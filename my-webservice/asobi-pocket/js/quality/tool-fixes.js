@@ -49,6 +49,13 @@
   // result judging never falls back to the unswapped preset values.
   GameTools.renderWordWolf = function renderWordWolfFixed(container, game) {
     const roster = tableRoster();
+    const topicTab = container.closest?.(".detail-container")?.querySelector('[data-tab="presets"]');
+    const topicLabel = topicTab?.textContent.trim();
+    function lockTopics(locked) {
+      if (!topicTab || topicTab.disabled === locked) return;
+      topicTab.disabled = locked;
+      topicTab.textContent = locked ? "お題は終了後" : topicLabel;
+    }
     let articlePreset = game.articleTopic;
     const state = {
       playerCount: 4,
@@ -90,6 +97,7 @@
     function render() {
       clearTimer();
 
+      lockTopics(state.step !== "setup");
       if (state.step === "setup") {
         container.innerHTML = `
           <div class="tool-card">
@@ -318,6 +326,7 @@
       const votedPlayer = state.players.find((player) => player.id === state.selectedVoteId);
       const caughtWolf = votedPlayer?.role === "wolf";
       const waitingForGuess = caughtWolf && state.guessCorrect === null;
+      lockTopics(waitingForGuess);
       const outcome = typeof GameResult !== "undefined"
         ? GameResult.judgeWordWolfOutcome({ votedRole: caughtWolf ? "wolf" : "citizen", guessCorrect: state.guessCorrect })
         : {
@@ -447,11 +456,11 @@
       <div class="finger-roulette-container" id="touch-area">
         <div class="roulette-overlay" id="roulette-overlay">
           <div class="roulette-title">画面に指を置く / PCは2か所以上クリック</div>
-          <div class="roulette-desc">スマホは全員の指を同時に置き、PCはクリックした位置を仮想の指として抽選します。</div>
+          <div class="roulette-desc">先に当たりの人数を選びます。全員が指を置いたまま待つと、当たった人に星が出ます。</div>
           <div class="roulette-mode-select">
             <span>選ぶ人数: </span>
-            <button class="btn-pill active" data-pick="1">1人選ぶ</button>
-            <button class="btn-pill" data-pick="2">2人選ぶ</button>
+            <button class="btn-pill active" data-pick="1" aria-pressed="true">1人選ぶ</button>
+            <button class="btn-pill" data-pick="2" aria-pressed="false">2人選ぶ</button>
           </div>
         </div>
         <canvas id="roulette-canvas"></canvas>
@@ -629,23 +638,27 @@
     };
 
     const syncTouches = (event) => {
+      // 人数ボタンのタップは通常のクリックに任せ、参加者の指にも数えない。
+      if (event.target.closest("button")) return;
+      const touches = [...event.touches].filter(touch =>
+        !touch.target || (area.contains(touch.target) && !touch.target.closest("button")));
       event.preventDefault();
       if (phase === "decided") {
         // Keep the decided participants and their positions until everyone lets go.
-        if (event.touches.length === 0) reset();
+        if (touches.length === 0) reset();
         return;
       }
       const prevTouchCount = [...points.keys()].filter((id) => String(id).startsWith("t-")).length;
       [...points.keys()].filter((id) => String(id).startsWith("t-")).forEach((id) => points.delete(id));
       const rect = canvas.getBoundingClientRect();
-      [...event.touches].forEach((touch, index) => {
+      touches.forEach((touch, index) => {
         points.set(`t-${touch.identifier}`, {
           x: touch.clientX - rect.left,
           y: touch.clientY - rect.top,
           color: colors[index % colors.length]
         });
       });
-      maybeStart(event.touches.length !== prevTouchCount);
+      maybeStart(touches.length !== prevTouchCount);
     };
 
     area.addEventListener("touchstart", syncTouches, { passive: false });
@@ -677,7 +690,10 @@
         event.stopPropagation();
         play("playClick");
         pickCount = Number(button.dataset.pick);
-        container.querySelectorAll(".btn-pill").forEach((item) => item.classList.toggle("active", item === button));
+        container.querySelectorAll(".btn-pill").forEach(item => {
+          item.classList.toggle("active", item === button);
+          item.setAttribute("aria-pressed", String(item === button));
+        });
       });
     });
 

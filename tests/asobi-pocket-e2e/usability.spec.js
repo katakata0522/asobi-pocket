@@ -107,6 +107,7 @@ test('favorites teach first-time use and labels match the selected view', async 
 
 test('reading topics keeps the ongoing round and the list within reach', async ({ page }) => {
   await page.goto('/?asobi_test=1#game/katakana-ban');
+  await page.locator('#btn-kata-timer').click();
   await page.locator('#btn-kata-correct').click();
   const playTab = page.locator('.detail-tab-btn[data-tab="tool"]');
   const returnToGame = page.getByRole('button', { name: '遊びに戻る' });

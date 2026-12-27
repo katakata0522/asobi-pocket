@@ -62,6 +62,7 @@ test('word wolf, two choices, and katakana-ban consume the canonicalized preset 
   expect(choiceTexts[0].trim()).not.toBe(choiceTexts[1].trim());
 
   await page.goto('/#game/katakana-ban');
+  await page.locator('#btn-kata-timer').click();
   await expectUsefulText(page.locator('.katakana-target-word'));
   await expect(page.locator('.katakana-subhint')).toHaveCount(0);
   await page.getByRole('button', { name: '困ったときの言い換えヒント' }).click();

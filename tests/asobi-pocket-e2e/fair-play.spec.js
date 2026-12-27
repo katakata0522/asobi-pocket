@@ -133,7 +133,7 @@ test('旧自作問題を補完して保存、再読み込み後に問題と真�
   await open(page,'sea-turtle');
   await page.evaluate(()=>TopicManager.addCustomTopic('sea-turtle','扉を開けたのはなぜ？'));
   await page.reload();
-  await page.locator('#btn-prev-q').click();
+  for (let i = 0; i < 2; i++) await page.locator('#btn-next-q').click();
   await expect(page.locator('.puzzle-num')).toContainText('22 / 22');
   await page.locator('[data-tab="presets"]').click();
   await page.locator('[data-edit-quiz]').click();
@@ -142,7 +142,7 @@ test('旧自作問題を補完して保存、再読み込み後に問題と真�
   await page.locator('#custom-topic-form button').click();
   await expect(page.locator('[data-edit-quiz]')).toHaveText('問題を編集');
   await page.reload();
-  await page.locator('#btn-prev-q').click();
+  for (let i = 0; i < 3; i++) await page.locator('#btn-next-q').click();
   await expect(page.locator('.puzzle-num')).toContainText('23 / 23');
   await expect(page.locator('.puzzle-question-box')).toContainText('扉を開けたのはなぜ？');
   await expect(page.locator('#answer-box')).toBeHidden();

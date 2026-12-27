@@ -1,3 +1,4 @@
+import { useSingleLink } from './game-navigation';
 import { test, expect } from '@playwright/test';
 import { openDetailScores } from './game-navigation';
 
@@ -19,6 +20,7 @@ test('カタログにあるすべてのゲームを個別のURLから開ける',
 
 test('しりとりの取り消しは直前の言葉だけを戻す', async ({ page }) => {
   await open(page, 'word-chain-limit');
+  await useSingleLink(page);
   await page.locator('#chain-word-details summary').click();
   const undo = page.locator('#chain-undo');
   const field = page.locator('#chain-word');

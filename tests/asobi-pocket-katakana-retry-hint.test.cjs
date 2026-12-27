@@ -42,6 +42,7 @@ function setup() {
 
 test('timeout retry hides an open clue and does not alter initial score, time or clue control', () => {
   const p=setup();
+  p.click('#btn-kata-timer');
   p.click('#btn-kata-correct');
   p.click('#btn-kata-fail');
   p.click('#btn-kata-hint'); assert.equal(p.clueOpen(),true);
@@ -51,11 +52,14 @@ test('timeout retry hides an open clue and does not alter initial score, time or
   assert.doesNotMatch(p.read(),/katakana-subhint/);
   assert.match(p.read(),/正解数: <strong>0<\/strong>/);
   assert.match(p.read(),/残り 60秒/);
+  assert.doesNotMatch(p.read(),/katakana-target-word/);
+  p.click('#btn-kata-timer');
   p.click('#btn-kata-hint'); assert.equal(p.clueOpen(),true);
 });
 
 test('ordinary Pass and Reset continue to close hints', () => {
   const p=setup();
+  p.click('#btn-kata-timer');
   p.click('#btn-kata-hint'); p.click('#btn-kata-pass'); assert.equal(p.clueOpen(),false);
   p.click('#btn-kata-hint'); p.click('#btn-kata-reset'); assert.equal(p.clueOpen(),false);
   assert.equal(p.pending(),0);

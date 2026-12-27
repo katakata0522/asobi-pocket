@@ -1,3 +1,4 @@
+import { useSingleLink } from './game-navigation';
 import { test, expect } from '@playwright/test';
 
 const openGame = (page) => page.goto('./?asobi_test=1#game/word-chain-limit');
@@ -17,6 +18,7 @@ test.beforeEach(async ({ page }) => {
 
 test('ふりがな切替は記録と入力途中の言葉を保持する', async ({ page }) => {
   await openGame(page);
+  await useSingleLink(page);
   const field = page.locator('#chain-word');
   await page.locator('#chain-word-details summary').click();
   await field.fill('りす');

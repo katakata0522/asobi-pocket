@@ -34,6 +34,7 @@ test('配信をまたいでトップだけが更新され、進行中の得点�
     await press(favorites);
     const game = await context.newPage();
     await game.goto(url + '?asobi_test=1#game/katakana-ban');
+    await press(game.locator('#btn-kata-timer'));
     await press(game.locator('#btn-kata-correct'));
     const word = await game.locator('.katakana-target-word').innerText();
     const gameStart = await game.evaluate(() => performance.timeOrigin);

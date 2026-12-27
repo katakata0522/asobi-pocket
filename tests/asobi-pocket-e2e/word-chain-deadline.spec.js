@@ -1,3 +1,4 @@
+import { useSingleLink } from './game-navigation';
 import {test,expect} from '@playwright/test';
 import {acceptGameExits} from './game-navigation';
 test.beforeEach(async({page,baseURL})=>{
@@ -51,6 +52,7 @@ for(const secs of [3,5,10]){
 }
 test('word chain preserves native word validation and log tools',async({page})=>{
  await open(page);
+  await useSingleLink(page);
  await page.locator('#chain-word-details summary').click();
  const record=async(word)=>{
    const field=page.locator('#chain-word');

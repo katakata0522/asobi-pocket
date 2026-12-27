@@ -2167,6 +2167,9 @@ document.addEventListener("DOMContentLoaded", () => {
                       text = `<span class="preset-tag">${escapeHTML(p.category)}</span><div>${escapeHTML(p.q)}</div>`;
                       rawStr = p.q;
                     } else if (p.title) {
+                      if (game.id === "sea-turtle" && p.title === "ウミガメのスープ" && p.question?.includes("命を絶")) {
+                        return `<details class="preset-item-card"><summary>ウミガメのスープ（自死に関する内容を含みます）</summary><p>${escapeHTML(p.question)}</p></details>`;
+                      }
                       return `<div class="preset-item-card"><strong>${escapeHTML(p.title)}</strong>: ${escapeHTML(p.question)}</div>`;
                     }
                     return text ? `<div class="preset-item-card">${text}</div>` : '';

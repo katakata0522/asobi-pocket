@@ -14,3 +14,12 @@ export async function openDetailScores(page) {
 export function favoritesFilter(page) {
   return page.locator('#btm-nav-fav, #btn-toggle-fav-filter').filter({ visible: true });
 }
+
+// 通常のつなぎ方を検査するケースだけ、2文字ルールなら引き直す。
+export async function useSingleLink(page) {
+  const rule = page.locator('#tool-mount-point .topic-text').first();
+  if ((await rule.innerText()).includes('最後の2文字')) {
+    await page.locator('#btn-next-rule').click();
+    await page.waitForFunction(() => !document.querySelector('#tool-mount-point .topic-text').textContent.includes('最後の2文字'));
+  }
+}
