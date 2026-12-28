@@ -1,3 +1,4 @@
+import { useSingleLink } from './game-navigation';
 import { test, expect } from '@playwright/test';
 
 const open = (page,id) => page.goto('./?asobi_test=1' + (id ? '#game/'+id : ''));
@@ -110,6 +111,7 @@ test('通知の固定文だけを注釈し、ユーザー由来の文字列は�
   await page.clock.install();
   await open(page,'word-chain-limit');
   await toggle(page);
+  await useSingleLink(page);
   await page.locator('#chain-word-details summary').click();
   const word=page.locator('#chain-word');
   await word.fill('りす');
