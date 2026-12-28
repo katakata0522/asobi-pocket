@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="style.css?v=20261216-game-fixes">
 
   <link rel="stylesheet" href="quality-ui.css">
-  <link rel="stylesheet" href="evolution.css?v=20261227-first-play">
+  <link rel="stylesheet" href="evolution.css?v=20261227-discovery">
 </head>
 <body>
   <a class="skip-link" href="#discovery">ゲーム選びへスキップ</a>
@@ -119,22 +119,15 @@
       </section>
       <!-- 検索 ＆ 厳選スマートタグコントロール -->
       <details class="filter-disclosure" id="discovery-filters">
-        <summary><span>もっと詳しく絞る</span><span class="filter-hint">時間・キーワード・並び替え</span><svg class="disclosure-arrow ui-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.75L10 12.25l4.5-4.5"/></svg></summary>
+        <summary><span>人数・時間・名前で探す</span><span class="filter-hint">並び替え</span><svg class="disclosure-arrow ui-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.75L10 12.25l4.5-4.5"/></svg></summary>
       <section class="controls-wrapper" aria-label="検索と絞り込み">
         <!-- 人数と時間を同時に指定できる選択導線 -->
-        <div class="pocket-fit-filters"><label>何人で？<select id="fit-players"><option value="all">人数を選ぶ</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option><option value="6">6人</option><option value="7">7人</option><option value="8">8人</option><option value="10">10人</option><option value="12">12人</option><option value="15">15人</option><option value="20">20人</option></select></label><label>どのくらい？<select id="fit-duration"><option value="all">時間を選ぶ</option><option value="3">3分くらい</option><option value="5">5分くらい</option><option value="10">10分くらい</option></select></label><button type="button" id="fit-reset" class="fit-reset">条件をリセット</button></div>
-        <!-- 検索バー -->
-        <div class="search-box-row">
-          <span class="search-icon-left" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg></span>
-          <input type="search" aria-label="ゲーム名やキーワードで検索" id="search-input" class="search-input-field" placeholder="ゲーム名・シーンで検索 (例: ito)" autocomplete="off">
-          <button class="btn-clear-search hidden" id="btn-clear-search" aria-label="検索文字をクリア">✕</button>
-        </div>
-
+        <div class="pocket-fit-filters"><label>何人で？<select id="fit-players"><option value="all">人数を選ぶ</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option><option value="6">6人</option><option value="7">7人</option><option value="8">8人</option><option value="9">9人</option><option value="10">10人</option><option value="11">11人</option><option value="12">12人</option><option value="13">13人</option><option value="14">14人</option><option value="15">15人</option><option value="16">16人</option><option value="17">17人</option><option value="18">18人</option><option value="19">19人</option><option value="20">20人</option></select></label><label>時間の目安<select id="fit-duration"><option value="all">時間を選ぶ</option><option value="3">3分以内</option><option value="5">5分以内</option><option value="10">10分以内</option></select></label><button type="button" id="fit-reset" class="fit-reset">条件をリセット</button></div>
         <!-- 厳選スマートタグバー -->
         <div class="smart-tags-bar" role="group" aria-label="タグで絞り込み">
           <button class="smart-tag-chip active" data-filter-tag="all">すべて</button>
-          <button class="smart-tag-chip" data-filter-tag="nomikai">飲み会・集まり</button>
-          <button class="smart-tag-chip" data-filter-tag="couple">2人・少人数</button>
+          <button class="smart-tag-chip" data-filter-tag="nomikai">みんなで</button>
+          <button class="smart-tag-chip" data-filter-tag="couple">2人で遊ぶ</button>
           <button class="smart-tag-chip" data-filter-tag="voice">声だけ（手ぶら）</button>
           <button class="smart-tag-chip" data-filter-tag="mystery">心理戦・人狼</button>
           <button class="smart-tag-chip" data-filter-tag="party">5人以上（大人数）</button>
@@ -145,13 +138,19 @@
           <div class="controls-sub-actions">
             <select id="sort-select" class="sort-select" aria-label="並び替え順">
               <option value="recommended">おすすめ順</option>
-              <option value="quick">短時間で遊べる順 (1〜3分)</option>
+              <option value="quick">短い順</option>
               <option value="players-few">少人数向き (2人〜)</option>
               <option value="players-many">大人数向き (5人〜)</option>
               <option value="has-tool">ツール付き優先</option>
               <option value="popular">編集部おすすめ順</option>
             </select>
           </div>
+        </div>
+        <!-- 検索バー -->
+        <div class="search-box-row">
+          <span class="search-icon-left" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg></span>
+          <input type="search" aria-label="ゲーム名やキーワードで検索" id="search-input" class="search-input-field" placeholder="例：人狼、6人、休み時間" enterkeyhint="search" autocomplete="off">
+          <button class="btn-clear-search hidden" id="btn-clear-search" aria-label="検索文字をクリア">✕</button>
         </div>
       </section>
 
@@ -183,6 +182,7 @@
       <div class="empty-state hidden" id="empty-state" role="status">
         <h3 class="empty-title">条件に合うゲームが見つかりませんでした</h3>
         <p class="empty-desc">検索キーワードやタグを変更してお試しください。</p>
+        <button class="btn btn-primary hidden" id="empty-relax-time">時間だけ外して探す</button>
         <button class="btn btn-primary btn-empty-reset" id="btn-empty-reset">条件をリセットして全件表示</button>
       </div>
 
@@ -198,7 +198,7 @@
           <svg class="disclosure-arrow ui-svg classic-toggle-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.75L10 12.25l4.5-4.5"/></svg>
         </button>
         <div class="classic-rules-panel hidden" id="classic-rules-panel">
-          <p class="classic-rules-desc">スマホツール不要でいつでもどこでも遊べる、飲み会・ドライブ・待ち時間の定番ルール一覧です。</p>
+          <p class="classic-rules-desc">スマホツール不要でいつでもどこでも遊べる、休み時間・ドライブ・待ち時間の定番ルール一覧です。</p>
           <div class="classic-rules-grid" id="classic-rules-grid"></div>
         </div>
       </section>
@@ -215,17 +215,19 @@
   <!-- ⚡ 人数と気分でおすすめ（幹事即決コンシェルジュ）モーダル -->
   <div class="modal-backdrop hidden" id="modal-concierge" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="concierge-modal-title">
     <div class="modal-card modal-card-concierge">
-      <button class="modal-close-btn" id="btn-close-concierge" aria-label="閉じる">✕</button>
-      <div class="text-center mb-3">
-        <h3 class="modal-title mt-1" id="concierge-modal-title">3秒ゲーム診断</h3>
-        <p class="modal-desc">人数と気分に合う遊びを、ひとつ提案します。</p>
+      <div class="concierge-heading">
+        <button class="modal-close-btn" id="btn-close-concierge" aria-label="閉じる">✕</button>
+        <h3 class="modal-title" id="concierge-modal-title">3秒ゲーム診断</h3>
       </div>
+      <p class="modal-desc">人数と気分に合う遊びを、ひとつ提案します。</p>
 
       <!-- Step 1: 参加人数 -->
+      <p id="concierge-limit" class="hidden"></p>
       <div class="concierge-step-box mb-3">
         <label class="concierge-step-label">参加人数は？</label>
         <div class="concierge-options-grid" id="concierge-players-group" role="group" aria-label="参加人数">
-          <button type="button" class="btn-concierge-opt active" data-players="2" aria-pressed="true">2人（対戦・サシ飲み）</button>
+          <button type="button" class="btn-concierge-opt hidden" id="concierge-exact" data-players="exact" aria-pressed="false"></button>
+          <button type="button" class="btn-concierge-opt active" data-players="2" aria-pressed="true">2人（友達と対戦）</button>
           <button type="button" class="btn-concierge-opt" data-players="3-4" aria-pressed="false">3〜4人（友達・少人数）</button>
           <button type="button" class="btn-concierge-opt" data-players="5+" aria-pressed="false">5人以上（集まり・大人数）</button>
         </div>
@@ -238,7 +240,7 @@
           <button type="button" class="btn-concierge-opt active" data-mood="laugh" aria-pressed="true">盛り上がり・笑い</button>
           <button type="button" class="btn-concierge-opt" data-mood="chill" aria-pressed="false">ゆったり・トーク</button>
           <button type="button" class="btn-concierge-opt" data-mood="mind" aria-pressed="false">心理戦・推理</button>
-          <button type="button" class="btn-concierge-opt" data-mood="icebreak" aria-pressed="false">アイスブレイク・初対面</button>
+          <button type="button" class="btn-concierge-opt" data-mood="icebreak" aria-pressed="false">初めて話す人と</button>
         </div>
       </div>
 
@@ -247,6 +249,10 @@
       </button>
 
       <!-- 診断結果表示エリア -->
+      <div id="concierge-empty" class="hidden" role="status">
+        <p>この条件では0件です。</p>
+        <button type="button" class="btn btn-outline btn-block" id="concierge-retry">時間を決めずに探す</button>
+      </div>
       <div class="concierge-result-card hidden animate-scale my-2" id="concierge-result-area" aria-live="polite">
         <div class="concierge-res-head">
           <div class="concierge-cond-tags" id="concierge-res-tags" aria-label="選択中の診断条件">
@@ -284,7 +290,7 @@
   <div class="modal-backdrop hidden" id="modal-roulette" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="roulette-modal-title">
     <div class="modal-card">
       <button class="modal-close-btn" id="btn-close-roulette" aria-label="閉じる">✕</button>
-      <h3 class="modal-title" id="roulette-modal-title">今すぐ遊ぶルーレット</h3>
+      <h3 class="modal-title" id="roulette-modal-title">おまかせルーレット</h3>
       <p class="modal-desc">迷ったときは、いま表示中の遊びからランダムに選びます。</p>
       
       <div class="roulette-slot-box" id="roulette-result-box" aria-live="polite">
@@ -294,6 +300,7 @@
       </div>
 
       <div class="modal-actions">
+        <button type="button" id="roulette-clear" class="btn btn-outline btn-block hidden">条件を外して選び直す</button>
         <button class="btn btn-primary btn-lg btn-block" id="btn-spin-roulette">
           <span>ルーレットを回す</span>
         </button>
@@ -1286,13 +1293,13 @@
   <script defer src="data/article-topics.js"></script>
   <script defer src="js/audio.js"></script>
   <script defer src="js/confetti.js"></script>
-  <script defer src="js/game-result.js?v=20261227-first-play"></script>
+  <script defer src="js/game-result.js?v=20261227-discovery"></script>
   <script defer src="js/toast.js"></script>
-  <script defer src="js/tools.js?v=20261227-first-play"></script>
-  <script defer src="js/quality/data-contract.js?v=20261227-first-play"></script>
-  <script defer src="js/quality/tool-fixes.js?v=20261227-first-play"></script>
-  <script defer src="js/app.js?v=20261227-first-play"></script>
-  <script defer src="js/quality/product-ux.js?v=20261225-scoreboard-focus"></script>
+  <script defer src="js/tools.js?v=20261227-discovery"></script>
+  <script defer src="js/quality/data-contract.js?v=20261227-discovery"></script>
+  <script defer src="js/quality/tool-fixes.js?v=20261227-discovery"></script>
+  <script defer src="js/app.js?v=20261227-discovery"></script>
+  <script defer src="js/quality/product-ux.js?v=20261227-discovery"></script>
   <script defer src="js/evolution.js"></script>
 
   <!-- Service Worker 登録 -->

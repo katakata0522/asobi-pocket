@@ -5567,3 +5567,71 @@ html.dark-mode .btn-choice-b:hover {
 .talk-gacha-card :is(#btn-vote-a, #btn-vote-b)::before { content: "＋ "; }
 .talk-gacha-card :is(#btn-vote-a, #btn-vote-b, #btn-undo-a, #btn-undo-b) { min-height: 40px; min-width: 40px; }
 .detail-tab-btn:disabled { opacity: .8; cursor: default; }
+
+
+/* 検索を確定しても、結果や入力欄は上のバーより下に置く。 */
+#search-input, .filter-overview { scroll-margin-top: 0; }
+#search-input::-webkit-search-cancel-button { display: none; }
+#empty-relax-time:not(.hidden) { display: block; margin: 10px auto 0; }
+#empty-relax-time:not(.hidden) + #btn-empty-reset {
+  color: var(--text-main) !important; background: var(--surface-subtle) !important; margin-top: 8px;
+}
+.modal-card-concierge { padding-top: 0; scroll-padding-top: 58px; }
+.modal-card-concierge .concierge-heading {
+  position: sticky; top: 0; z-index: 4; padding: 14px 30px 8px; background: var(--card-bg);
+}
+.concierge-heading #btn-close-concierge { top: 6px; right: -10px; }
+.modal-card-concierge > .modal-desc { margin-bottom: 10px; }
+@media (max-width: 360px) {
+  .modal-card-concierge .modal-title { font-size: 1rem; }
+}
+#discovery-filters .search-box-row { margin: 12px 0 0; }
+#toast-container { width: max-content; max-width: calc(100vw - 24px); }
+#toast-container .toast-bubble { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+#roulette-modal-title { margin-inline: 24px; line-height: 1.4; font-size: clamp(1rem, 5vw, 1.3rem); }
+#concierge-limit, #concierge-empty { margin-bottom: 12px; font-weight: 700; }
+#concierge-empty p { margin-bottom: 10px; }
+.choose-players { padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card-bg); }
+.choose-players p { margin: 6px 0 14px; }
+.choose-players div { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 8px; }
+.choose-players button { min-height: 48px; }
+
+#btn-start-ito { margin-bottom: 12px; }
+.rhythm-box-card > .tool-sound-hint, .bomb-game-card > .tool-sound-hint { margin: 14px 0 0; }
+@media (max-width: 600px) {
+  #search-input { font-size: 16px; }
+  #empty-state { padding: 20px 12px; }
+  #empty-state .empty-title { font-size: 1rem; }
+  .asa-timer-box [data-asa-sec] { white-space: nowrap; min-width: 66px; }
+  .bomb-game-card:has(#btn-start-bomb) :is(.bomb-status, .bomb-visual) { display: none; }
+  .bomb-game-card .time-mode-selector { margin-top: 12px; }
+  .rhythm-box-card :is(.topic-box, .rhythm-accent-panel), .asa-sore-card .asa-sore-display {
+    margin-block: 8px; padding: 10px;
+  }
+  .rhythm-box-card .topic-text { font-size: 1rem; }
+  .rhythm-box-card .rhythm-subtab-group { margin-bottom: 6px; }
+}
+@media (max-width: 400px) and (max-height: 680px) {
+  #tool-mount-point .topic-box { padding: 10px; margin-block: 6px; }
+  #tool-mount-point .topic-text { font-size: 1rem; }
+  .asa-sore-card .asa-timer-box { padding: 8px; margin-top: 8px; }
+  .asa-sore-card .asa-kana-badge { padding: 4px 12px; }
+  .asa-sore-card .asa-topic-main { font-size: 1.25rem; }
+  #tool-mount-point .two-choice-panel:has(#word-chain-timer) { padding: 8px; margin-block: 6px; }
+  #tool-mount-point .two-choice-panel:has(#btn-timer-stop.hidden) {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center;
+  }
+  #tool-mount-point #word-chain-timer { font-size: 1.65rem; margin: 0; }
+  #tool-mount-point #btn-timer-toggle { margin-top: 0; padding: 10px 6px; min-height: 46px; }
+  #tool-mount-point :is(.gacha-question-display, .batsu-mission-box) {
+    min-height: 100px; margin-block: 8px; padding: 10px;
+  }
+  #tool-mount-point :is(.gacha-text, .batsu-text) { font-size: 1rem; }
+  #tool-mount-point .setting-group { margin-bottom: 8px; }
+  #tool-mount-point .setting-label { margin-bottom: 4px; }
+  #tool-mount-point .my-3:has(#goodbad-timer) { margin-block: 4px; padding: 6px; }
+  .tool-card:has(#goodbad-timer) .text-xl { font-size: 1rem; }
+  #tool-mount-point #btn-next-turn { font-size: .88rem; padding: 7px 4px; min-height: 44px; }
+  #tool-mount-point .tool-card:has(#goodbad-timer) .topic-box { padding: 4px 6px; }
+  .tool-card:has(#goodbad-timer) .mt-3 { margin-top: 6px; }
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = "asobi-pocket-20261227-first-play-v88";
+const CACHE_NAME = "asobi-pocket-20261227-discovery-v89";
 
 // 起動に必要な資産を一括で保存し、欠けた版を有効化しない。
 const CORE_ASSETS = [
@@ -8,7 +8,7 @@ const CORE_ASSETS = [
   "./privacy.html",
   "./style.css",
   "./style.css?v=20261216-game-fixes",
-  "./evolution.css?v=20261227-first-play",
+  "./evolution.css?v=20261227-discovery",
   "./js/evolution.js",
   "./assets/pocket-mark.svg",
   "./manifest.json",

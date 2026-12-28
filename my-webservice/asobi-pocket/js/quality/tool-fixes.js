@@ -58,7 +58,7 @@
     }
     let articlePreset = game.articleTopic;
     const state = {
-      playerCount: 4,
+      playerCount: game.initialPlayers ?? 4,
       wolfCount: 1,
       step: "setup",
       players: [],
@@ -123,7 +123,7 @@
               </div>
             </div>
             <details class="player-custom-accordion"><summary>席順と名前を設定（任意）</summary><div class="table-roster"></div></details>
-            <button class="btn btn-primary btn-block btn-lg" id="btn-start-wolf">役職とお題を配る</button>
+            <button class="btn btn-primary btn-block btn-lg" id="btn-start-wolf">${state.playerCount}人に役職とお題を配る</button>
           </div>`;
 
         roster.mount(container, state.playerCount);
