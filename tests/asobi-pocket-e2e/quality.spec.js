@@ -39,8 +39,9 @@ test('discovery, game start, stamp semantics, and settings stay healthy', async 
   expect(beforePlay).not.toContain('ito');
 
   await page.locator('#btn-start-ito').click();
-  const afterPlay = await page.evaluate(() => JSON.parse(localStorage.getItem('asobi_played_games') || '[]'));
-  expect(afterPlay).toContain('ito');
+  // 保存はタブ間のロック順で完了する。開始直後の同じ保存結果を1秒以内に確認する。
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('asobi_played_games') || '[]')),
+    {timeout: 1000, intervals: [10, 30, 80]}).toContain('ito');
 
   const toastRegion = page.locator('#toast-container');
   await expect(toastRegion).toHaveAttribute('role', 'status');
