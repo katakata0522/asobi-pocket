@@ -117,11 +117,11 @@
     const match = location.hash.match(/^#game\/([^?]+)/);
     const grid = document.getElementById("recommend-grid");
     if (!match || !grid || typeof GAMES_DATA === "undefined") return;
-    const current = GAMES_DATA.find((game) => game.id === match[1]);
+    const current = GAMES_DATA.find((game) => game.id === (grid.dataset.currentId || match[1]));
     if (!current || grid.dataset.qualityGame === current.id) return;
 
     const recs = GAMES_DATA
-      .filter((game) => game.id !== current.id)
+      .filter((game) => game.section !== "merged" && game.id !== current.id)
       .map((game) => ({ game, score: recommendationScore(current, game) }))
       .sort((a, b) => b.score - a.score || Number(b.game.rating || 0) - Number(a.game.rating || 0))
       .slice(0, 3)

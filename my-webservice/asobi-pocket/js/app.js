@@ -863,11 +863,15 @@ document.addEventListener("DOMContentLoaded", () => {
     kidsMode: Storage.get("asobi_kids_mode", false)
   };
 
+  const shortTitles = { "ito": "ito（価値観）", "katakana-ban": "カタカナ禁止", "asa-sore": "朝までそれ正解", "rhythm-box": "リズムボックス", "indian-poker": "インディアンポーカー", "finger-roulette": "指置きルーレット", "duel-reflex": "反射神経対決", "duel-mash": "連打パワーバトル", "duel-color": "カラー早見分け", "bomb-timer": "爆弾タイマー", "ng-word": "NGワードゲーム" };
+  function compactTitle(game) {
+    return shortTitles[game.id] || game.title.replace(/\s*[（(].*$/u, "").trim();
+  }
+
   // ふりがな（ルビ）付きタイトル生成ヘルパー
   function renderGameTitle(game, compact = false) {
     if (!game) return "";
-    const shortTitles = { "ito": "ito（価値観）", "katakana-ban": "カタカナ禁止", "asa-sore": "朝までそれ正解", "rhythm-box": "リズムボックス", "indian-poker": "インディアンポーカー", "finger-roulette": "指置きルーレット", "duel-reflex": "反射神経対決", "duel-mash": "連打パワーバトル", "duel-color": "カラー早見分け", "bomb-timer": "爆弾タイマー", "ng-word": "NGワードゲーム" };
-    const title = compact ? (shortTitles[game.id] || game.title.replace(/\s*[（(].*$/u, "").trim()) : game.title;
+    const title = compact ? compactTitle(game) : game.title;
     if (state.kidsMode && game.ruby) {
       const reviewed = window.AsobiFurigana?.titleHtml(title);
       if (reviewed) return reviewed;
@@ -880,6 +884,7 @@ document.addEventListener("DOMContentLoaded", () => {
   state.games.forEach(game => {
     const tokens = [
       game.title || "",
+      compactTitle(game),
       game.ruby || "",
       ...(game.searchAliases || []),
       ...(duelModes.has(game.id) ? ["2人で対決", duelModes.get(game.id).label] : []),
@@ -994,15 +999,28 @@ document.addEventListener("DOMContentLoaded", () => {
     ["わーど人狼", ["word-wolf"]]
   ]);
   const searchModes = [
-    { id: "rhythm-box", key: "doremi", label: "ドレミの歌", pattern: /どれみ/ },
-    { id: "rhythm-box", key: "magical-banana", label: "マジカルバナナ", pattern: /まじかる|ばなな/ },
-    { id: "rhythm-box", key: "yamanote", label: "古今東西（山手線ゲーム）", pattern: /山手線|やまのて|古今東西|ここんとうざい/ },
-    { id: "talk-gacha", key: "choices", label: "究極の2択", pattern: /2択/ }
+    { id: "rhythm-box", key: "doremi", legacyId: "doremi-song", label: "ドレミの歌", pattern: /どれみ/ },
+    { id: "rhythm-box", key: "magical-banana", legacyId: "magical-banana", label: "マジカルバナナ", pattern: /まじかる|ばなな/ },
+    { id: "rhythm-box", key: "yamanote", legacyId: "yamanote-game", label: "古今東西（山手線ゲーム）", pattern: /山手線|やまのて|古今東西|ここんとうざい/ },
+    { id: "talk-gacha", key: "choices", legacyId: "two-choices", label: "究極の2択", pattern: /2択/ }
   ];
 
+  // 画面に出す名前全体を先に照合。「2人対戦」「古今東西」などを条件や別モードと誤認しない。
+  const normalizeName = text => toHiragana(text).replace(/(?:二|2|に)(?:択|たく)/g, "2択");
+  const nameKey = text => normalizeName(text).replace(/\s+/g, "");
+  const exactNames = new Map();
+  for (const game of state.games) {
+    const mode = searchModes.find(item => item.legacyId === game.id);
+    const match = { gameId: mode?.id || game.id, mode };
+    for (const name of [game.title, compactTitle(game), game.ruby, mode?.label]) {
+      if (name) exactNames.set(nameKey(name), match);
+    }
+  }
+
   function searchCriteria(text) {
-    const query = toHiragana(text)
-      .replace(/(?:二|2|に)(?:択|たく)/g, "2択")
+    const exact = exactNames.get(nameKey(text));
+    if (exact) return { terms: [normalizeName(text)], ...exact };
+    const query = normalizeName(text)
       .replace(/ふたり|二人|ぺあ/g, "2人")
       .replace(/(\d+)\s*人(?:で遊べる|であそべる|で)?/g, "$1人 ")
       .replace(/(\d+)人 以上/g, "$1人以上 ")
@@ -1019,6 +1037,8 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (/^\d+分$/.test(term)) minutes = parseInt(term, 10);
       else if (term !== "げーむ" || query === "げーむ") terms.push(term);
     }
+    const named = exactNames.get(nameKey(terms.join("")));
+    if (named) return { terms, count, minutes, minimum, ...named };
     const mode = searchModes.find(item => item.pattern.test(query));
     return { terms, count, minutes, minimum, mode };
   }
@@ -1027,8 +1047,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return count === 2 ? "2" : count <= 4 ? "3-4" : "5+";
   }
 
-  function playConditions() {
-    const f = state.filter;
+  function playConditions(f = state.filter) {
     const search = searchCriteria(f.search);
     const count = f.exactPlayers !== "all" ? Number(f.exactPlayers) : search.count;
     const group = f.quickPlayers !== "all" ? f.quickPlayers :
@@ -1045,14 +1064,14 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
-  function getFilteredGames() {
-    const { count, group, minutes, search } = playConditions();
+  function getFilteredGames(f = state.filter) {
+    const { count, group, minutes, search } = playConditions(f);
     const { terms, minimum, mode } = search;
     const bySize = count != null || group !== "all" || minimum != null || minutes != null;
     return state.games.filter(game => {
       // 人数・時間から探すときは定番も対象。親決めなどの便利ツールは名前・用途で探せる。
-      if (game.section === "merged" && !state.filter.onlyFavorite) return false;
-      if (!terms.length && !state.filter.onlyFavorite && game.section && game.section !== "main"
+      if (game.section === "merged" && !f.onlyFavorite) return false;
+      if (!terms.length && !f.onlyFavorite && game.section && game.section !== "main"
           && !(bySize && game.section === "C")) return false;
       if (!supportsGroup(game, group)) return false;
       if (count != null && (game.minPlayers > count || game.maxPlayers < count)) return false;
@@ -1061,13 +1080,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (minimum != null && (game.maxPlayers < minimum || count < minimum)) return false;
       if (minutes != null && game.durationMax > minutes) return false;
       // お気に入り絞り込み
-      if (state.filter.onlyFavorite && !state.favorites.includes(game.id)) {
+      if (f.onlyFavorite && !state.favorites.includes(game.id)) {
         return false;
       }
 
       // 厳選スマートタグ絞り込み
-      if (state.filter.tag && state.filter.tag !== "all") {
-        const t = state.filter.tag;
+      if (f.tag && f.tag !== "all") {
+        const t = f.tag;
         if (t === "nomikai") {
           const nomikaiIds = [
             "ito", "asa-sore", "word-wolf", "bomb-timer",
@@ -1087,38 +1106,39 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // 検索キーワード（事前インデックスによる超高速判定）
+      if (search.gameId) return game.id === search.gameId;
       return terms.every(term => {
         if (mode?.pattern.test(term)) return game.id === mode.id;
         if (searchGroups.has(term)) return searchGroups.get(term).includes(game.id);
         return (namesByTopic.get(term) || [term]).some(name => game._searchIndex.includes(name));
       });
     }).sort((a, b) => {
-      if (terms.length && state.filter.sort === "recommended") {
+      if (terms.length && f.sort === "recommended") {
         const titleMatch = game => terms.some(term => toHiragana(game.title).includes(term));
         const byTitle = Number(titleMatch(b)) - Number(titleMatch(a));
         if (byTitle) return byTitle;
       }
-      if (state.filter.sort === "quick") {
+      if (f.sort === "quick") {
         // 短時間（1〜3分）でサクッと遊べる順
         if (a.durationMin !== b.durationMin) return a.durationMin - b.durationMin;
         return b.recommendScore - a.recommendScore;
       }
-      if (state.filter.sort === "players-few") {
+      if (f.sort === "players-few") {
         // 少人数（2人〜）向き順
         if (a.minPlayers !== b.minPlayers) return a.minPlayers - b.minPlayers;
         return a.maxPlayers - b.maxPlayers;
       }
-      if (state.filter.sort === "players-many") {
+      if (f.sort === "players-many") {
         // 大人数（5人〜）で盛り上がる順
         if (b.maxPlayers !== a.maxPlayers) return b.maxPlayers - a.maxPlayers;
         return b.recommendScore - a.recommendScore;
       }
-      if (state.filter.sort === "has-tool") {
+      if (f.sort === "has-tool") {
         // スマホツール付き優先
         if (a.hasTool !== b.hasTool) return b.hasTool ? 1 : -1;
         return b.recommendScore - a.recommendScore;
       }
-      if (state.filter.sort === "popular") {
+      if (f.sort === "popular") {
         // 人気・評価順
         return b.rating - a.rating;
       }
@@ -1261,6 +1281,59 @@ document.addEventListener("DOMContentLoaded", () => {
     return hub;
   }
 
+  const relaxPlayers = document.getElementById("empty-relax-players");
+  function withoutPlayers(f) {
+    const { search } = playConditions(f);
+    const text = search.count == null && search.minimum == null ? f.search :
+      f.search.replace(/(?:[0-9０-９]+\s*人|二人|ふたり|ペア|ぺあ)(?:以上|で遊べる|であそべる|で)?/g, " ").trim();
+    return { ...f, search: text, exactPlayers: "all", quickPlayers: "all",
+      tag: ["couple", "party"].includes(f.tag) ? "all" : f.tag };
+  }
+
+  function withoutTime(f) {
+    return { ...f, maxDuration: "all",
+      search: f.search.replace(/[0-9０-９]+\s*分(?:以内|くらい)?/g, " ").trim() };
+  }
+
+  function showEmptyResults(f) {
+    const noFavorites = f.onlyFavorite && !state.favorites.length;
+    const { count, group, minutes, search } = playConditions(f);
+    const hasPlayers = count != null || group !== "all" || search.minimum != null;
+    // 実際に候補が戻る操作だけを提案する。名前やお気に入りの条件は残す。
+    const matches = hasPlayers ? getFilteredGames(withoutPlayers(f)) : [];
+    const moreTime = minutes != null ? getFilteredGames(withoutTime(f)) : [];
+    const both = hasPlayers && minutes != null && !matches.length && !moreTime.length
+      ? getFilteredGames(withoutTime(withoutPlayers(f))) : [];
+    let title = "条件に合う遊びが見つかりませんでした";
+    let help = "選択中の条件をひとつ外すか、すべてクリアして探してみてください。";
+    if (noFavorites) {
+      title = "お気に入りは、まだありません";
+      help = "気になる遊びの★を押すと、ここからすぐ開けます。";
+    } else if (both.length) {
+      title = "人数と時間の両方が合いません";
+      help = `${compactTitle(both[0])}は${formatPlayersText(both[0])}、目安は${both[0].duration}です。`;
+    } else if (matches.length && moreTime.length) {
+      title = "人数か時間を変えてみよう";
+      help = `人数だけ外すと${matches.length}件、時間だけ外すと${moreTime.length}件あります。`;
+    } else if (matches.length) {
+      const game = matches[0];
+      if (matches.length === 1 && search.terms.length) {
+        title = `${compactTitle(game)}は${formatPlayersText(game)}で遊べます`;
+        help = "名前を残して、人数だけ外せます。";
+      } else {
+        title = "人数の条件が合いません";
+        help = `人数だけ外すと${matches.length}件あります。例：${compactTitle(game)}（${formatPlayersText(game)}）`;
+      }
+    }
+    emptyState.querySelector("h3").textContent = title;
+    emptyState.querySelector("p").textContent = help;
+    relaxPlayers.classList.toggle("hidden", !matches.length && !both.length);
+    relaxPlayers.textContent = both.length ? "人数と時間を外して探す" : "人数だけ外して探す";
+    relaxPlayers.dataset.removeTime = String(both.length > 0);
+    document.getElementById("empty-relax-time").classList.toggle("hidden", !moreTime.length);
+    btnEmptyReset.textContent = noFavorites ? "遊び一覧を見る" : "条件をクリアして一覧を見る";
+  }
+
   function renderGrid() {
     syncDiscoverySummary();
     const list = getFilteredGames();
@@ -1271,9 +1344,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const groupDuels = modes.length > 1;
     // 絞り込み中は条件外の日替わりお題を外し、検索欄を動かさない。
     if (!featured) spotlightSection?.remove();
-    const { mode, minutes } = searchCriteria(f.search);
-    document.getElementById("empty-relax-time").classList.toggle("hidden", list.length > 0 || (minutes == null && f.maxDuration === "all"));
-    document.getElementById("games-grid-title").textContent = featured ? "みんなで遊ぶ おすすめ7選" : f.onlyFavorite ? "お気に入りの遊び" : "遊びを選ぶ";
+    const { mode } = searchCriteria(f.search);
+    document.getElementById("games-grid-title").textContent = featured ? "おすすめ7選" : f.onlyFavorite ? "お気に入りの遊び" : "遊びを選ぶ";
+    document.getElementById("jump-to-classics").hidden = !featured;
     document.getElementById("jump-to-duels").hidden = !featured || !groupDuels;
     filterResultCount?.setAttribute("role", "status");
     filterResultCount?.setAttribute("aria-live", "polite");
@@ -1283,10 +1356,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (list.length === 0) {
-      const noFavorites = state.filter.onlyFavorite && state.favorites.length === 0;
-      emptyState.querySelector("h3").textContent = noFavorites ? "お気に入りは、まだありません" : "条件に合う遊びが見つかりませんでした";
-      emptyState.querySelector("p").textContent = noFavorites ? "気になる遊びの★を押すと、ここからすぐ開けます。" : "選択中の条件をひとつ外すか、すべてクリアして探してみてください。";
-      btnEmptyReset.textContent = noFavorites ? "遊び一覧を見る" : "条件をクリアして一覧を見る";
+      showEmptyResults(f);
       emptyState.classList.remove("hidden");
       gamesGrid.classList.add("hidden");
       gamesGrid.innerHTML = "";
@@ -1425,7 +1495,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!grid) return;
     const classicGames = state.games.filter(g => g.section === "C");
     const title = document.getElementById("classic-rules-title");
-    if (title) title.textContent = `道具不要・その他の定番ルール集（${classicGames.length}選）`;
+    if (title) title.textContent = `定番の遊び（${classicGames.length}つ）`;
     grid.innerHTML = classicGames.map(game => `
       <div class="classic-rule-card" data-id="${game.id}" role="button" tabindex="0" aria-label="${game.title}のルールを見る">
         <div class="classic-rule-card-header">
@@ -1468,6 +1538,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const btnToggleClassicRules = document.getElementById("btn-toggle-classic-rules");
   const classicRulesPanel = document.getElementById("classic-rules-panel");
+  document.getElementById("jump-to-classics").addEventListener("click", () => {
+    if (btnToggleClassicRules.getAttribute("aria-expanded") !== "true") btnToggleClassicRules.click();
+    btnToggleClassicRules.focus({ preventScroll: true });
+    btnToggleClassicRules.scrollIntoView({ block: "start", behavior: "instant" });
+  });
   if (btnToggleClassicRules && classicRulesPanel) {
     btnToggleClassicRules.addEventListener("click", () => {
       Sound.playClick();
@@ -1630,14 +1705,23 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  document.getElementById("empty-relax-time").addEventListener("click", () => {
-    fitDuration.value = state.filter.maxDuration = "all";
-    searchInput.value = searchInput.value.replace(/[0-9０-９]+\s*分(?:以内|くらい)?/g, "").trim();
-    clearSearchBtn.classList.toggle("hidden", !searchInput.value);
+  function relaxFilters(next) {
     clearTimeout(searchDebounceTimer);
-    state.filter.search = searchInput.value;
+    Object.assign(state.filter, next);
+    fitPlayers.value = next.exactPlayers;
+    fitDuration.value = next.maxDuration;
+    searchInput.value = next.search;
+    clearSearchBtn.classList.toggle("hidden", !next.search);
     renderGrid();
     document.querySelector(".filter-overview").scrollIntoView({ block: "start", behavior: "instant" });
+    gamesGrid.querySelector(".card-title-link, .duel-mode-link")?.focus({ preventScroll: true });
+  }
+  relaxPlayers.addEventListener("click", () => {
+    const next = withoutPlayers(state.filter);
+    relaxFilters(relaxPlayers.dataset.removeTime === "true" ? withoutTime(next) : next);
+  });
+  document.getElementById("empty-relax-time").addEventListener("click", () => {
+    relaxFilters(withoutTime(state.filter));
   });
   const btnEmptyReset = document.getElementById("btn-empty-reset");
   if (btnEmptyReset) {
@@ -2659,7 +2743,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // レコメンド表示
     const recGrid = viewDetail.querySelector("#recommend-grid");
-    const recs = state.games.filter(g => g.id !== game.id).slice(0, 3);
+    const currentId = searchModes.find(item => item.legacyId === game.id)?.id || game.id;
+    recGrid.dataset.currentId = currentId;
+    const recs = state.games.filter(g => g.section !== "merged" && g.id !== currentId).slice(0, 3);
     recs.forEach(rec => {
       const rCard = document.createElement("div");
       rCard.className = "recommend-card";

@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="style.css?v=20261228-furigana-v92">
 
   <link rel="stylesheet" href="quality-ui.css">
-  <link rel="stylesheet" href="evolution.css?v=20261227-discovery">
+  <link rel="stylesheet" href="evolution.css?v=20261228-find-v93">
 </head>
 <body>
   <a class="skip-link" href="#discovery">ゲーム選びへスキップ</a>
@@ -157,7 +157,12 @@
       </details>
       <div class="filter-overview"><div id="active-filter-summary" class="active-filter-summary" role="group" aria-label="選択中の条件"></div><div class="filter-count-label" id="filter-result-count">一覧を読み込み中</div><button id="btn-clear-filters" class="fit-reset hidden" type="button">条件をクリア</button></div>
       <section class="recent-games hidden" id="recent-games" aria-labelledby="recent-games-title"><h2 id="recent-games-title">最近開いた遊び</h2><div id="recent-games-list"></div></section>
-      <div class="grid-heading play-grid-heading"><h2 id="games-grid-title">みんなで遊ぶ おすすめ7選</h2><button type="button" id="jump-to-duels" aria-controls="games-grid" hidden>2人で対決へ ↓</button></div>
+      <div class="grid-heading play-grid-heading"><h2 id="games-grid-title">おすすめ7選</h2>
+        <div class="game-shortcuts">
+          <button type="button" id="jump-to-duels" aria-controls="games-grid" hidden>2人で対決 ↓</button>
+          <button type="button" id="jump-to-classics" aria-controls="classic-rules-panel" hidden>定番7つ ↓</button>
+        </div>
+      </div>
       <!-- ゲームカードタイル一覧 -->
       <section class="games-grid" id="games-grid" aria-label="ゲーム一覧"></section>
       <details class="pocket-about"><summary><span>あそびポケットって？</span><svg class="disclosure-arrow ui-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.75L10 12.25l4.5-4.5"/></svg></summary>
@@ -182,23 +187,24 @@
       <div class="empty-state hidden" id="empty-state" role="status">
         <h3 class="empty-title">条件に合うゲームが見つかりませんでした</h3>
         <p class="empty-desc">検索キーワードやタグを変更してお試しください。</p>
+        <button type="button" class="btn btn-primary hidden" id="empty-relax-players">人数だけ外して探す</button>
         <button class="btn btn-primary hidden" id="empty-relax-time">時間だけ外して探す</button>
         <button class="btn btn-primary btn-empty-reset" id="btn-empty-reset">条件をリセットして全件表示</button>
       </div>
 
-      <!-- その他の定番ルール集（折りたたみアコーディオン） -->
-      <section class="classic-rules-section" id="classic-rules-section" aria-label="その他の定番ルール集">
+      <!-- 定番の遊び（折りたたみアコーディオン） -->
+      <section class="classic-rules-section" id="classic-rules-section" aria-label="定番の遊び">
         <button class="classic-rules-toggle-btn" id="btn-toggle-classic-rules" aria-expanded="false" aria-controls="classic-rules-panel">
           <div class="classic-toggle-content">
             <div class="classic-toggle-titles">
-              <span class="classic-toggle-title" id="classic-rules-title">道具不要・その他の定番ルール集</span>
+              <span class="classic-toggle-title" id="classic-rules-title">定番の遊び（7つ）</span>
               <span class="classic-toggle-subtitle">たけのこニョッキ・ピンポンパン・30数えたら負け ほか</span>
             </div>
           </div>
           <svg class="disclosure-arrow ui-svg classic-toggle-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.75L10 12.25l4.5-4.5"/></svg>
         </button>
         <div class="classic-rules-panel hidden" id="classic-rules-panel">
-          <p class="classic-rules-desc">スマホツール不要でいつでもどこでも遊べる、休み時間・ドライブ・待ち時間の定番ルール一覧です。</p>
+          <p class="classic-rules-desc">気になる遊びを押すと、ルールを読んでから遊べます。</p>
           <div class="classic-rules-grid" id="classic-rules-grid"></div>
         </div>
       </section>
@@ -1295,13 +1301,13 @@
   <script defer src="js/confetti.js"></script>
   <script defer src="js/game-result.js?v=20261228-furigana-v92"></script>
   <script defer src="js/toast.js?v=20261228-furigana-v92"></script>
-  <script defer src="js/tools.js?v=20261228-furigana-v92"></script>
+  <script defer src="js/tools.js?v=20261228-find-v93"></script>
   <script defer src="js/quality/data-contract.js?v=20261228-furigana-v92"></script>
   <script defer src="js/quality/tool-fixes.js?v=20261228-furigana-v92"></script>
   <script defer src="data/furigana.js?v=20261228-furigana-v92"></script>
   <script defer src="js/furigana.js?v=20261228-furigana-v92"></script>
-  <script defer src="js/app.js?v=20261228-furigana-v92"></script>
-  <script defer src="js/quality/product-ux.js?v=20261228-furigana-v92"></script>
+  <script defer src="js/app.js?v=20261228-find-v93"></script>
+  <script defer src="js/quality/product-ux.js?v=20261228-find-v93"></script>
   <script defer src="js/evolution.js"></script>
 
   <!-- Service Worker 登録 -->
