@@ -17,8 +17,8 @@
   const SCENE_LABELS = Object.freeze({
     friends: "友達・ドライブ",
     family: "家族・子ども",
-    party: "飲み会・パーティー",
-    work: "職場・アイスブレイク"
+    party: "パーティー",
+    work: "初めて話す人と"
   });
 
   const sceneLabel = (scene) => SCENE_LABELS[scene] || "お題";
@@ -236,6 +236,9 @@
       game.genre = game.genre || inferGenre(game);
       game.isVoice = typeof game.isVoice === "boolean" ? game.isVoice : inferVoice(game);
       game.durationMin = Number.isFinite(game.durationMin) ? game.durationMin : parseDurationMin(game.duration);
+      // 終了の目安で絞る。例：3〜10分なら上限は10分、10秒なら1/6分。
+      const upper = String(game.duration).normalize("NFKC").match(/(\d+(?:\.\d+)?)\s*(秒|分)\s*$/);
+      game.durationMax = upper ? Number(upper[1]) / (upper[2] === "秒" ? 60 : 1) : game.durationMin;
 
       const rating = Number.isFinite(Number(game.rating)) ? Number(game.rating) : 0;
       const tags = Array.isArray(game.tags) ? game.tags : [];

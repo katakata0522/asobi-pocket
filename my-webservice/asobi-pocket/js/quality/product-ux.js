@@ -103,7 +103,7 @@
         if (!event.target.closest("#tool-mount-point")) return;
         const button = event.target.closest("button");
         if (!button) return;
-        if (button.matches(".btn-scene,[data-cards],[data-wolf],[data-time],[data-range],[data-target],[data-mode],[data-filter],.btn-filter-tag,[data-enable-sound],[data-subtab],[data-banana-bpm],[data-doremi-bpm],[data-asa-sec],[data-timer-sec]")) return;
+        if (button.matches(".choose-players button,.btn-scene,[data-cards],[data-wolf],[data-time],[data-range],[data-target],[data-mode],[data-filter],.btn-filter-tag,[data-enable-sound],[data-subtab],[data-banana-bpm],[data-doremi-bpm],[data-asa-sec],[data-timer-sec]")) return;
         if (/^btn-(?:ito-next-topic|shuffle-(?:both|kana|topic)|bpm-|next-(?:topic|situation|rule|q|choice|doremi|yamanote-topic)|toggle-accel|suggest-prompt)/.test(button.id || "")) return;
         if (/reset|close|back|hide/i.test(button.id || "")) return;
         awardCurrent();
@@ -274,7 +274,8 @@
             } else {
               modal.classList.add("hidden");
             }
-            location.hash = `game/${selected.id}`;
+            const link = document.querySelector(`#games-grid .game-card[data-id="${selected.id}"] .card-title-link`);
+            location.hash = link?.hash || `game/${selected.id}`;
           };
         }
       }, 80);

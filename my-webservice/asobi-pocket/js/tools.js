@@ -476,7 +476,7 @@ const GameTools = {
   // ===================================================
   renderIto(container, game) {
     let state = {
-      playerCount: 4,
+      playerCount: game?.initialPlayers ?? 4,
       cardsPerPlayer: 1,
       step: "setup", // setup, passing, talk, result
       isOpening: false,
@@ -610,25 +610,20 @@ const GameTools = {
           <div class="tool-card">
             <h3 class="tool-title">ito（イト）設定</h3>
 
-            <details class="tool-optional-settings">
-              <summary>お題の場面を変える<span aria-hidden="true">⌄</span></summary>
-              <div class="setting-group">
-                <label class="setting-label">シーン別お題フィルター:</label>
-                <div class="scene-filter-tabs">
-                  <button class="btn-scene ${state.selectedScene === 'all' ? 'active' : ''}" data-scene="all">全て</button>
-                  <button class="btn-scene ${state.selectedScene === 'party' ? 'active' : ''}" data-scene="party">飲み会・合コン</button>
-                  <button class="btn-scene ${state.selectedScene === 'friends' ? 'active' : ''}" data-scene="friends">友達・ドライブ</button>
-                  <button class="btn-scene ${state.selectedScene === 'family' ? 'active' : ''}" data-scene="family">家族・子供</button>
-                  <button class="btn-scene ${state.selectedScene === 'work' ? 'active' : ''}" data-scene="work">職場・アイスブレイク</button>
-                </div>
-              </div>
-            </details>
-
             <div class="setting-group">
               <label class="setting-label">参加人数: <span id="val-ito-players" class="badge-num">${state.playerCount}人</span></label>
               <input type="range" class="range-slider" min="2" max="8" value="${state.playerCount}" id="range-ito-players" aria-label="参加人数">
             </div>
 
+            <div class="topic-box mb-4">
+              <span class="topic-tag">今回のお題</span>
+              <div class="topic-text" id="ito-topic-display">${escapeHTML(state.selectedTopic)}</div>
+              <button class="btn btn-sm btn-outline mt-2" id="btn-ito-next-topic">お題を変える</button>
+            </div>
+
+            <button class="btn btn-primary btn-block btn-lg" id="btn-start-ito">
+              ${state.playerCount}人に数字を配る
+            </button>
             <details class="player-custom-accordion">
               <summary class="player-custom-summary">プレイヤー名を個別設定する (任意)</summary>
               <div class="player-names-grid mt-2" id="ito-player-inputs">
@@ -647,15 +642,20 @@ const GameTools = {
               </div>
             </details>
 
-            <div class="topic-box mb-4">
-              <span class="topic-tag">今回のお題</span>
-              <div class="topic-text" id="ito-topic-display">${escapeHTML(state.selectedTopic)}</div>
-              <button class="btn btn-sm btn-outline mt-2" id="btn-ito-next-topic">お題を変える</button>
-            </div>
+            <details class="tool-optional-settings">
+              <summary>お題の場面を変える<span aria-hidden="true">⌄</span></summary>
+              <div class="setting-group">
+                <label class="setting-label">シーン別お題フィルター:</label>
+                <div class="scene-filter-tabs">
+                  <button class="btn-scene ${state.selectedScene === 'all' ? 'active' : ''}" data-scene="all">全て</button>
+                  <button class="btn-scene ${state.selectedScene === 'party' ? 'active' : ''}" data-scene="party">パーティー</button>
+                  <button class="btn-scene ${state.selectedScene === 'friends' ? 'active' : ''}" data-scene="friends">友達・ドライブ</button>
+                  <button class="btn-scene ${state.selectedScene === 'family' ? 'active' : ''}" data-scene="family">家族・子供</button>
+                  <button class="btn-scene ${state.selectedScene === 'work' ? 'active' : ''}" data-scene="work">初めて話す人と</button>
+                </div>
+              </div>
+            </details>
 
-            <button class="btn btn-primary btn-block btn-lg" id="btn-start-ito">
-              数字を配る
-            </button>
           </div>
         `;
 
@@ -674,6 +674,7 @@ const GameTools = {
           while (state.playerNames.length < state.playerCount) {
             state.playerNames.push(`プレイヤー${state.playerNames.length + 1}`);
           }
+          container.querySelector("#btn-start-ito").textContent = `${state.playerCount}人に数字を配る`;
           container.querySelector("#val-ito-players").textContent = `${state.playerCount}人`;
           container.querySelector("#ito-player-inputs").innerHTML = renderPlayerNames();
           bindPlayerNames();
@@ -1076,7 +1077,7 @@ const GameTools = {
       },
       onFinish: () => {
         if (typeof Sound.playTimeUp === "function") Sound.playTimeUp();
-        Toast.warning("シンキングタイム終了！一斉に回答を出しましょう");
+        Toast.warning("考える時間終了！一斉に回答を出しましょう");
         updateTimerBtns();
       }
     });
@@ -1132,17 +1133,10 @@ const GameTools = {
             <div class="asa-sore-suffix">…といえば？</div>
           </div>
 
-          <label class="asa-all-kana-label text-xs text-sub"><input type="checkbox" id="asa-all-kana" ${allKana ? "checked" : ""}> 難しい頭文字も使う</label>
-          <div class="asa-controls-grid">
-            <button class="btn btn-outline btn-sm" id="btn-shuffle-both">全部シャッフル</button>
-            <button class="btn btn-outline btn-sm" id="btn-shuffle-kana">頭文字だけ変更</button>
-            <button class="btn btn-outline btn-sm" id="btn-shuffle-topic">テーマだけ変更</button>
-          </div>
-
           <!-- タイマー -->
           <div class="asa-timer-box">
             <div class="asa-timer-header">
-              <span>シンキングタイム</span>
+              <span>考える時間</span>
               <strong class="asa-timer-num ${asaTimer.remaining <= 10 && asaTimer.isRunning ? 'pulse-red' : ''}">${asaTimer.remaining}秒</strong>
             </div>
             <div class="btn-toggle-group mb-2">
@@ -1155,6 +1149,13 @@ const GameTools = {
               </button>
               <button class="btn btn-outline btn-sm" id="btn-reset-asa-timer">リセット</button>
             </div>
+          </div>
+
+          <label class="asa-all-kana-label text-xs text-sub"><input type="checkbox" id="asa-all-kana" ${allKana ? "checked" : ""}> 難しい頭文字も使う</label>
+          <div class="asa-controls-grid">
+            <button class="btn btn-outline btn-sm" id="btn-shuffle-both">全部シャッフル</button>
+            <button class="btn btn-outline btn-sm" id="btn-shuffle-kana">頭文字だけ変更</button>
+            <button class="btn btn-outline btn-sm" id="btn-shuffle-topic">テーマだけ変更</button>
           </div>
 
           <!-- 正解決定メモ機能 -->
@@ -1399,7 +1400,6 @@ const GameTools = {
 
       container.innerHTML = `
         <div class="tool-card text-center bomb-game-card">
-          ${renderSoundHintMarkup()}
           <div class="topic-box">
             <span class="topic-tag">今回のお題</span>
             <div class="topic-text" id="bomb-topic-text">${escapeHTML(currentTopic)}</div>
@@ -1446,6 +1446,7 @@ const GameTools = {
               `}
             </div>
           `}
+          ${renderSoundHintMarkup()}
         </div>
       `;
 
@@ -2507,7 +2508,7 @@ const GameTools = {
   // 8. 深掘りトークガチャ
   // ===================================================
   renderTalkGacha(container, game) {
-    let mode = "gacha";
+    let mode = game?.subTab === "choices" ? "choices" : "gacha";
     let presets = game.presets || [];
     let selectedCat = "all";
 
@@ -2806,7 +2807,7 @@ const GameTools = {
   renderNgWord(container, game) {
     let presets = game.presets || [];
     let state = {
-      mode: "duel",
+      mode: game?.initialPlayers > 2 ? "gacha" : "duel",
       reader: 1,
       showingWord: false,
       peekingFor: null,
@@ -2819,7 +2820,7 @@ const GameTools = {
       duelRemainingMs: 180000,
       duelDeadline: 0,
       winner: null,
-      gachaCount: 4,
+      gachaCount: game?.initialPlayers ?? 4,
       writer: 0,
       slipOpen: false,
       gachaWords: []
@@ -3519,7 +3520,7 @@ const GameTools = {
   renderOneNightWerewolf(container, game) {
     const roster = tableRoster();
     let state = {
-      playerCount: 4,
+      playerCount: game?.initialPlayers ?? 4,
       step: "setup",
       players: [],
       centerCards: [],
@@ -3558,7 +3559,7 @@ const GameTools = {
 
             <details class="player-custom-accordion"><summary>席順と名前を設定（任意）</summary><div class="table-roster"></div></details>
             <button class="btn btn-primary btn-block btn-lg" id="btn-start-ww">
-              <span>夜の役職を配る</span>
+              <span>${state.playerCount}人に夜の役職を配る</span>
             </button>
           </div>
         `;
@@ -3568,6 +3569,7 @@ const GameTools = {
         range.addEventListener("input", (e) => {
           state.playerCount = parseInt(e.target.value, 10);
           roster.mount(container, state.playerCount);
+          container.querySelector("#btn-start-ww").textContent = `${state.playerCount}人に夜の役職を配る`;
           container.querySelector("#val-ww-players").textContent = `${state.playerCount}人`;
           container.querySelector("#ww-deck-count").textContent = state.playerCount + 2;
           container.querySelector("#ww-villagers").textContent = state.playerCount - 2;
@@ -4562,18 +4564,18 @@ const GameTools = {
             <button class="btn btn-sm btn-outline mt-2" id="btn-next-yamanote-topic">お題を変える</button>
           </div>
 
+          <div class="flex gap-2 justify-center my-2">
+            <button class="btn ${yamanoteState.isPlaying ? 'btn-danger' : 'btn-success'} btn-lg flex-1 font-bold" id="btn-toggle-yamanote">
+              ${yamanoteState.isPlaying ? 'リズム停止' : 'リズムスタート（手拍子）'}
+            </button>
+          </div>
+
           <div class="rhythm-display-box my-3 ${yamanoteState.isPlaying ? 'beating' : ''}">
             <div class="rhythm-pulse-dot" aria-hidden="true"></div>
             <div class="rhythm-bpm-display font-mono">BPM: ${yamanoteState.bpm}</div>
           </div>
 
           ${renderFoulBanner(yamanoteState.foulMessage, "btn-yamanote-continue", "btn-yamanote-foul-batsu")}
-
-          <div class="flex gap-2 justify-center my-2">
-            <button class="btn ${yamanoteState.isPlaying ? 'btn-danger' : 'btn-success'} btn-lg flex-1 font-bold" id="btn-toggle-yamanote">
-              ${yamanoteState.isPlaying ? 'リズム停止' : 'リズムスタート（手拍子）'}
-            </button>
-          </div>
 
           <div class="setting-group mt-2">
             <label class="setting-label text-xs">テンポ (BPM)</label>
@@ -4599,6 +4601,12 @@ const GameTools = {
             <button class="btn btn-xs btn-outline mt-1" id="btn-next-banana-word">お題を変える</button>
           </div>
 
+          <div class="flex gap-2 my-3">
+            <button class="btn ${bananaState.isPlaying ? 'btn-danger' : 'btn-primary'} btn-lg flex-1 font-bold" id="btn-toggle-banana">
+              ${bananaState.isPlaying ? 'リズム停止' : 'リズムスタート'}
+            </button>
+          </div>
+
           <div class="setting-group my-2">
             <label class="setting-label text-xs">テンポ (BPM)</label>
             <div class="btn-toggle-group">
@@ -4616,12 +4624,6 @@ const GameTools = {
 
           ${renderFoulBanner(bananaState.foulMessage, "btn-banana-continue", "btn-banana-foul-batsu")}
 
-          <div class="flex gap-2 my-3">
-            <button class="btn ${bananaState.isPlaying ? 'btn-danger' : 'btn-primary'} btn-lg flex-1 font-bold" id="btn-toggle-banana">
-              ${bananaState.isPlaying ? 'リズム停止' : 'リズムスタート'}
-            </button>
-          </div>
-
           <div class="flex gap-2">
             <button class="btn btn-danger flex-1 font-bold" id="btn-banana-foul">アウト判定</button>
             <button class="btn btn-secondary flex-1 font-bold" id="btn-banana-batsu">ソフトミッション</button>
@@ -4636,6 +4638,10 @@ const GameTools = {
             <div class="font-black text-3xl text-primary my-1">${note.name}</div>
             <button class="btn btn-xs btn-outline mt-1" id="btn-play-doremi-tone">音階を鳴らす (${note.key})</button>
           </div>
+
+          <button class="btn btn-primary btn-lg btn-block" id="btn-toggle-doremi">
+            ${doremiState.isPlaying ? 'リズム停止' : 'リズム開始'}
+          </button>
 
           <div class="setting-group my-2">
             <label class="setting-label text-xs">テンポ (BPM)</label>
@@ -4659,9 +4665,6 @@ const GameTools = {
               次の音階をランダム指定
             </button>
             <div class="flex gap-2">
-              <button class="btn btn-outline flex-1 font-bold" id="btn-toggle-doremi">
-                ${doremiState.isPlaying ? 'リズム停止' : 'リズム開始'}
-              </button>
               <button class="btn btn-danger flex-1 font-bold" id="btn-doremi-foul">歌詞・音程ミス</button>
             </div>
             <button class="btn btn-secondary btn-block font-bold" id="btn-doremi-batsu">ソフトミッション</button>
@@ -4671,7 +4674,6 @@ const GameTools = {
 
       container.innerHTML = `
         <div class="tool-card text-center rhythm-box-card">
-          ${renderSoundHintMarkup()}
           <div class="btn-toggle-group rhythm-subtab-group mb-3">
             <button class="btn-toggle flex-1 ${currentSubTab === 'yamanote' ? 'active' : ''}" data-subtab="yamanote">古今東西</button>
             <button class="btn-toggle flex-1 ${currentSubTab === 'magical-banana' ? 'active' : ''}" data-subtab="magical-banana">マジカルバナナ</button>
@@ -4684,6 +4686,7 @@ const GameTools = {
               ? "手を2回たたいてから「海といったら青」。次の人も2回たたいて「青といったら空」。"
               : "「ド」なら「ドーナツ」、「レ」なら「レモン」。その音で始まる言葉を歌い、次の人を指して音を変えよう。迷ったら音を聴いてOK！"}</p>
           ${subMarkup}
+          ${renderSoundHintMarkup()}
         </div>
       `;
 
@@ -4906,7 +4909,7 @@ const GameTools = {
   // 20. 指スマ / いっせーのせ (親番＆コールアシスト)
   // ===================================================
   renderStandUp(container, game) {
-    let hands = Array(4).fill(2);
+    let hands = Array(game?.initialPlayers ?? 4).fill(2);
     let parent = 0;
     let started = false;
 
@@ -5226,7 +5229,7 @@ const GameTools = {
       currentCount: 0,
       result: "",
       resultTone: "neutral",
-      playerCount: 5,
+      playerCount: game?.initialPlayers ?? 5,
       calloutText: ""
     };
     let calloutTimers = [];
@@ -6204,17 +6207,6 @@ const GameTools = {
             <button class="btn btn-sm btn-outline mt-1" id="btn-next-rule">ルールを変える</button>
           </div>
 
-          <details class="tool-optional-settings" id="chain-word-details" ${logOpen ? "open" : ""}>
-            <summary>使った言葉を記録（重複・しりとりチェック）</summary>
-            <form id="chain-word-form">
-              <label for="chain-word">今の言葉${lastNextKana ? `（次は「${escapeHTML(lastNextKana)}」から）` : ""}</label>
-              <input id="chain-word" maxlength="100" required placeholder="ひらがな・カタカナで入力">
-              <button class="btn btn-sm btn-outline">記録</button>
-            </form>
-            <p id="chain-word-list" aria-live="polite">${escapeHTML(state.words.join(" → "))}</p>
-            <button class="btn btn-sm btn-outline" id="chain-undo" ${state.words.length ? "" : "disabled"}>直前の言葉を取り消す</button>
-            <button class="btn btn-sm btn-outline" id="chain-clear">履歴を消す</button>
-          </details>
           <div class="setting-group my-2">
             <label class="setting-label text-xs">制限時間</label>
             <div class="btn-toggle-group">
@@ -6236,6 +6228,17 @@ const GameTools = {
             </button>
           </div>
 
+          <details class="tool-optional-settings" id="chain-word-details" ${logOpen ? "open" : ""}>
+            <summary>使った言葉を記録（重複・しりとりチェック）</summary>
+            <form id="chain-word-form">
+              <label for="chain-word">今の言葉${lastNextKana ? `（次は「${escapeHTML(lastNextKana)}」から）` : ""}</label>
+              <input id="chain-word" maxlength="100" required placeholder="ひらがな・カタカナで入力">
+              <button class="btn btn-sm btn-outline">記録</button>
+            </form>
+            <p id="chain-word-list" aria-live="polite">${escapeHTML(state.words.join(" → "))}</p>
+            <button class="btn btn-sm btn-outline" id="chain-undo" ${state.words.length ? "" : "disabled"}>直前の言葉を取り消す</button>
+            <button class="btn btn-sm btn-outline" id="chain-clear">履歴を消す</button>
+          </details>
           <div class="flex gap-2 mt-3">
             <button class="btn btn-danger flex-1 font-bold" id="btn-chain-foul">アウト判定</button>
             <button class="btn btn-secondary flex-1 font-bold" id="btn-chain-batsu">ソフトミッション</button>

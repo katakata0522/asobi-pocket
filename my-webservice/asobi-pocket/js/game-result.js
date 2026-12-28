@@ -554,7 +554,7 @@
   }
 
   const CONCIERGE_PLAYER_META = {
-    "2": { key: "2", label: "2人", detail: "対戦・サシ飲み", fullLabel: "2人（対戦・サシ飲み）" },
+    "2": { key: "2", label: "2人", detail: "友達と対戦", fullLabel: "2人（友達と対戦）" },
     "3-4": { key: "3-4", label: "3〜4人", detail: "友達・少人数", fullLabel: "3〜4人（友達・少人数）" },
     "5+": { key: "5+", label: "5人以上", detail: "集まり・大人数", fullLabel: "5人以上（集まり・大人数）" }
   };
@@ -563,7 +563,7 @@
     laugh: { key: "laugh", label: "盛り上がり・笑い", shortLabel: "盛り上がり・笑い" },
     chill: { key: "chill", label: "ゆったり・トーク", shortLabel: "ゆったり・トーク" },
     mind: { key: "mind", label: "心理戦・推理", shortLabel: "心理戦・推理" },
-    icebreak: { key: "icebreak", label: "アイスブレイク・初対面", shortLabel: "アイスブレイク・初対面" }
+    icebreak: { key: "icebreak", label: "初めて話す人と", shortLabel: "初めて話す人と" }
   };
 
   const CONCIERGE_MOOD_PROFILES = {

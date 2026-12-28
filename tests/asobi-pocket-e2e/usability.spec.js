@@ -14,7 +14,7 @@ test('folded discovery shows games first and retains removable conditions', asyn
   await page.locator('#fit-duration').selectOption('3');
   await page.locator('#discovery-filters > summary').click();
   await expect(page.locator('#active-filter-summary')).toContainText('2人');
-  await expect(page.locator('#active-filter-summary')).toContainText('3分くらい');
+  await expect(page.locator('#active-filter-summary')).toContainText('3分以内（目安）');
   await page.getByRole('button', { name: '2人の条件を解除', exact: true }).click();
   await expect(page.locator('#fit-players')).toHaveValue('all');
   await page.locator('#btn-clear-filters').click();

@@ -6,7 +6,7 @@ test.beforeEach(async ({ context }) => {
   await context.route('https://**', route => route.abort());
 });
 
-const ito = { id: 'ito', start: '数字を配る' };
+const ito = { id: 'ito', start: '4人に数字を配る' };
 const rhythm = { id: 'rhythm-box', start: 'リズムスタート（手拍子）' };
 const stored = page => page.evaluate(() => JSON.parse(localStorage.getItem('asobi_played_games') || '[]'));
 const start = (page, game) => page.locator('#tool-mount-point').getByRole('button', { name: game.start, exact: true });

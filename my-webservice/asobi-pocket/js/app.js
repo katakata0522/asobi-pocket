@@ -931,31 +931,87 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
   // フィルタリング ＆ ソート（高速化版）
   // ==========================================
+  const searchGroups = new Map([
+    ["休み時間", ["duel-reflex", "duel-color", "duel-mash", "ten-seconds", "stand-up-game", "takenoko-nyokki", "bomb-timer"]],
+    ["修学旅行", ["ito", "word-wolf", "one-night-werewolf", "talk-gacha", "katakana-ban", "ng-word", "two-truths-one-lie"]],
+    ["静か", ["duel-reflex", "duel-color", "ten-seconds", "silent-gesture", "yomibito", "high-and-low-guess"]],
+    ["対戦", ["duel-reflex", "duel-color", "duel-mash", "indian-poker", "ten-seconds"]],
+    ["道具なし", state.games.filter(game => game.section === "C").map(game => game.id)],
+    ["中学生", ["ito", "word-wolf", "duel-mash", "katakana-ban", "rhythm-box", "silent-gesture", "takenoko-nyokki"]],
+    ["親決め", ["finger-roulette"]],
+    ["数当て", ["high-and-low-guess"]],
+    ["10秒げーむ", ["ten-seconds"]],
+    ["数字当て", ["high-and-low-guess"]],
+    ["じんろう", ["one-night-werewolf", "word-wolf"]],
+    ["わーど人狼", ["word-wolf"]]
+  ]);
+  const searchModes = [
+    { id: "rhythm-box", key: "doremi", label: "ドレミの歌", pattern: /どれみ/ },
+    { id: "rhythm-box", key: "magical-banana", label: "マジカルバナナ", pattern: /まじかる|ばなな/ },
+    { id: "rhythm-box", key: "yamanote", label: "古今東西（山手線ゲーム）", pattern: /山手線|やまのて|古今東西|ここんとうざい/ },
+    { id: "talk-gacha", key: "choices", label: "究極の2択", pattern: /2択/ }
+  ];
+
+  function searchCriteria(text) {
+    const query = toHiragana(text)
+      .replace(/(?:二|2|に)(?:択|たく)/g, "2択")
+      .replace(/ふたり|二人|ぺあ/g, "2人")
+      .replace(/(\d+)\s*人(?:で遊べる|であそべる|で)?/g, "$1人 ")
+      .replace(/(\d+)人 以上/g, "$1人以上 ")
+      .replace(/(\d+)\s*分(?:以内|くらい)?/g, "$1分 ")
+      .replace(/音なし|声なし|音を出さない|静かに|しずか/g, "静か")
+      .replace(/道具不要|道具無し/g, "道具なし")
+      .replace(/(^|\s)ひま(?:つぶし)?(?=\s|$)/g, "$1休み時間")
+      .replace(/(^|\s)対決(?=\s|$)/g, "$1対戦");
+    const terms = [];
+    let count, minutes, minimum;
+    for (const term of query.split(/\s+/).filter(Boolean)) {
+      if (/^\d+人$/.test(term)) count = parseInt(term, 10);
+      else if (/^\d+人以上$/.test(term)) minimum = parseInt(term, 10);
+      else if (/^\d+分$/.test(term)) minutes = parseInt(term, 10);
+      else if (term !== "げーむ" || query === "げーむ") terms.push(term);
+    }
+    const mode = searchModes.find(item => item.pattern.test(query));
+    return { terms, count, minutes, minimum, mode };
+  }
+
+  function groupFor(count) {
+    return count === 2 ? "2" : count <= 4 ? "3-4" : "5+";
+  }
+
+  function playConditions() {
+    const f = state.filter;
+    const search = searchCriteria(f.search);
+    const count = f.exactPlayers !== "all" ? Number(f.exactPlayers) : search.count;
+    const group = f.quickPlayers !== "all" ? f.quickPlayers :
+      f.tag === "couple" ? "2" : f.tag === "party" || search.minimum >= 5 ? "5+" : "all";
+    const minutes = f.maxDuration === "all" ? search.minutes :
+      Math.min(Number(f.maxDuration), search.minutes ?? Infinity);
+    return { count: count ?? (group === "2" ? 2 : undefined), group, minutes, search };
+  }
+
+  function supportsGroup(game, group) {
+    if (group === "2") return game.minPlayers <= 2 && game.maxPlayers >= 2;
+    if (group === "3-4") return game.minPlayers <= 4 && game.maxPlayers >= 3;
+    if (group === "5+") return game.maxPlayers >= 5;
+    return true;
+  }
+
   function getFilteredGames() {
-    const q = toHiragana(state.filter.search);
-    const terms = q.split(/\s+/).filter(Boolean);
-
+    const { count, group, minutes, search } = playConditions();
+    const { terms, minimum, mode } = search;
+    const bySize = count != null || group !== "all" || minimum != null || minutes != null;
     return state.games.filter(game => {
-      // メイン枠スリム化: 検索語がない場合はメインゲーム(19枠)のみ表示。
-      // 区分C(定番ルール)、区分U(常設ツール)、区分merged(統合済み旧URL)はメイン一覧から除外。
-      if (q === "" && !state.filter.onlyFavorite) {
-        if (game.section && game.section !== "main") return false;
-      } else {
-        // 検索時は統合済み旧エイリアス以外(メイン・定番ルール・ツール)を検索可能に
-        if (game.section === "merged" && !state.filter.onlyFavorite) return false;
-      }
-
-      if (state.filter.quickPlayers !== "all") {
-        const qp = state.filter.quickPlayers;
-        if (qp === "2" && (game.minPlayers > 2 || game.maxPlayers < 2)) return false;
-        if (qp === "3-4" && (game.minPlayers > 4 || game.maxPlayers < 3)) return false;
-        if (qp === "5+" && game.maxPlayers < 5) return false;
-      }
-      if (state.filter.exactPlayers !== "all") {
-        const players = Number(state.filter.exactPlayers);
-        if (game.minPlayers > players || game.maxPlayers < players) return false;
-      }
-      if (state.filter.maxDuration !== "all" && game.durationMin > Number(state.filter.maxDuration)) return false;
+      // 人数・時間から探すときは定番も対象。親決めなどの便利ツールは名前・用途で探せる。
+      if (game.section === "merged" && !state.filter.onlyFavorite) return false;
+      if (!terms.length && !state.filter.onlyFavorite && game.section && game.section !== "main"
+          && !(bySize && game.section === "C")) return false;
+      if (!supportsGroup(game, group)) return false;
+      if (count != null && (game.minPlayers > count || game.maxPlayers < count)) return false;
+      if (search.count != null && search.count !== count) return false;
+      if (count != null && group !== "all" && groupFor(count) !== group) return false;
+      if (minimum != null && (game.maxPlayers < minimum || count < minimum)) return false;
+      if (minutes != null && game.durationMax > minutes) return false;
       // お気に入り絞り込み
       if (state.filter.onlyFavorite && !state.favorites.includes(game.id)) {
         return false;
@@ -972,13 +1028,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ];
           if (!nomikaiIds.includes(game.id) && !(game.tags && (game.tags.includes("飲み会") || game.tags.includes("合コン")))) return false;
         } else if (t === "couple") {
-          if (game.minPlayers > 2) return false;
-          const coupleIds = [
-            "ito", "sea-turtle", "talk-gacha", "ten-seconds",
-            "duel-reflex", "duel-color", "duel-mash", "yomibito", "word-chain-limit",
-            "indian-poker", "ng-word"
-          ];
-          if (!coupleIds.includes(game.id) && !game.isDuo && !(game.tags && game.tags.includes("2人"))) return false;
+          if (!supportsGroup(game, "2")) return false;
         } else if (t === "voice") {
           if (!game.isVoice && !(game.tags && (game.tags.includes("声だけ") || game.tags.includes("手ぶら")))) return false;
         } else if (t === "mystery") {
@@ -989,19 +1039,17 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // 検索キーワード（事前インデックスによる超高速判定）
-      if (q !== "") {
-        const matches = terms.every(term => {
-          const count = /^(\d+)人$/.exec(term);
-          if (count) return +count[1] >= game.minPlayers && +count[1] <= game.maxPlayers;
-          return (namesByTopic.get(term) || [term]).some(name => game._searchIndex.includes(name));
-        });
-        if (!matches) {
-          return false;
-        }
-      }
-
-      return true;
+      return terms.every(term => {
+        if (mode?.pattern.test(term)) return game.id === mode.id;
+        if (searchGroups.has(term)) return searchGroups.get(term).includes(game.id);
+        return (namesByTopic.get(term) || [term]).some(name => game._searchIndex.includes(name));
+      });
     }).sort((a, b) => {
+      if (terms.length && state.filter.sort === "recommended") {
+        const titleMatch = game => terms.some(term => toHiragana(game.title).includes(term));
+        const byTitle = Number(titleMatch(b)) - Number(titleMatch(a));
+        if (byTitle) return byTitle;
+      }
       if (state.filter.sort === "quick") {
         // 短時間（1〜3分）でサクッと遊べる順
         if (a.durationMin !== b.durationMin) return a.durationMin - b.durationMin;
@@ -1040,7 +1088,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (state.filter.search) conditions.push({ key: "search", text: "検索：" + state.filter.search });
     if (state.filter.quickPlayers !== "all") conditions.push({ key: "quickPlayers", text: quickLabels[state.filter.quickPlayers] || state.filter.quickPlayers });
     if (state.filter.exactPlayers !== "all") conditions.push({ key: "players", text: state.filter.exactPlayers + "人" });
-    if (state.filter.maxDuration !== "all") conditions.push({ key: "duration", text: state.filter.maxDuration + "分くらい" });
+    if (state.filter.maxDuration !== "all") conditions.push({ key: "duration", text: state.filter.maxDuration + "分以内（目安）" });
     if (state.filter.tag !== "all") conditions.push({ key: "tag", text: [...smartTagChips].find(c => c.dataset.filterTag === state.filter.tag)?.textContent.trim() || state.filter.tag });
     if (state.filter.sort !== "recommended") conditions.push({ key: "sort", text: sortSelect.options[sortSelect.selectedIndex].text });
     summary.replaceChildren();
@@ -1088,7 +1136,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const reveal = () => {
         document.getElementById("discovery-filters").open = true;
         searchInput.focus({ preventScroll: true });
-        searchInput.scrollIntoView({ block: "center", behavior: "smooth" });
+        searchInput.scrollIntoView({ block: "start", behavior: "instant" });
       };
       if (state.activeGameId) {
         window.location.hash = "";
@@ -1172,9 +1220,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const featured = browse && f.tag === "all" && f.quickPlayers === "all" && f.exactPlayers === "all" && f.maxDuration === "all";
     const modes = browse ? [...duelModes.keys()].map(id => list.find(g => g.id === id)).filter(Boolean) : [];
     const groupDuels = modes.length > 1;
-    if (!featured && spotlightSection && gamesGrid.contains(spotlightSection)) {
-      document.getElementById("discovery-filters").before(spotlightSection);
-    }
+    // 絞り込み中は条件外の日替わりお題を外し、検索欄を動かさない。
+    if (!featured) spotlightSection?.remove();
+    const { mode, minutes } = searchCriteria(f.search);
+    document.getElementById("empty-relax-time").classList.toggle("hidden", list.length > 0 || (minutes == null && f.maxDuration === "all"));
     document.getElementById("games-grid-title").textContent = featured ? "みんなで遊ぶ おすすめ7選" : f.onlyFavorite ? "お気に入りの遊び" : "遊びを選ぶ";
     document.getElementById("jump-to-duels").hidden = !featured || !groupDuels;
     filterResultCount?.setAttribute("role", "status");
@@ -1219,7 +1268,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const isFeaturedPick = featured && partyPicks.has(game.id);
       const isPlayed = StampRally.played.includes(game.id);
-      const summary = partyPicks.get(game.id) || moreCardSummaries.get(game.id) || game.catchphrase || "";
+      const matchedMode = mode?.id === game.id ? mode : null;
+      const summary = matchedMode ? (matchedMode.id === "rhythm-box" ? "リズムボックスで遊ぶ" : "2つの答えから選んで投票") : partyPicks.get(game.id) || moreCardSummaries.get(game.id) || game.catchphrase || "";
       const styleLabel = getGameStyleLabel(game);
       const metaParts = [formatPlayersText(game), game.duration];
       if (styleLabel) metaParts.push(styleLabel);
@@ -1237,7 +1287,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       card.innerHTML = `
         <div class="card-head-row">
-          <h3 class="card-title"><a class="card-title-link" href="#game/${game.id}">${renderGameTitle(game, true)}</a></h3>
+          <h3 class="card-title"><a class="card-title-link" href="#game/${game.id}${matchedMode ? '?mode=' + matchedMode.key : ''}">${matchedMode ? escapeHTML(matchedMode.label) : renderGameTitle(game, true)}</a></h3>
           ${favoriteButton(game)}
         </div>
         <p class="card-summary">${escapeHTML(summary)}</p>
@@ -1286,7 +1336,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("jump-to-duels").addEventListener("click", () => {
     const title = document.getElementById("duel-hub-title");
     title?.focus({preventScroll: true});
-    title?.scrollIntoView({block: "start"});
+    if (title) window.scrollTo({ top: window.scrollY + title.getBoundingClientRect().top - 86, behavior: "instant" });
   });
 
   // イベント委譲（グリッド全体のクリック・キー操作を一元処理）
@@ -1300,8 +1350,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const card = e.target.closest(".game-card");
     if (card && card.dataset.id) {
+      if (e.target.closest("a")) return;
       Sound.playSelect();
-      navigateToGame(card.dataset.id);
+      card.querySelector(".card-title-link").click();
     }
   });
 
@@ -1312,7 +1363,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (card && card.dataset.id) {
         e.preventDefault();
         Sound.playSelect();
-        navigateToGame(card.dataset.id);
+        card.querySelector(".card-title-link").click();
       }
     }
   });
@@ -1383,6 +1434,7 @@ document.addEventListener("DOMContentLoaded", () => {
       Sound.playClick();
       const val = chip.dataset.quickPlayers || "all";
       state.filter.quickPlayers = state.filter.quickPlayers === val ? "all" : val;
+      if (["couple", "party"].includes(state.filter.tag)) state.filter.tag = "all";
       if (state.filter.quickPlayers !== "all" && fitPlayers) {
         fitPlayers.value = "all";
         state.filter.exactPlayers = "all";
@@ -1396,7 +1448,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnHeroRoulette = document.getElementById("btn-hero-roulette");
   if (btnHeroRoulette) {
     btnHeroRoulette.addEventListener("click", () => {
-      if (modalRoulette) ModalManager.open(modalRoulette);
+      openRoulette();
     });
   }
 
@@ -1451,6 +1503,10 @@ document.addEventListener("DOMContentLoaded", () => {
       smartTagChips.forEach(c => c.classList.remove("active"));
       chip.classList.add("active");
       state.filter.tag = chip.dataset.filterTag || "all";
+      if (["couple", "party"].includes(state.filter.tag)) {
+        state.filter.quickPlayers = "all";
+        state.filter.exactPlayers = fitPlayers.value = "all";
+      }
       smartTagChips.forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
       renderGrid();
     });
@@ -1460,7 +1516,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const fitDuration = document.getElementById("fit-duration");
   const syncFit = () => {
     state.filter.exactPlayers = fitPlayers.value;
-    if (fitPlayers.value !== "all") state.filter.quickPlayers = "all";
+    if (fitPlayers.value !== "all") {
+      state.filter.quickPlayers = "all";
+      if (["couple", "party"].includes(state.filter.tag)) state.filter.tag = "all";
+    }
     state.filter.maxDuration = fitDuration.value;
     renderGrid();
     window.Analytics?.track("asobi_filter", { players: fitPlayers.value, duration: fitDuration.value });
@@ -1477,21 +1536,37 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   smartTagChips.forEach(c => c.setAttribute("aria-pressed", String(c.classList.contains("active"))));
   let searchDebounceTimer = null;
+  function applySearch() {
+    clearTimeout(searchDebounceTimer);
+    const val = searchInput.value.trim();
+    clearSearchBtn.classList.toggle("hidden", !val);
+    if (state.filter.search === val) return;
+    state.filter.search = val;
+    renderGrid();
+  }
+
   if (searchInput) {
-    searchInput.addEventListener("input", (e) => {
-      const val = e.target.value;
-      if (clearSearchBtn) clearSearchBtn.classList.toggle("hidden", val === "");
+    searchInput.addEventListener("input", (event) => {
       clearTimeout(searchDebounceTimer);
-      searchDebounceTimer = setTimeout(() => {
-        state.filter.search = val;
-        renderGrid();
-      }, 80);
+      if (!event.isComposing) searchDebounceTimer = setTimeout(applySearch, 80);
+    });
+    searchInput.addEventListener("compositionend", applySearch);
+    searchInput.addEventListener("focus", () => {
+      if (window.innerWidth <= 768) searchInput.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    searchInput.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      applySearch();
+      searchInput.blur();
+      document.querySelector(".filter-overview").scrollIntoView({ block: "start", behavior: "instant" });
     });
   }
 
   if (clearSearchBtn) {
     clearSearchBtn.addEventListener("click", () => {
       Sound.playClick();
+      clearTimeout(searchDebounceTimer);
       searchInput.value = "";
       state.filter.search = "";
       clearSearchBtn.classList.add("hidden");
@@ -1499,6 +1574,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  document.getElementById("empty-relax-time").addEventListener("click", () => {
+    fitDuration.value = state.filter.maxDuration = "all";
+    searchInput.value = searchInput.value.replace(/[0-9０-９]+\s*分(?:以内|くらい)?/g, "").trim();
+    clearSearchBtn.classList.toggle("hidden", !searchInput.value);
+    clearTimeout(searchDebounceTimer);
+    state.filter.search = searchInput.value;
+    renderGrid();
+    document.querySelector(".filter-overview").scrollIntoView({ block: "start", behavior: "instant" });
+  });
   const btnEmptyReset = document.getElementById("btn-empty-reset");
   if (btnEmptyReset) {
     btnEmptyReset.addEventListener("click", () => {
@@ -1559,6 +1643,26 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
   // ランダム即決ルーレットモーダル
   // ==========================================
+  function openRoulette() {
+    if (!modalRoulette) return;
+    applySearch();
+    const empty = !getFilteredGames().length;
+    document.getElementById("roulette-result-title").textContent = empty ? "今の条件では0件です" : "何が出るかな？";
+    document.getElementById("roulette-result-catch").textContent = empty ? "人数や時間、検索の言葉を変えてみよう。" : "ボタンを押してスタート";
+    document.getElementById("btn-roulette-go").classList.add("hidden");
+    document.getElementById("roulette-clear").classList.toggle("hidden", !empty);
+    btnSpinRoulette.classList.toggle("hidden", empty);
+    ModalManager.open(modalRoulette);
+  }
+
+  document.getElementById("roulette-clear").addEventListener("click", () => {
+    ModalManager.close(modalRoulette);
+    btnEmptyReset.click();
+    document.getElementById("discovery-filters").open = false;
+    document.getElementById("btn-hero-roulette").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+
   if (btnCloseRoulette) {
     btnCloseRoulette.addEventListener("click", () => {
       if (modalRoulette) ModalManager.close(modalRoulette);
@@ -1629,18 +1733,24 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnConciergeReroll = document.getElementById("btn-concierge-reroll");
 
   let conciergeSelectedPlayers = "2";
+  let conciergeCount;
+  let conciergeMinutes;
   let conciergeSelectedMood = "laugh";
   let conciergeMatches = [];
   let conciergeCurrentIndex = 0;
 
   function getConciergeRecommendations(playersKey, moodKey) {
+    const candidates = state.games.filter(game =>
+      supportsGroup(game, playersKey) &&
+      (conciergeCount == null || (game.minPlayers <= conciergeCount && game.maxPlayers >= conciergeCount)) &&
+      (conciergeMinutes == null || game.durationMax <= conciergeMinutes));
     if (typeof GameResult !== "undefined" && typeof GameResult.rankConciergeGames === "function") {
-      return GameResult.rankConciergeGames(state.games, {
+      return GameResult.rankConciergeGames(candidates, {
         players: playersKey,
         mood: moodKey
       });
     }
-    return state.games
+    return candidates
       .filter(g => g.section !== "merged" && g.section !== "U")
       .map((game, idx) => ({
         game,
@@ -1674,7 +1784,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (conciergeResIcon) conciergeResIcon.textContent = "";
     if (conciergeTagPlayers && cond && cond.player) {
-      conciergeTagPlayers.textContent = cond.player.label;
+      conciergeTagPlayers.textContent = conciergeCount ? `${conciergeCount}人` : cond.player.label;
     }
     if (conciergeTagMood && cond && cond.mood) {
       conciergeTagMood.textContent = cond.mood.label;
@@ -1689,7 +1799,7 @@ document.addEventListener("DOMContentLoaded", () => {
     conciergeResCatch.textContent = game.catchphrase || "";
 
     if (conciergeResReason) {
-      conciergeResReason.textContent = entry.reason || "";
+      conciergeResReason.textContent = conciergeCount ? `${conciergeCount}人で遊べます。${entry.reason.split("。").slice(1).join("。")}` : entry.reason || "";
       conciergeResReason.classList.toggle("hidden", !entry.reason);
     }
 
@@ -1714,6 +1824,7 @@ document.addEventListener("DOMContentLoaded", () => {
     btnConciergePlay.onclick = () => {
       Sound.playSelect();
       if (modalConcierge) ModalManager.close(modalConcierge);
+      pendingGroup = { id: game.id, count: conciergeCount, group: conciergeSelectedPlayers };
       navigateToGame(game.id);
     };
   }
@@ -1721,7 +1832,16 @@ document.addEventListener("DOMContentLoaded", () => {
   function runConciergeDiagnosis({ celebrate = false } = {}) {
     conciergeMatches = getConciergeRecommendations(conciergeSelectedPlayers, conciergeSelectedMood);
     conciergeCurrentIndex = 0;
-    if (conciergeMatches.length === 0) return;
+    const empty = document.getElementById("concierge-empty");
+    empty.classList.toggle("hidden", conciergeMatches.length !== 0);
+    if (!conciergeMatches.length) {
+      const retry = document.getElementById("concierge-retry");
+      retry.classList.toggle("hidden", conciergeMinutes == null);
+      empty.querySelector("p").textContent = conciergeMinutes == null ? "この人数では遊べません。人数を選び直してね。" : "この条件では0件です。";
+      conciergeResultArea.classList.add("hidden");
+      empty.scrollIntoView({ block: "nearest" });
+      return;
+    }
 
     displayConciergeMatch(conciergeMatches[0], 0, conciergeMatches.length);
     if (celebrate) {
@@ -1732,17 +1852,40 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function updateConciergeLimit() {
+    const limit = document.getElementById("concierge-limit");
+    limit.classList.toggle("hidden", conciergeMinutes == null);
+    limit.textContent = conciergeMinutes == null ? "" : `時間の目安：${conciergeMinutes}分以内`;
+  }
+
+  document.getElementById("concierge-retry").addEventListener("click", () => {
+    conciergeMinutes = undefined;
+    updateConciergeLimit();
+    runConciergeDiagnosis({ celebrate: true });
+  });
+
   function openConciergeWithContext() {
     Sound.playClick();
-    if (state.filter.quickPlayers && state.filter.quickPlayers !== "all") {
-      conciergeSelectedPlayers = state.filter.quickPlayers;
-      document.querySelectorAll("#concierge-players-group .btn-concierge-opt").forEach(b => {
-        const match = b.dataset.players === conciergeSelectedPlayers;
-        b.classList.toggle("active", match);
-        b.setAttribute("aria-pressed", String(match));
-      });
+    const { count, group, minutes } = playConditions();
+    conciergeCount = count;
+    conciergeMinutes = minutes;
+    conciergeSelectedPlayers = count != null ? groupFor(count) : group === "all" ? "2" : group;
+    const exact = document.getElementById("concierge-exact");
+    const useExact = count != null && count !== 2;
+    exact.classList.toggle("hidden", !useExact);
+    exact.textContent = useExact ? `${count}人` : "";
+    document.querySelectorAll("#concierge-players-group .btn-concierge-opt").forEach(b => {
+      const match = useExact ? b === exact : b.dataset.players === conciergeSelectedPlayers;
+      b.classList.toggle("active", match);
+      b.setAttribute("aria-pressed", String(match));
+    });
+    updateConciergeLimit();
+    conciergeResultArea.classList.add("hidden");
+    document.getElementById("concierge-empty").classList.add("hidden");
+    if (modalConcierge) {
+      ModalManager.open(modalConcierge);
+      modalConcierge.querySelector(".modal-card").scrollTop = 0;
     }
-    if (modalConcierge) ModalManager.open(modalConcierge);
   }
 
   if (btnHeroConcierge) {
@@ -1764,8 +1907,9 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       btn.classList.add("active");
       btn.setAttribute("aria-pressed", "true");
-      conciergeSelectedPlayers = btn.dataset.players;
-      if (conciergeResultArea && !conciergeResultArea.classList.contains("hidden")) {
+      conciergeCount = btn.dataset.players === "exact" ? playConditions().count : undefined;
+      conciergeSelectedPlayers = conciergeCount != null ? groupFor(conciergeCount) : btn.dataset.players;
+      if (!document.getElementById("concierge-empty").classList.contains("hidden") || !conciergeResultArea.classList.contains("hidden")) {
         runConciergeDiagnosis({ celebrate: false });
       }
     });
@@ -1807,6 +1951,43 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
   // ルーティング ＆ 個別詳細ビュー
   // ==========================================
+  let pendingGroup = null;
+  const participantGames = new Set(["ito", "word-wolf", "one-night-werewolf", "stand-up-game", "takenoko-nyokki", "ng-word"]);
+
+  // 検索や診断から渡された人数は、このプレイだけの初期設定に使う。
+  function mountGame(mount, game, renderFn) {
+    const launch = pendingGroup?.id === game.id ? pendingGroup : playConditions();
+    pendingGroup = null;
+    const options = new URLSearchParams(state.activeGameRoute.split("?")[1]);
+    const mode = searchModes.find(item => item.id === game.id && item.key === options.get("mode"));
+    const start = players => {
+      const toolGame = { ...game };
+      if (state.articleTopic) toolGame.articleTopic = state.articleTopic;
+      if (mode) toolGame.subTab = mode.key;
+      if (players >= game.minPlayers && players <= game.maxPlayers) toolGame.initialPlayers = players;
+      currentToolCleanup = renderFn(mount, toolGame);
+    };
+    if (!participantGames.has(game.id)) return start();
+    if (launch.count != null) return start(launch.count);
+    if (launch.group === "all") return start();
+    if (launch.group === "2") return start(2);
+    const low = Math.max(game.minPlayers, launch.group === "3-4" ? 3 : 5);
+    const high = launch.group === "3-4" ? Math.min(4, game.maxPlayers) : game.maxPlayers;
+    if (low >= high) return start(low === high ? low : undefined);
+    mount.innerHTML = '<div class="choose-players"><h3>何人で遊ぶ？</h3><p>自分も入れて人数を選んでね。</p><div></div></div>';
+    const group = mount.querySelector(".choose-players div");
+    for (let n = low; n <= high; n++) {
+      const button = document.createElement("button");
+      button.className = "btn btn-outline";
+      button.textContent = `${n}人`;
+      button.onclick = () => {
+        start(n);
+        mount.querySelector('input[type="range"]')?.focus({ preventScroll: true });
+      };
+      group.appendChild(button);
+    }
+  }
+
   function navigateToGame(gameId, requestedTab = null) {
     window.location.hash = `game/${gameId}${requestedTab === "rules" ? "?tab=rules" : ""}`;
   }
@@ -2335,6 +2516,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const detailContainer = viewDetail.querySelector(".detail-container");
     function syncToolTabHeader() {
       const isTool = state.activeTab === "tool";
+      const resume = viewDetail.querySelector("#btn-resume-game");
+      if (resume) resume.textContent = state.toolHasProgress ? "遊びに戻る" : "これで遊ぶ";
       if (detailContainer) {
         detailContainer.classList.toggle("is-tool-tab", isTool);
       }
@@ -2403,8 +2586,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const renderFn = TOOL_RENDERERS[game.toolType];
       if (typeof renderFn === "function") {
         try {
-          const toolGame = state.articleTopic ? { ...game, articleTopic: state.articleTopic } : game;
-          currentToolCleanup = renderFn(mount, toolGame);
+          mountGame(mount, game, renderFn);
         } catch (err) {
           console.error(`[AsobiPocket] Error mounting tool "${game.toolType}":`, err);
         }
@@ -2452,7 +2634,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (btmNavRoulette) {
     btmNavRoulette.addEventListener("click", () => {
-      if (modalRoulette) ModalManager.open(modalRoulette);
+      openRoulette();
     });
   }
 
@@ -2503,7 +2685,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (searchInput) { revealSearch(); searchInput.select(); }
       } else if (e.key === "r" || e.key === "R") {
         e.preventDefault();
-        if (modalRoulette) ModalManager.open(modalRoulette);
+        openRoulette();
       } else if (e.key === "f" || e.key === "F") {
         e.preventDefault();
         toggleFavoriteFilter({ showToast: true });
@@ -2941,7 +3123,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (btnMenuRoulette) {
     btnMenuRoulette.addEventListener("click", () => {
       if (modalSettings) ModalManager.close(modalSettings);
-      if (modalRoulette) ModalManager.open(modalRoulette);
+      openRoulette();
     });
   }
 
