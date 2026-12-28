@@ -142,6 +142,7 @@
           <strong class="rec-title">${esc(game.title)}</strong>
           <span class="rec-meta">${esc(playersLabel)} · ${esc(game.duration)}</span>
         </div>`;
+      globalThis.AsobiFurigana?.markFixedLabel(card.querySelector(".rec-title"), game.title, game.ruby);
       const open = () => { location.hash = `game/${game.id}`; };
       card.addEventListener("click", open);
       card.addEventListener("keydown", (event) => {
@@ -219,11 +220,13 @@
       const candidates = visibleIds.map((id) => byId.get(id)).filter(Boolean);
 
       if (!candidates.length) {
-        if (typeof Toast !== "undefined") Toast.warning("現在の条件に合うゲームがありません。条件を少し広げてみてください");
+        if (typeof Toast !== "undefined") Toast.warning("現在の条件に合うゲームがありません。条件を少し広げてみてください", { furigana: "fixed" });
         return;
       }
 
       if (typeof Sound !== "undefined") Sound.playSelect();
+      globalThis.AsobiFurigana?.clearFixedLabel(resultTitle);
+      globalThis.AsobiFurigana?.clearFixedLabel(resultCatch);
       spinButton.disabled = true;
       resultBox.classList.add("spinning");
 
@@ -245,6 +248,8 @@
         if (count >= maxCount) {
           clearSpin();
           if (modal.classList.contains("hidden")) return;
+          globalThis.AsobiFurigana?.markFixedLabel(resultTitle, selected.title, selected.ruby);
+          globalThis.AsobiFurigana?.markFixedLabel(resultCatch, selected.catchphrase);
           if (typeof Sound !== "undefined") Sound.playFanfare();
           if (typeof Confetti !== "undefined" && typeof Confetti.burst === "function") Confetti.burst(80);
           goButton.classList.remove("hidden");
@@ -501,6 +506,7 @@
         const ask = typeof window.GameResult !== "undefined" && typeof window.GameResult.confirmAction === "function"
           ? window.GameResult.confirmAction({
               title: "スコアをリセットしますか？",
+                  furigana: { title: true, message: true, confirm: true, cancel: true },
               message: "全員のスコアを0点に戻します。",
               confirmLabel: "リセットする",
               cancelLabel: "キャンセル",

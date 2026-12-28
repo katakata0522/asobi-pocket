@@ -27,7 +27,10 @@ function fixture() {
       const ids = [...markup.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => '#' + id);
       nodes = Object.fromEntries(ids.map(id => [id, new resettable()]));
       nodes['.pingpong-word'] = new resettable(markup.match(/class="pingpong-word[^"]*">([^<]*)</)[1]);
-      nodes['.pingpong-combo'] = new resettable(markup.match(/class="pingpong-combo[^"]*">([^<]*)</)[1]);
+      const combo = markup.match(new RegExp("class=\"pingpong-combo[^\"]*\">([^<]*)<span class=\"pingpong-combo-value\">([^<]*)</span>([^<]*)<span[^>]*>([^<]*)</span></div>"));
+      assert.ok(combo, 'combo keeps its fixed text and separately updated number');
+      nodes['.pingpong-combo-value'] = new resettable(combo[2]);
+      nodes['.pingpong-combo'] = { get textContent() { return combo[1] + nodes['.pingpong-combo-value'].textContent + combo[3] + combo[4]; } };
       nodes['#pingpong-bpm-val'] = new resettable(markup.match(/id="pingpong-bpm-val">([^<]*)</)[1]);
     },
     querySelector(selector) { return nodes[selector]; }

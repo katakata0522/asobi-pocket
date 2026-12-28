@@ -27,6 +27,8 @@ function read(relativePath) {
 
 const index = read('my-webservice/asobi-pocket/index.html');
 const gamesSource = read('my-webservice/asobi-pocket/data/games.js');
+const furiganaSource = read('my-webservice/asobi-pocket/js/furigana.js');
+const furiganaReadings = read('my-webservice/asobi-pocket/data/furigana.js');
 const articleTopicsSource = read('my-webservice/asobi-pocket/data/article-topics.js');
 const appSource = read('my-webservice/asobi-pocket/js/app.js');
 const toolsSource = read('my-webservice/asobi-pocket/js/tools.js');
@@ -56,6 +58,8 @@ try {
 
 for (const [name, source] of [
   ['games.js', gamesSource],
+  ['furigana.js', furiganaSource],
+  ['data/furigana.js', furiganaReadings],
   ['article-topics.js', articleTopicsSource],
   ['app.js', appSource],
   ['tools.js', toolsSource],
@@ -103,9 +107,50 @@ if (index) {
   }
 
   const [contractPos, toolFixPos, appPos, uxPos] = requiredScripts.map(script => sources.indexOf(script));
+  const readingsPos = sources.indexOf('data/furigana.js');
+  const furiganaPos = sources.indexOf('js/furigana.js');
+  if (!(readingsPos >= 0 && furiganaPos > readingsPos && appPos > furiganaPos)) {
+    fail('furigana readings/helper must load before app.js in dependency order');
+  }
+
   if (!(contractPos >= 0 && toolFixPos > contractPos && appPos > toolFixPos && uxPos > appPos)) {
     fail('quality scripts are not loaded in the required order: data contract -> tool fixes -> app -> product UX');
   }
+}
+
+
+try {
+  const context = vm.createContext({ window: {} });
+  vm.runInContext(furiganaReadings, context, { filename: 'data/furigana.js' });
+  const readings = context.window.ASOBI_FURIGANA_READINGS;
+  if (!readings || !Object.isFrozen(readings) || Object.keys(readings).length < 700) {
+    fail('furigana reviewed dictionary is missing or incomplete');
+  } else {
+    for (const [text, spans] of Object.entries(readings)) {
+      const chars = Array.from(text);
+      let last = 0;
+      const covered = new Set();
+      for (const [offset, base, reading] of spans) {
+        const length = Array.from(base).length;
+        if (!Number.isInteger(offset) || offset < last ||
+            chars.slice(offset, offset + length).join('') !== base ||
+            !/^[ぁ-ゖー]+$/u.test(reading)) {
+          fail('invalid furigana reading span: ' + text);
+        }
+        for (let i = offset; i < offset + length; i++) covered.add(i);
+        last = offset + length;
+      }
+      if (chars.some((char, i) => /[\p{Script=Han}々]/u.test(char) && char !== '〇' && !covered.has(i))) {
+        fail('furigana reading has uncovered Han characters: ' + text);
+      }
+    }
+    note('reviewed furigana spans preserve exact text and cover fixed Han characters');
+  }
+  for (const path of ['data/furigana.js', 'js/furigana.js']) {
+    if (!read('my-webservice/asobi-pocket/sw.js').includes(path)) fail('furigana offline asset missing: ' + path);
+  }
+} catch (error) {
+  fail('furigana reading validation failed: ' + error.message);
 }
 
 if (gamesSource && contractSource) {
@@ -448,8 +493,10 @@ for (const signal of [
   '朝までそれ正解 自作お題50選',
   '__normalizeAsobiShareUrl',
   'syncDynamicPublicCopy',
-  'topicManagerButton.textContent !== "お題を追加・管理する"',
-  'historyTitle.textContent !== "回答履歴:"'
+  '(window.AsobiFurigana?.baseText(topicManagerButton) ?? topicManagerButton.textContent) !== "お題を追加・管理する"',
+  'topicManagerButton.textContent = "お題を追加・管理する"',
+  '(window.AsobiFurigana?.baseText(historyTitle) ?? historyTitle.textContent) !== "回答履歴:"',
+  'historyTitle.textContent = "回答履歴:"'
 ]) {
   if (!contractSource.includes(signal)) fail(`data-contract.js is missing compatibility/public-copy signal: ${signal}`);
 }
