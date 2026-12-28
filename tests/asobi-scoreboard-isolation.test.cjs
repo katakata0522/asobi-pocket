@@ -14,7 +14,7 @@ const section = (source, first, next) => {
 };
 const setup = new Function('window', 'document', 'location', 'localStorage', 'Element',
   section(tools, 'const MAX_SCORE_PLAYERS =', '// 得点表に名前がある席') +
-  section(ux, '  const esc =', '  // Snapshot before') +
+  section(ux, '  const esc =', '  const addQualityStylesheet') +
   section(ux, '  const setupScoreboard =', '  addQualityStylesheet();') +
   ';setupScoreboard();');
 

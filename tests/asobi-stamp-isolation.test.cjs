@@ -8,10 +8,12 @@ const get=(s,a,b)=>{let start=s.indexOf(a),end=s.indexOf(b,start+a.length);if(st
 const app=read('js/app.js'),ux=read('js/quality/product-ux.js'), games=new Function(read('data/games.js')+'; return GAMES_DATA;')();
 function store(data){
  const m=new Map(Object.entries(data).map(([k,v])=>[k,JSON.stringify(v)]));
- return {read:false,write:false,calls:0,removeItem(k){m.delete(k)},getItem(k){if(this.read) throw Error('read');return m.get(k)??null},setItem(k,v){if(this.write)throw Error('quota');this.calls++;m.set(k,v)},show:k=>JSON.parse(m.get(k)??'null')};
+ return {read:false,readOnce:false,interleave:false,write:false,calls:0,removeItem(k){m.delete(k)},getItem(k){if(this.read||this.readOnce){this.readOnce=false;throw Error('read');}const value=m.get(k)??null;if(this.interleave&&k==='asobi_played_games'){this.interleave=false;m.set(k,JSON.stringify(['bomb-timer','ito']));}return value;},setItem(k,v){if(this.write)throw Error('quota');this.calls++;m.set(k,v)},show:k=>JSON.parse(m.get(k)??'null')};
 }
 function buildStamp(src,s,hash){
- const body=get(src,'  const Storage = {','\n  };')+'\n  };'+get(src,'  const StampRally = {','  window.StampRally = StampRally;')+'  window.StampRally = StampRally;\n'+get(ux,'  const storageGet =','  const addQualityStylesheet')+get(ux,'  const setupStampRally =','  const recommendationScore')+'\n setupStampRally();return {start: globalThis.AsobiPlayLifecycle.start,count:()=>StampRally.getActivePlayedCount()};';
+ const legacySnapshot=ux.includes('  const storageGet =')?get(ux,'  const storageGet =','  const addQualityStylesheet'):'';
+ // 実画面と同じく旧版のdefer時スナップショット→DOMContentLoaded初期化の順に読む。
+ const body=legacySnapshot+get(src,'  const Storage = {','\n  };')+'\n  };'+get(src,'  const StampRally = {','  window.StampRally = StampRally;')+'  window.StampRally = StampRally;\n'+get(ux,'  const setupStampRally =','  const recommendationScore')+'\n setupStampRally();return {start: globalThis.AsobiPlayLifecycle.start,count:()=>StampRally.getActivePlayedCount()};';
  const listeners={},global={addEventListener(k,fn){listeners[k]=fn},dispatchEvent(event){listeners[event.type](event)}};
  class CustomEvent{constructor(type,{detail}){this.type=type;this.detail=detail}}
  return new Function('window','globalThis','state','document','localStorage','location','renderGrid','CustomEvent','Toast',body)(global,global,{games},{getElementById:()=>null,querySelector:()=>null},s,{hash},()=>{},CustomEvent,{success(){}});
@@ -42,4 +44,17 @@ for(const a of ids)for(const b of ids){
  x.start(a);y.start(b);
  assert.deepEqual(s.show('asobi_played_games'),[a,b]);
 }
+});
+
+test('初回読み取り拒否が回復した直リンクで獲得済みスタンプを消去しない',()=>{
+ const s=store({asobi_played_games:['ito','bomb-timer']});s.readOnce=true;
+ const a=buildStamp(app,s,'#game/ito');
+ assert.deepEqual(s.show('asobi_played_games'),['ito','bomb-timer']);
+ assert.equal(a.count(),2);assert.equal(s.calls,0);
+});
+test('初期化の読み取り間に別タブ相当の獲得が発生してもそのスタンプを削除しない',()=>{
+ const s=store({asobi_played_games:['bomb-timer']});s.interleave=true;
+ const a=buildStamp(app,s,'#game/ito');
+ assert.deepEqual(s.show('asobi_played_games'),['bomb-timer','ito']);
+ assert.equal(a.count(),2);assert.equal(s.calls,0);
 });

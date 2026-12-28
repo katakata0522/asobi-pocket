@@ -8,27 +8,6 @@
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
 
-  const storageGet = (key, fallback) => {
-    try {
-      const value = localStorage.getItem(key);
-      return value ? JSON.parse(value) : fallback;
-    } catch {
-      return fallback;
-    }
-  };
-
-  const storageSet = (key, value) => {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {}
-  };
-
-  // Snapshot before app.js' DOMContentLoaded callback runs. This allows the
-  // quality layer to undo the legacy "detail view = played" write on a direct
-  // #game/* entry without touching previously earned stamps.
-  const savedPlayed = storageGet("asobi_played_games", []);
-  const playedBeforeInit = new Set(Array.isArray(savedPlayed) ? savedPlayed : []);
-
   const addQualityStylesheet = () => {
     if (document.querySelector('link[href*="quality-ui.css"], link[data-asobi-quality="true"]')) return;
     const link = document.createElement("link");
@@ -59,14 +38,15 @@
     const originalMarkPlayed = rally.markPlayed.bind(rally);
     const originalRender = rally.render.bind(rally);
 
-    const initialMatch = location.hash.match(/^#game\/([^?]+)/);
-    if (initialMatch && !playedBeforeInit.has(initialMatch[1]) && rally.played.includes(initialMatch[1])) {
-      rally.played = rally.played.filter((gameId) => gameId !== initialMatch[1]);
-      storageSet("asobi_played_games", rally.played);
-    }
+    // 現行app.jsでは詳細を開いただけで獲得しない。初期化前の控えを根拠に
+    // 獲得済みスタンプを削除せず、読み取れた最新データだけを画面に反映する。
+    try {
+      const raw = localStorage.getItem("asobi_played_games");
+      const latest = raw === null ? [] : JSON.parse(raw);
+      if (Array.isArray(latest)) rally.played = latest;
+    } catch {}
 
-    // app.js calls this when merely opening a detail page. From here onward,
-    // only a meaningful interaction in the actual game tool counts as played.
+    // 旧ツールの直接呼び出しは既存の操作イベント経由の獲得に統一する。
     rally.markPlayed = () => {};
     rally.render = function renderQualityRally() {
       originalRender();
