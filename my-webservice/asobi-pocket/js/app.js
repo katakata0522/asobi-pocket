@@ -478,23 +478,68 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!state.games || state.games.length === 0) return 19;
       return state.games.filter(g => !g.section || g.section === "main").length;
     },
-    markPlayed(gameId) {
-      let saved = null;
+    // 同じサイトの別タブの獲得・初期化を可能なブラウザでは直列化する。
+    // Web Locksが使えない環境でも、下の保存値比較による保護は維持する。
+    withStorageLock(operation) {
+      let locks;
+      try { locks = typeof navigator !== "undefined" ? navigator.locks : null; } catch {}
+      if (!locks || typeof locks.request !== "function") return operation();
+      let entered = false;
+      const fallback = (error) => {
+        if (entered) throw error;
+        return operation();
+      };
       try {
-        const raw = localStorage.getItem("asobi_played_games");
-        const latest = raw === null ? [] : JSON.parse(raw);
-        if (Array.isArray(latest)) saved = latest;
-      } catch {}
-      const next = new Set(saved ?? this.played);
-      const added = !next.has(gameId);
-      next.add(gameId);
-      // 読めた最新版と今の1件だけを書き戻す。以前の画面を混ぜると、初期化した記録が復活する。
-      if (saved && added) {
+        return Promise.resolve(locks.request("asobi-pocket:stamp-storage", () => {
+          entered = true;
+          return operation();
+        })).catch(fallback);
+      } catch (error) {
+        return fallback(error);
+      }
+    },
+    markPlayed(gameId) {
+      return this.withStorageLock(() => this.commitPlayed(gameId));
+    },
+    commitPlayed(gameId) {
+      const key = "asobi_played_games";
+      let next;
+      let added;
+      let resetObserved = false;
+      const use = (saved) => {
+        next = new Set(saved);
+        added = !next.has(gameId);
+        next.add(gameId);
+      };
+      use(this.played);
+      // 最新の保存値に今の1件だけを加える。書込直前までに別画面の
+      // 獲得・初期化が見えたら、古い値を上書きせず1回だけ読み直す。
+      for (let attempt = 0; attempt < 2; attempt++) {
+        let raw;
         try {
-          localStorage.setItem("asobi_played_games", JSON.stringify([...next]));
+          raw = localStorage.getItem(key);
+          const saved = raw === null ? [] : JSON.parse(raw);
+          if (!Array.isArray(saved)) break;
+          use(saved);
+        } catch { break; }
+        if (!added) break;
+        try {
+          const current = localStorage.getItem(key);
+          if (current !== raw) {
+            resetObserved = resetObserved || (raw !== null && current === null);
+            // 再試行後も競合した場合は保存しない。表示だけは読めた最新版を使う。
+            const latest = current === null ? [] : JSON.parse(current);
+            if (!Array.isArray(latest)) break;
+            use(latest);
+            if (!added) break;
+            continue;
+          }
+          localStorage.setItem(key, JSON.stringify([...next]));
+          break;
         } catch {
-          // 保存できない間は、この画面内のスタンプを保つ。次回に再保存はしない。
-          this.played.forEach(id => next.add(id));
+          // 保存できない間だけ現在の画面を保つ。初期化を観測した旧記録は戻さない。
+          if (!resetObserved) this.played.forEach(id => next.add(id));
+          break;
         }
       }
       const ids = [...next];
@@ -2933,14 +2978,16 @@ document.addEventListener("DOMContentLoaded", () => {
         : true;
       if (ok) {
         Sound.playExplosion();
-        const keysToRemove = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && key.startsWith("asobi_")) {
-            keysToRemove.push(key);
+        await StampRally.withStorageLock(() => {
+          const keysToRemove = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith("asobi_")) {
+              keysToRemove.push(key);
+            }
           }
-        }
-        keysToRemove.forEach(k => localStorage.removeItem(k));
+          keysToRemove.forEach(k => localStorage.removeItem(k));
+        });
         Toast.success("すべてのデータを初期化しました。再読み込みします...");
         setTimeout(() => {
           window.location.reload();
