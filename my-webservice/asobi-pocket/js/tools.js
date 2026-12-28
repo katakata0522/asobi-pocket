@@ -2188,7 +2188,10 @@ const GameTools = {
           </div>
 
           ${!game.articleTopic && currentIndex === firstPuzzle ? '<p class="sea-beginner-link"><a href="seo/sea-turtle-quiz.html#quiz-beginner" data-furigana-ui="初めての方へ：身近な出来事から解く問題を選ぶ ↗">初めての方へ：身近な出来事から解く問題を選ぶ ↗</a></p>' : ''}
-          <h3 class="puzzle-title">${escapeHTML(q.title || "自作問題")}</h3>
+          <div class="puzzle-heading">
+            <h3 class="puzzle-title">${escapeHTML(q.title || "自作問題")}</h3>
+            ${!needsConsent && hintsList.length ? '<button type="button" class="btn btn-outline btn-sm" id="jump-to-hints" aria-controls="puzzle-hints">ヒントへ ↓</button>' : ""}
+          </div>
           ${needsConsent ? `<div class="topic-box my-3">
             <p data-furigana-ui="この問題には自死に関する内容があります。「次へ」で別の問題を選べます。">この問題には自死に関する内容があります。「次へ」で別の問題を選べます。</p>
             <button class="btn btn-outline mt-2" id="sea-show-question" data-furigana-ui="この問題を読む">この問題を読む</button>
@@ -2213,7 +2216,7 @@ const GameTools = {
             </div>
 
             ${hintsList.length > 0 ? `
-              <div class="phased-hints-section my-3">
+              <div class="phased-hints-section my-3" id="puzzle-hints">
                 <span class="field-label" data-furigana-ui="段階的ヒント（詰まったら出題者が公開）">段階的ヒント（詰まったら出題者が公開）</span>
                 <div class="phased-hints-list mt-2">
                   ${hintsList.map((h, hIdx) => {
@@ -2277,6 +2280,10 @@ const GameTools = {
         pulseHit(e.currentTarget);
       });
 
+      container.querySelector("#jump-to-hints")?.addEventListener("click", () => {
+        container.querySelector(".btn-phased-hint-toggle")?.focus({ preventScroll: true });
+        container.querySelector("#puzzle-hints").scrollIntoView({ block: "center", behavior: "instant" });
+      });
       container.querySelectorAll(".btn-phased-hint-toggle").forEach(btn => {
         btn.addEventListener("click", event => {
           const keyboardFocus = keyboardActivated(event);
@@ -5873,17 +5880,19 @@ const GameTools = {
         <div class="tool-card text-center">
           <div class="flex justify-between items-center mb-1">
             <h3 class="tool-title" style="margin:0;" data-furigana-ui="良いニュースと悪いニュース">良いニュースと悪いニュース</h3>
-            <span class="badge badge-info text-xs" data-furigana-pattern="story-number">第${state.storyCount}話</span>
           </div>
 
           <div class="topic-box my-3">
-            <span class="topic-tag" data-furigana-ui="お話のはじまり">お話のはじまり</span>
+            <div class="story-label">
+              <span class="badge badge-info text-xs" data-furigana-pattern="story-number">第${state.storyCount}話</span>
+              <span class="topic-tag" data-furigana-ui="お話のはじまり">お話のはじまり</span>
+            </div>
             <div class="topic-text font-bold">${escapeHTML(state.current)}</div>
             <button class="btn btn-sm btn-outline mt-2" id="btn-next-situation" data-furigana-ui="お題を変える">お題を変える</button>
           </div>
 
           ${state.finished ? finishedCard : `
-            <div class="p-3 my-3 rounded" style="background: ${isGood ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)'}; border: 2px solid ${isGood ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'};">
+            <div class="story-prompt p-3 my-3 rounded" style="background: ${isGood ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)'}; border: 2px solid ${isGood ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'};">
               <div class="text-xs font-bold ${isGood ? 'text-success' : 'text-danger'} mb-1" data-furigana-choices="良いことを話す番|悪いことを話す番">
                 ${isGood ? '良いことを話す番' : '悪いことを話す番'}
               </div>
