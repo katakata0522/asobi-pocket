@@ -1263,9 +1263,13 @@ details[open] > summary > .disclosure-arrow {
   border-top: 1px solid var(--border);
 }
 
-#games-grid > .game-card:not(.party-pick) {
+/* 一覧に戻った直後も、おすすめ7枚を含めて実際の高さで配置する。 */
+#games-grid > .game-card {
   content-visibility: visible;
   contain-intrinsic-size: none;
+}
+
+#games-grid > .game-card:not(.party-pick) {
   border: 1px solid var(--border);
 }
 
@@ -5589,6 +5593,13 @@ html.dark-mode .btn-choice-b:hover {
 .modal-card-concierge > .modal-desc { margin-bottom: 10px; }
 @media (max-width: 360px) {
   .modal-card-concierge .modal-title { font-size: 1rem; }
+  .concierge-result-card { padding: 10px; }
+  .concierge-res-reason { margin-top: 6px; padding: 6px 8px; }
+  .concierge-res-meta { margin: 6px 0 8px; }
+  .concierge-res-actions { flex-direction: column; }
+  .concierge-res-actions :is(#btn-concierge-play, #btn-concierge-reroll) {
+    width: 100%; min-height: 44px; white-space: normal;
+  }
 }
 #discovery-filters .search-box-row { margin: 12px 0 0; }
 #toast-container { width: max-content; max-width: calc(100vw - 24px); }
