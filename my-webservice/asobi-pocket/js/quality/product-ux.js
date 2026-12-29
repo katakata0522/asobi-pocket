@@ -314,7 +314,7 @@
     };
 
     document.addEventListener("click", (event) => {
-      const trigger = event.target.closest('#btn-hero-roulette,#btn-hero-concierge,#btn-menu-roulette,#btn-open-settings,#btn-open-topic-custom,#btn-toggle-scoreboard');
+      const trigger = event.target.closest('#btn-hero-roulette,#btn-hero-concierge,#search-action,#btn-menu-roulette,#btn-open-settings,#btn-open-topic-custom,#btn-toggle-scoreboard');
       if (!trigger) return;
       const previous = trigger;
       queueMicrotask(() => {

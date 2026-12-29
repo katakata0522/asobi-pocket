@@ -760,14 +760,25 @@
     return { player, mood };
   }
 
-  function matchesConciergePlayers(game, playersKey) {
-    const min = Number(game && game.minPlayers);
-    const max = Number(game && game.maxPlayers);
-    if (!Number.isFinite(min) || !Number.isFinite(max)) return false;
-    if (playersKey === "2") return min <= 2 && max >= 2;
-    if (playersKey === "3-4") return min <= 4 && max >= 3;
-    if (playersKey === "5+") return max >= 5;
-    return true;
+  // 一覧・診断・ゲーム開始の共通条件。人数に幅があるときは両者に共通する範囲だけ残す。
+  const playerGroups = {
+    "2": { minPlayers: 2, maxPlayers: 2 },
+    "3-4": { minPlayers: 3, maxPlayers: 4 },
+    "5+": { minPlayers: 5, maxPlayers: Infinity }
+  };
+
+  function intersectPlayers(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    return {
+      minPlayers: Math.max(a.minPlayers, b.minPlayers),
+      maxPlayers: Math.min(a.maxPlayers, b.maxPlayers)
+    };
+  }
+
+  function supportsPlayers(game, range) {
+    const { minPlayers, maxPlayers } = intersectPlayers(game, range);
+    return minPlayers <= maxPlayers;
   }
 
   function scoreConciergePlayerFit(game, playersKey) {
@@ -852,7 +863,7 @@
     const eligible = list.filter((game) => {
       if (!game || !game.id) return false;
       if (game.section === "merged" || game.section === "U") return false;
-      return matchesConciergePlayers(game, playersKey);
+      return supportsPlayers(game, options.playerRange || playerGroups[playersKey]);
     });
 
     const scored = eligible.map((game) => {
@@ -990,6 +1001,9 @@
     collectSpotlightTopics,
     pickSpotlightTopic,
     getConciergeConditionMeta,
+    playerGroups,
+    intersectPlayers,
+    supportsPlayers,
     rankConciergeGames,
     copyText,
     confirmAction,

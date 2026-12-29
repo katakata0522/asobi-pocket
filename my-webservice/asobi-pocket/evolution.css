@@ -822,6 +822,7 @@ details[open] > summary > .disclosure-arrow {
   font-weight: 600;
   min-height: 36px;
   overflow-wrap: anywhere;
+  text-wrap: balance;
   text-align: left;
   max-width: 100%;
 }
@@ -919,7 +920,7 @@ details[open] > summary > .disclosure-arrow {
 }
 
 .game-shortcuts { display: flex; gap: 6px; }
-.game-shortcuts:has(button[hidden] + button[hidden]) { display: none; }
+.game-shortcuts:not(:has(button:not([hidden]))) { display: none; }
 .classic-rules-grid { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
 .classic-rule-title { white-space: normal; overflow-wrap: anywhere; }
 
@@ -4234,12 +4235,15 @@ button.choice-box.selected {
   gap: 4px;
 }
 
+/* 文字数に応じて幅を配分し、拡大時は文字が隣のタブに重ならないよう折り返す。 */
 .rhythm-subtab-group .btn-toggle {
   padding: 9px 6px !important;
   font-size: 0.78rem !important;
-  white-space: nowrap;
-  flex: 1 1 0%;
+  white-space: normal;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
   min-width: 0;
+  min-height: 44px;
 }
 
 .rhythm-beat-indicator {
@@ -5559,15 +5563,10 @@ html.dark-mode .btn-choice-b:hover {
 
 
 
-/* Keep rule navigation reachable when the existing controls need two rows. */
-@media (max-width: 386px) {
-  .detail-container:not(.is-tool-tab) .detail-nav-bar:has(> .btn-resume-game) {
-    flex-wrap: wrap;
-  }
-
-  .detail-container:not(.is-tool-tab) .detail-nav-bar:has(> .btn-resume-game) > .detail-nav-right {
-    margin-inline-start: auto;
-  }
+/* 文字拡大時も、共有・メニューまで届くよう必要なときだけ改行する。 */
+@media (max-width: 480px) {
+  .detail-nav-bar { flex-wrap: wrap; }
+  .detail-nav-bar > .detail-nav-right { margin-inline-start: auto; }
 }
 
 /* 選択肢と票の追加を区別する。 */
