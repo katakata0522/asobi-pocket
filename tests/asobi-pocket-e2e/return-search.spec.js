@@ -83,6 +83,12 @@ test('診断のボタンが両方とも画面に収まり文字が切れない',
   for (const selector of ['#btn-hero-concierge', '[data-players="3-4"]', '[data-mood="icebreak"]', '#btn-concierge-submit']) {
     await page.locator(selector).first().tap();
   }
+  // 表示途中の translateY で44pxが43.99997pxと測定されるため、移動完了後に実寸を確認する。
+  const result = page.locator('#concierge-result-area');
+  await expect(result).toBeVisible();
+  await result.evaluate(async el => {
+    await Promise.all(el.getAnimations().map(animation => animation.finished));
+  });
   for (const id of ['#btn-concierge-play', '#btn-concierge-reroll']) {
     const button = page.locator(id);
     await expect(button).toBeInViewport({ratio: 1});

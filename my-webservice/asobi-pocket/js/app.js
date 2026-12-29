@@ -985,12 +985,18 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
   // フィルタリング ＆ ソート（高速化版）
   // ==========================================
+  const classics = state.games.filter(game => game.section === "C").map(game => game.id);
   const searchGroups = new Map([
     ["休み時間", ["duel-reflex", "duel-color", "duel-mash", "ten-seconds", "stand-up-game", "takenoko-nyokki", "bomb-timer"]],
     ["修学旅行", ["ito", "word-wolf", "one-night-werewolf", "talk-gacha", "katakana-ban", "ng-word", "two-truths-one-lie"]],
     ["静か", ["duel-reflex", "duel-color", "ten-seconds", "silent-gesture", "yomibito", "high-and-low-guess"]],
     ["対戦", ["duel-reflex", "duel-color", "duel-mash", "indian-poker", "ten-seconds"]],
-    ["道具なし", state.games.filter(game => game.section === "C").map(game => game.id)],
+    ["道具なし", classics],
+    ["定番", classics],
+    ["定番の遊び", classics],
+    [`定番${classics.length}つ`, classics],
+    [`定番の遊び(${classics.length}つ)`, classics],
+    [`おすすめ${partyPicks.size}選`, [...partyPicks.keys()]],
     ["中学生", ["ito", "word-wolf", "duel-mash", "katakana-ban", "rhythm-box", "silent-gesture", "takenoko-nyokki"]],
     ["親決め", ["finger-roulette"]],
     ["数当て", ["high-and-low-guess"]],
@@ -1023,103 +1029,119 @@ document.addEventListener("DOMContentLoaded", () => {
     ["30数えたら負け", "30言ったら負け"],
     ["30かぞえたら負け", "30言ったら負け"],
     ["指おきルーレット", "指置きルーレット"],
+    ["親決めルーレット", "指置きルーレット"],
     ["価値観トーク", "究極の2択"]
   ]) {
     exactNames.set(nameKey(alias), exactNames.get(nameKey(title)));
   }
 
-  // 絞り込みと人数の解除で「4人で遊びたい」などを同じ範囲で扱う。
-  const playerPhrase = /([0-9０-９]+\s*人|二人|ふたり|ペア|ぺあ)(以上)?(?:で(?:できる|出来る|遊べる|あそべる|遊びたい|あそびたい|遊ぶ|あそぶ)?)?/g;
+  const { playerGroups, intersectPlayers, supportsPlayers } = GameResult;
+  const exactPlayers = n => ({ minPlayers: n, maxPlayers: n });
+  function playersLabel(range) {
+    const { minPlayers: min, maxPlayers: max } = range;
+    if (min === max) return min + "人";
+    return max === Infinity ? min + "人以上" : `${min}〜${max}人`;
+  }
+
+  // 名前を最初に照合し、残りは人数・時間・タグ・ゲーム名に分ける。
+  // 条件を外すときにも同じ表現を使い、「でできる」などの語尾を残さない。
+  const separators = /[、，,､]+/g;
+  const playerPhrase = /(?:(\d+)\s*人?\s*(?:[〜~\-]|か|または)\s*(\d+)\s*人|(?:(\d+)\s*人|二人|ふたり|ペア|ぺあ)(?:\s*(以上))?)(?:\s*[（(]大人数[）)])?(?:で(?:できる|出来る|遊べる|あそべる|遊びたい|あそびたい|遊ぶ|あそぶ)?)?/g;
+  const timePhrase = /(\d+)\s*分(?:以内|くらい)?(?:で(?:できる|出来る|遊べる|あそべる|遊びたい|あそびたい|遊ぶ|あそぶ)?)?/g;
+  const quickPhrase = /すぐ(?:できる|遊べる|あそべる)/g;
+  // 機能名の検索では、条件に合う一覧を残して元の機能を呼び出す。
+  const searchActions = new Map([
+    ["3秒で診断", "concierge"], ["3秒げーむ診断", "concierge"],
+    ["おまかせ", "roulette"], ["おまかせるーれっと", "roulette"]
+  ]);
+  const searchAction = document.getElementById("search-action");
+  searchAction.addEventListener("click", () => {
+    if (searchAction.dataset.action === "concierge") openConciergeWithContext();
+    else openRoulette();
+  });
+  const tagNames = new Map([["声だけ", "voice"], ["手ぶら", "voice"]]);
+  for (const chip of smartTagChips) {
+    // 人数のタグは通常の人数表現として解析し、他の条件と組み合わせられるようにする。
+    if (!["all", "party", "couple"].includes(chip.dataset.filterTag)) {
+      tagNames.set(nameKey(chip.textContent), chip.dataset.filterTag);
+    }
+  }
 
   function searchCriteria(text) {
     const exact = exactNames.get(nameKey(text));
     if (exact) return { terms: [normalizeName(text)], ...exact };
-    const query = normalizeName(text)
-      .replace(playerPhrase, (match, players, minimum) => {
-        const n = players.match(/^\d+/)?.[0] || "2";
-        return ` ${n}人${minimum || ""} `;
+    let players, minutes, action;
+    const query = normalizeName(text).replace(separators, " ")
+      .replace(playerPhrase, (match, low, high, count, above) => {
+        const min = Number(low || count || 2);
+        const max = high ? Number(high) : above ? Infinity : min;
+        players = intersectPlayers(players, { minPlayers: min, maxPlayers: max });
+        return " ";
       })
-      .replace(/(\d+)\s*分(?:以内|くらい)?/g, "$1分 ")
-      .replace(/(?:静か|しずか)(?:に(?:遊べる|あそべる|遊びたい|あそびたい|遊ぶ|あそぶ|できる)?)?|音なし|声なし|音を出さない/g, "静か ")
-      .replace(/(^|\s)すぐ(?:できる|遊べる|あそべる)(?=げーむ|\s|$)/g, () => /[0-9０-９]+\s*分/.test(text) ? " " : " 3分 ")
+      .replace(timePhrase, (match, value) => {
+        minutes = Math.min(minutes ?? Infinity, Number(value));
+        return " ";
+      })
+      .replace(quickPhrase, () => { minutes ??= 3; return " "; })
+      .replace(/(?:静か|しずか)(?:な|に(?:遊べる|あそべる|遊びたい|あそびたい|遊ぶ|あそぶ|できる)?)?|音なし|声なし|音を出さない/g, "静か ")
+      .replace(/(休み時間|修学旅行|道具なし|道具不要|道具無し|手ぶら|声だけ)(?:に|で)(?:できる|遊べる|あそべる|遊びたい|あそびたい|遊ぶ|あそぶ)/g, "$1 ")
       .replace(/道具不要|道具無し/g, "道具なし")
       .replace(/(^|\s)ひま(?:つぶし)?(?=\s|$)/g, "$1休み時間")
       .replace(/(^|\s)対決(?=\s|$)/g, "$1対戦").trim();
+    const tags = [];
     const terms = [];
-    let count, minutes, minimum;
     for (const term of query.split(/\s+/).filter(Boolean)) {
-      if (/^\d+人$/.test(term)) count = parseInt(term, 10);
-      else if (/^\d+人以上$/.test(term)) minimum = parseInt(term, 10);
-      else if (/^\d+分$/.test(term)) minutes = parseInt(term, 10);
-      else if (term !== "げーむ" || query === "げーむ") terms.push(term);
+      if (searchActions.has(term)) action = searchActions.get(term);
+      else if (term === "大人数") players = intersectPlayers(players, playerGroups["5+"]);
+      else if (tagNames.has(term)) tags.push(tagNames.get(term));
+      else if (term !== "げーむ" || (query === "げーむ" && !players && minutes == null)) terms.push(term);
     }
     const named = exactNames.get(nameKey(terms.join("")));
-    if (named) return { terms, count, minutes, minimum, ...named };
-    const mode = searchModes.find(item => item.pattern.test(query));
-    return { terms, count, minutes, minimum, mode };
-  }
-
-  function groupFor(count) {
-    return count === 2 ? "2" : count <= 4 ? "3-4" : "5+";
+    const mode = named ? named.mode : searchModes.find(item => item.pattern.test(query));
+    return { terms, players, minutes, tags, mode, action, gameId: named?.gameId };
   }
 
   function playConditions(f = state.filter) {
     const search = searchCriteria(f.search);
-    const count = f.exactPlayers !== "all" ? Number(f.exactPlayers) : search.count;
-    const group = f.quickPlayers !== "all" ? f.quickPlayers :
-      f.tag === "couple" ? "2" : f.tag === "party" || search.minimum >= 5 ? "5+" : "all";
+    const key = f.quickPlayers !== "all" ? f.quickPlayers :
+      f.tag === "couple" ? "2" : f.tag === "party" ? "5+" : "all";
+    const selected = f.exactPlayers === "all" ? playerGroups[key] : exactPlayers(Number(f.exactPlayers));
+    const players = intersectPlayers(selected, search.players);
     const minutes = f.maxDuration === "all" ? search.minutes :
       Math.min(Number(f.maxDuration), search.minutes ?? Infinity);
-    return { count: count ?? (group === "2" ? 2 : undefined), group, minutes, search };
+    return { players, selected, minutes, search };
   }
 
-  function supportsGroup(game, group) {
-    if (group === "2") return game.minPlayers <= 2 && game.maxPlayers >= 2;
-    if (group === "3-4") return game.minPlayers <= 4 && game.maxPlayers >= 3;
-    if (group === "5+") return game.maxPlayers >= 5;
+  function matchesTag(game, tag) {
+    if (tag === "nomikai") {
+      return [
+        "ito", "asa-sore", "word-wolf", "bomb-timer",
+        "katakana-ban", "ng-word", "indian-poker",
+        "one-night-werewolf", "duel-mash", "rhythm-box", "yomibito", "talk-gacha"
+      ].includes(game.id) || game.tags?.some(t => t === "飲み会" || t === "合コン");
+    }
+    if (tag === "voice") return game.isVoice || game.tags?.some(t => t === "声だけ" || t === "手ぶら");
+    if (tag === "mystery") return game.genre === "mystery" || game.tags?.some(t => t === "人狼" || t === "心理戦");
     return true;
   }
 
-  function getFilteredGames(f = state.filter) {
-    const { count, group, minutes, search } = playConditions(f);
-    const { terms, minimum, mode } = search;
-    const bySize = count != null || group !== "all" || minimum != null || minutes != null;
+  function getFilteredGames(f = state.filter, conditions = playConditions(f)) {
+    const { players, minutes, search } = conditions;
+    const { terms, tags, mode } = search;
+    const bySize = players != null || minutes != null;
     return state.games.filter(game => {
       // 人数・時間から探すときは定番も対象。親決めなどの便利ツールは名前・用途で探せる。
       if (game.section === "merged" && !f.onlyFavorite) return false;
       if (!terms.length && !f.onlyFavorite && game.section && game.section !== "main"
           && !(bySize && game.section === "C")) return false;
-      if (!supportsGroup(game, group)) return false;
-      if (count != null && (game.minPlayers > count || game.maxPlayers < count)) return false;
-      if (search.count != null && search.count !== count) return false;
-      if (count != null && group !== "all" && groupFor(count) !== group) return false;
-      if (minimum != null && (game.maxPlayers < minimum || count < minimum)) return false;
+      if (!supportsPlayers(game, players)) return false;
       if (minutes != null && game.durationMax > minutes) return false;
       // お気に入り絞り込み
       if (f.onlyFavorite && !state.favorites.includes(game.id)) {
         return false;
       }
 
-      // 厳選スマートタグ絞り込み
-      if (f.tag && f.tag !== "all") {
-        const t = f.tag;
-        if (t === "nomikai") {
-          const nomikaiIds = [
-            "ito", "asa-sore", "word-wolf", "bomb-timer",
-            "katakana-ban", "ng-word", "indian-poker",
-            "one-night-werewolf", "duel-mash", "rhythm-box", "yomibito", "talk-gacha"
-          ];
-          if (!nomikaiIds.includes(game.id) && !(game.tags && (game.tags.includes("飲み会") || game.tags.includes("合コン")))) return false;
-        } else if (t === "couple") {
-          if (!supportsGroup(game, "2")) return false;
-        } else if (t === "voice") {
-          if (!game.isVoice && !(game.tags && (game.tags.includes("声だけ") || game.tags.includes("手ぶら")))) return false;
-        } else if (t === "mystery") {
-          if (game.genre !== "mystery" && !(game.tags && (game.tags.includes("人狼") || game.tags.includes("心理戦")))) return false;
-        } else if (t === "party") {
-          if (game.maxPlayers < 5 && game.maxPlayers !== 99) return false;
-        }
-      }
+      if (!matchesTag(game, f.tag) || tags?.some(tag => !matchesTag(game, tag))) return false;
 
       // 検索キーワード（事前インデックスによる超高速判定）
       if (search.gameId) return game.id === search.gameId;
@@ -1163,7 +1185,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  const quickLabels = { "2": "2人", "3-4": "3〜4人", "5+": "5人以上" };
+  const quickLabels = Object.fromEntries(Object.entries(playerGroups).map(([key, range]) => [key, playersLabel(range)]));
   function syncDiscoverySummary() {
     const summary = document.getElementById("active-filter-summary");
     if (!summary) return;
@@ -1303,41 +1325,30 @@ document.addEventListener("DOMContentLoaded", () => {
       tag: ["couple", "party"].includes(f.tag) ? "all" : f.tag };
   }
 
-  function conflictingPlayers(f, search) {
-    const selected = f.quickPlayers !== "all" ? f.quickPlayers :
-      f.tag === "couple" ? "2" : f.tag === "party" ? "5+" : "all";
-    if (f.exactPlayers !== "all") {
-      const n = Number(f.exactPlayers);
-      if ((search.count != null && search.count !== n) || search.minimum > n) return n + "人";
-    }
-    const limit = { "2": 2, "3-4": 4, "5+": Infinity };
-    if (selected !== "all" && ((search.count != null && groupFor(search.count) !== selected) || search.minimum > limit[selected])) {
-      return quickLabels[selected];
-    }
-    return "";
+  function removePhrase(text, phrase) {
+    return text.normalize("NFKC").replace(separators, " ").replace(phrase, " ")
+      .replace(/(?:^|\s)(?:ゲーム|げーむ)(?=\s|$)/g, " ").replace(/\s+/g, " ").trim();
   }
 
   function withoutPlayers(f) {
-    const { search } = playConditions(f);
-    const text = search.count == null && search.minimum == null ? f.search :
-      f.search.replace(playerPhrase, " ").trim();
+    const text = searchCriteria(f.search).players ? removePhrase(f.search, playerPhrase).replace(/(^|\s)大人数(?=\s|$)/g, " ").trim() : f.search;
     return { ...clearPlayerSelection(f), search: text };
   }
 
   function withoutTime(f) {
     return { ...f, maxDuration: "all",
-      search: f.search.replace(/[0-9０-９]+\s*分(?:以内|くらい)?|すぐ(?:できる|遊べる|あそべる)/g, " ").trim() };
+      search: removePhrase(f.search.replace(quickPhrase, " "), timePhrase) };
   }
 
-  function showEmptyResults(f) {
+  function showEmptyResults(f, conditions) {
     const noFavorites = f.onlyFavorite && !state.favorites.length;
-    const { count, group, minutes, search } = playConditions(f);
-    const hasPlayers = count != null || group !== "all" || search.minimum != null;
-    // 人数欄と検索の人数が違うときは、入力された人数と名前を一緒に残す。
-    const conflict = conflictingPlayers(f, search);
+    const { players, selected, minutes, search } = conditions;
+    const hasPlayers = !!players;
+    const conflict = selected && search.players && search.players.minPlayers <= search.players.maxPlayers
+      && !supportsPlayers(selected, search.players);
     if (conflict && !noFavorites) {
-      const requested = search.count != null ? search.count + "人" : search.minimum + "人以上";
-      emptyState.querySelector("h3").textContent = `${conflict}と${requested}が両方選ばれています`;
+      const requested = playersLabel(search.players);
+      emptyState.querySelector("h3").textContent = `${playersLabel(selected)}と${requested}が両方選ばれています`;
       emptyState.querySelector("p").textContent = `検索した${requested}で探しますか？`;
       relaxPlayers.classList.remove("hidden");
       relaxPlayers.textContent = `${requested}に変更`;
@@ -1362,6 +1373,9 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (matches.length && moreTime.length) {
       title = "人数か時間を変えてみよう";
       help = `人数だけ外すと${matches.length}件、時間だけ外すと${moreTime.length}件あります。`;
+    } else if (moreTime.length) {
+      title = "時間の条件が合いません";
+      help = `時間だけ外すと${moreTime.length}件あります。例：${compactTitle(moreTime[0])}（${moreTime[0].duration}）`;
     } else if (matches.length) {
       const game = matches[0];
       if (matches.length === 1 && search.terms.length) {
@@ -1383,18 +1397,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderGrid() {
     syncDiscoverySummary();
-    const list = getFilteredGames();
     const f = state.filter;
+    const conditions = playConditions(f);
+    const list = getFilteredGames(f, conditions);
     const browse = !f.onlyFavorite && !f.search.trim() && f.sort === "recommended";
     const featured = browse && f.tag === "all" && f.quickPlayers === "all" && f.exactPlayers === "all" && f.maxDuration === "all";
     const modes = browse ? [...duelModes.keys()].map(id => list.find(g => g.id === id)).filter(Boolean) : [];
     const groupDuels = modes.length > 1;
     // 絞り込み中は条件外の日替わりお題を外し、検索欄を動かさない。
     if (!featured) spotlightSection?.remove();
-    const { mode } = searchCriteria(f.search);
+    const { mode } = conditions.search;
     document.getElementById("games-grid-title").textContent = featured ? "おすすめ7選" : f.onlyFavorite ? "お気に入りの遊び" : "遊びを選ぶ";
     document.getElementById("jump-to-classics").hidden = !featured;
     document.getElementById("jump-to-duels").hidden = !featured || !groupDuels;
+    const action = conditions.search.action;
+    searchAction.hidden = !action || !list.length;
+    if (!searchAction.hidden) {
+      searchAction.dataset.action = action;
+      searchAction.textContent = action === "concierge" ? "3秒で診断" : "おまかせ";
+    }
     filterResultCount?.setAttribute("role", "status");
     filterResultCount?.setAttribute("aria-live", "polite");
 
@@ -1403,7 +1424,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (list.length === 0) {
-      showEmptyResults(f);
+      showEmptyResults(f, conditions);
       emptyState.classList.remove("hidden");
       gamesGrid.classList.add("hidden");
       gamesGrid.innerHTML = "";
@@ -1928,7 +1949,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnConciergeReroll = document.getElementById("btn-concierge-reroll");
 
   let conciergeSelectedPlayers = "2";
-  let conciergeCount;
+  let conciergeRange;
+  let conciergeOriginalRange;
   let conciergeMinutes;
   let conciergeSelectedMood = "laugh";
   let conciergeMatches = [];
@@ -1936,12 +1958,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function getConciergeRecommendations(playersKey, moodKey) {
     const candidates = state.games.filter(game =>
-      supportsGroup(game, playersKey) &&
-      (conciergeCount == null || (game.minPlayers <= conciergeCount && game.maxPlayers >= conciergeCount)) &&
+      supportsPlayers(game, conciergeRange) &&
       (conciergeMinutes == null || game.durationMax <= conciergeMinutes));
     if (typeof GameResult !== "undefined" && typeof GameResult.rankConciergeGames === "function") {
       return GameResult.rankConciergeGames(candidates, {
         players: playersKey,
+        playerRange: conciergeRange,
         mood: moodKey
       });
     }
@@ -1979,7 +2001,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (conciergeResIcon) conciergeResIcon.textContent = "";
     if (conciergeTagPlayers && cond && cond.player) {
-      conciergeTagPlayers.textContent = conciergeCount ? `${conciergeCount}人` : cond.player.label;
+      conciergeTagPlayers.textContent = playersLabel(conciergeRange);
     }
     if (conciergeTagMood && cond && cond.mood) {
       conciergeTagMood.textContent = cond.mood.label;
@@ -1998,7 +2020,9 @@ document.addEventListener("DOMContentLoaded", () => {
     window.AsobiFurigana?.markFixedLabel(conciergeResCatch, game.catchphrase || "");
 
     if (conciergeResReason) {
-      conciergeResReason.textContent = conciergeCount ? `${conciergeCount}人で遊べます。${entry.reason.split("。").slice(1).join("。")}` : entry.reason || "";
+      conciergeResReason.textContent = conciergeRange === playerGroups[conciergeSelectedPlayers]
+        ? entry.reason || ""
+        : `${playersLabel(intersectPlayers(game, conciergeRange))}で遊べます。${entry.reason.split("。").slice(1).join("。")}`;
       conciergeResReason.classList.toggle("hidden", !entry.reason);
     }
 
@@ -2023,7 +2047,7 @@ document.addEventListener("DOMContentLoaded", () => {
     btnConciergePlay.onclick = () => {
       Sound.playSelect();
       if (modalConcierge) ModalManager.close(modalConcierge);
-      pendingGroup = { id: game.id, count: conciergeCount, group: conciergeSelectedPlayers };
+      pendingGroup = { id: game.id, players: conciergeRange };
       navigateToGame(game.id);
     };
   }
@@ -2063,16 +2087,30 @@ document.addEventListener("DOMContentLoaded", () => {
     runConciergeDiagnosis({ celebrate: true });
   });
 
+  function selectConciergeRange(range) {
+    conciergeRange = range;
+    // このキーはおすすめ順の評価用。実際の条件は下限と上限を両方保つ。
+    conciergeSelectedPlayers = range.minPlayers >= 5 ? "5+" : range.minPlayers >= 3 ? "3-4" : "2";
+  }
+
   function openConciergeWithContext() {
+    applySearch();
     Sound.playClick();
-    const { count, group, minutes } = playConditions();
-    conciergeCount = count;
+    const { players, minutes } = playConditions();
+    // 食い違った条件を「8〜2人」のような存在しない範囲にして診断しない。
+    if (players && players.minPlayers > players.maxPlayers) {
+      emptyState.scrollIntoView({ block: "center", behavior: "instant" });
+      (relaxPlayers.hidden || relaxPlayers.classList.contains("hidden") ? btnEmptyReset : relaxPlayers)
+        .focus({ preventScroll: true });
+      return;
+    }
+    conciergeOriginalRange = players || playerGroups["2"];
+    selectConciergeRange(conciergeOriginalRange);
     conciergeMinutes = minutes;
-    conciergeSelectedPlayers = count != null ? groupFor(count) : group === "all" ? "2" : group;
     const exact = document.getElementById("concierge-exact");
-    const useExact = count != null && count !== 2;
+    const useExact = playersLabel(conciergeRange) !== quickLabels[conciergeSelectedPlayers];
     exact.classList.toggle("hidden", !useExact);
-    exact.textContent = useExact ? `${count}人` : "";
+    exact.textContent = useExact ? playersLabel(conciergeRange) : "";
     document.querySelectorAll("#concierge-players-group .btn-concierge-opt").forEach(b => {
       const match = useExact ? b === exact : b.dataset.players === conciergeSelectedPlayers;
       b.classList.toggle("active", match);
@@ -2106,8 +2144,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       btn.classList.add("active");
       btn.setAttribute("aria-pressed", "true");
-      conciergeCount = btn.dataset.players === "exact" ? playConditions().count : undefined;
-      conciergeSelectedPlayers = conciergeCount != null ? groupFor(conciergeCount) : btn.dataset.players;
+      selectConciergeRange(btn.dataset.players === "exact" ? conciergeOriginalRange : playerGroups[btn.dataset.players]);
       if (!document.getElementById("concierge-empty").classList.contains("hidden") || !conciergeResultArea.classList.contains("hidden")) {
         runConciergeDiagnosis({ celebrate: false });
       }
@@ -2167,12 +2204,9 @@ document.addEventListener("DOMContentLoaded", () => {
       currentToolCleanup = renderFn(mount, toolGame);
     };
     if (!participantGames.has(game.id)) return start();
-    if (launch.count != null) return start(launch.count);
-    if (launch.group === "all") return start();
-    if (launch.group === "2") return start(2);
-    const low = Math.max(game.minPlayers, launch.group === "3-4" ? 3 : 5);
-    const high = launch.group === "3-4" ? Math.min(4, game.maxPlayers) : game.maxPlayers;
-    if (low >= high) return start(low === high ? low : undefined);
+    if (!launch.players || !supportsPlayers(game, launch.players)) return start();
+    const { minPlayers: low, maxPlayers: high } = intersectPlayers(game, launch.players);
+    if (low === high) return start(low);
     mount.innerHTML = '<div class="choose-players"><h3>何人で遊ぶ？</h3><p>自分も入れて人数を選んでね。</p><div></div></div>';
     const group = mount.querySelector(".choose-players div");
     for (let n = low; n <= high; n++) {

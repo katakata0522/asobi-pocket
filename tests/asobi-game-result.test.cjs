@@ -163,6 +163,42 @@ function loadGamesData() {
 
 const ALL_GAMES = loadGamesData();
 
+test("絞り込みとゲーム開始で、実際に選べる人数の集合が一致する", () => {
+  for (let low = 1; low <= 20; low++) {
+    for (let high = low; high <= 21; high++) {
+      const requested = { minPlayers: low, maxPlayers: high === 21 ? Infinity : high };
+      for (const game of ALL_GAMES) {
+        const allowed = [];
+        for (let n = game.minPlayers; n <= game.maxPlayers; n++) {
+          if (n >= low && n <= requested.maxPlayers) allowed.push(n);
+        }
+        const label = game.id + " / " + low + "–" + requested.maxPlayers;
+        assert.equal(GameResult.supportsPlayers(game, requested), allowed.length > 0, label);
+        if (allowed.length) {
+          const range = GameResult.intersectPlayers(requested, game);
+          assert.equal(range.minPlayers, allowed[0], label);
+          assert.equal(range.maxPlayers, allowed.at(-1), label);
+        }
+      }
+    }
+  }
+});
+
+test("診断の気分とおすすめ順位を変えても、指定した人数の範囲外に広げない", () => {
+  for (const [minPlayers, maxPlayers] of [[3, 3], [4, 6], [8, Infinity], [9, 10], [12, 12], [20, Infinity]]) {
+    for (const mood of ["laugh", "chill", "mind", "icebreak"]) {
+      const results = GameResult.rankConciergeGames(ALL_GAMES, {
+        players: minPlayers < 5 ? "3-4" : "5+", playerRange: { minPlayers, maxPlayers }, mood
+      });
+      assert.ok(results.length);
+      for (const { game } of results) {
+        assert.ok(game.maxPlayers >= minPlayers && game.minPlayers <= maxPlayers, game.id);
+        assert.ok(!["merged", "U"].includes(game.section));
+      }
+    }
+  }
+});
+
 test("getConciergeConditionMeta returns clean Japanese labels for all player and mood keys", () => {
   const meta = GameResult.getConciergeConditionMeta("3-4", "mind");
   assert.equal(meta.player.label, "3〜4人");
