@@ -1,4 +1,4 @@
-const CACHE_NAME = "asobi-pocket-20261228-find-v93";
+const CACHE_NAME = "asobi-pocket-20261229-return-v94";
 
 // 起動に必要な資産を一括で保存し、欠けた版を有効化しない。
 const CORE_ASSETS = [
@@ -8,7 +8,7 @@ const CORE_ASSETS = [
   "./privacy.html",
   "./style.css",
   "./style.css?v=20261228-furigana-v92",
-  "./evolution.css?v=20261228-find-v93",
+  "./evolution.css?v=20261229-return-v94",
   "./js/evolution.js",
   "./assets/pocket-mark.svg",
   "./manifest.json",

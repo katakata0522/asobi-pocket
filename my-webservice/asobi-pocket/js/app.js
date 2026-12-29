@@ -858,6 +858,7 @@ document.addEventListener("DOMContentLoaded", () => {
     toolHasProgress: false,
     leaveApproved: false,
     homeScrollY: 0,
+    homeAnchor: null,
     activeTab: "tool", // tool, rules, presets
     isDark: Storage.get("asobi_theme_dark", false),
     kidsMode: Storage.get("asobi_kids_mode", false)
@@ -1017,18 +1018,33 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // 紹介文で使っていた名前や、漢字とかなが混ざる呼び方にも対応する。
+  for (const [alias, title] of [
+    ["30数えたら負け", "30言ったら負け"],
+    ["30かぞえたら負け", "30言ったら負け"],
+    ["指おきルーレット", "指置きルーレット"],
+    ["価値観トーク", "究極の2択"]
+  ]) {
+    exactNames.set(nameKey(alias), exactNames.get(nameKey(title)));
+  }
+
+  // 絞り込みと人数の解除で「4人で遊びたい」などを同じ範囲で扱う。
+  const playerPhrase = /([0-9０-９]+\s*人|二人|ふたり|ペア|ぺあ)(以上)?(?:で(?:できる|出来る|遊べる|あそべる|遊びたい|あそびたい|遊ぶ|あそぶ)?)?/g;
+
   function searchCriteria(text) {
     const exact = exactNames.get(nameKey(text));
     if (exact) return { terms: [normalizeName(text)], ...exact };
     const query = normalizeName(text)
-      .replace(/ふたり|二人|ぺあ/g, "2人")
-      .replace(/(\d+)\s*人(?:で遊べる|であそべる|で)?/g, "$1人 ")
-      .replace(/(\d+)人 以上/g, "$1人以上 ")
+      .replace(playerPhrase, (match, players, minimum) => {
+        const n = players.match(/^\d+/)?.[0] || "2";
+        return ` ${n}人${minimum || ""} `;
+      })
       .replace(/(\d+)\s*分(?:以内|くらい)?/g, "$1分 ")
-      .replace(/音なし|声なし|音を出さない|静かに|しずか/g, "静か")
+      .replace(/(?:静か|しずか)(?:に(?:遊べる|あそべる|遊びたい|あそびたい|遊ぶ|あそぶ|できる)?)?|音なし|声なし|音を出さない/g, "静か ")
+      .replace(/(^|\s)すぐ(?:できる|遊べる|あそべる)(?=げーむ|\s|$)/g, () => /[0-9０-９]+\s*分/.test(text) ? " " : " 3分 ")
       .replace(/道具不要|道具無し/g, "道具なし")
       .replace(/(^|\s)ひま(?:つぶし)?(?=\s|$)/g, "$1休み時間")
-      .replace(/(^|\s)対決(?=\s|$)/g, "$1対戦");
+      .replace(/(^|\s)対決(?=\s|$)/g, "$1対戦").trim();
     const terms = [];
     let count, minutes, minimum;
     for (const term of query.split(/\s+/).filter(Boolean)) {
@@ -1147,10 +1163,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const quickLabels = { "2": "2人", "3-4": "3〜4人", "5+": "5人以上" };
   function syncDiscoverySummary() {
     const summary = document.getElementById("active-filter-summary");
     if (!summary) return;
-    const quickLabels = { "2": "2人", "3-4": "3〜4人", "5+": "5人以上" };
     const conditions = [];
     if (state.filter.onlyFavorite) conditions.push({ key: "favorite", text: "お気に入り" });
     if (state.filter.search) conditions.push({ key: "search", text: "検索：" + state.filter.search });
@@ -1282,23 +1298,54 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const relaxPlayers = document.getElementById("empty-relax-players");
+  function clearPlayerSelection(f) {
+    return { ...f, exactPlayers: "all", quickPlayers: "all",
+      tag: ["couple", "party"].includes(f.tag) ? "all" : f.tag };
+  }
+
+  function conflictingPlayers(f, search) {
+    const selected = f.quickPlayers !== "all" ? f.quickPlayers :
+      f.tag === "couple" ? "2" : f.tag === "party" ? "5+" : "all";
+    if (f.exactPlayers !== "all") {
+      const n = Number(f.exactPlayers);
+      if ((search.count != null && search.count !== n) || search.minimum > n) return n + "人";
+    }
+    const limit = { "2": 2, "3-4": 4, "5+": Infinity };
+    if (selected !== "all" && ((search.count != null && groupFor(search.count) !== selected) || search.minimum > limit[selected])) {
+      return quickLabels[selected];
+    }
+    return "";
+  }
+
   function withoutPlayers(f) {
     const { search } = playConditions(f);
     const text = search.count == null && search.minimum == null ? f.search :
-      f.search.replace(/(?:[0-9０-９]+\s*人|二人|ふたり|ペア|ぺあ)(?:以上|で遊べる|であそべる|で)?/g, " ").trim();
-    return { ...f, search: text, exactPlayers: "all", quickPlayers: "all",
-      tag: ["couple", "party"].includes(f.tag) ? "all" : f.tag };
+      f.search.replace(playerPhrase, " ").trim();
+    return { ...clearPlayerSelection(f), search: text };
   }
 
   function withoutTime(f) {
     return { ...f, maxDuration: "all",
-      search: f.search.replace(/[0-9０-９]+\s*分(?:以内|くらい)?/g, " ").trim() };
+      search: f.search.replace(/[0-9０-９]+\s*分(?:以内|くらい)?|すぐ(?:できる|遊べる|あそべる)/g, " ").trim() };
   }
 
   function showEmptyResults(f) {
     const noFavorites = f.onlyFavorite && !state.favorites.length;
     const { count, group, minutes, search } = playConditions(f);
     const hasPlayers = count != null || group !== "all" || search.minimum != null;
+    // 人数欄と検索の人数が違うときは、入力された人数と名前を一緒に残す。
+    const conflict = conflictingPlayers(f, search);
+    if (conflict && !noFavorites) {
+      const requested = search.count != null ? search.count + "人" : search.minimum + "人以上";
+      emptyState.querySelector("h3").textContent = `${conflict}と${requested}が両方選ばれています`;
+      emptyState.querySelector("p").textContent = `検索した${requested}で探しますか？`;
+      relaxPlayers.classList.remove("hidden");
+      relaxPlayers.textContent = `${requested}に変更`;
+      relaxPlayers.dataset.action = "use-search";
+      document.getElementById("empty-relax-time").classList.add("hidden");
+      btnEmptyReset.textContent = "条件をクリアして一覧を見る";
+      return;
+    }
     // 実際に候補が戻る操作だけを提案する。名前やお気に入りの条件は残す。
     const matches = hasPlayers ? getFilteredGames(withoutPlayers(f)) : [];
     const moreTime = minutes != null ? getFilteredGames(withoutTime(f)) : [];
@@ -1329,7 +1376,7 @@ document.addEventListener("DOMContentLoaded", () => {
     emptyState.querySelector("p").textContent = help;
     relaxPlayers.classList.toggle("hidden", !matches.length && !both.length);
     relaxPlayers.textContent = both.length ? "人数と時間を外して探す" : "人数だけ外して探す";
-    relaxPlayers.dataset.removeTime = String(both.length > 0);
+    relaxPlayers.dataset.action = both.length ? "remove-both" : "remove-players";
     document.getElementById("empty-relax-time").classList.toggle("hidden", !moreTime.length);
     btnEmptyReset.textContent = noFavorites ? "遊び一覧を見る" : "条件をクリアして一覧を見る";
   }
@@ -1717,8 +1764,12 @@ document.addEventListener("DOMContentLoaded", () => {
     gamesGrid.querySelector(".card-title-link, .duel-mode-link")?.focus({ preventScroll: true });
   }
   relaxPlayers.addEventListener("click", () => {
+    if (relaxPlayers.dataset.action === "use-search") {
+      relaxFilters(clearPlayerSelection(state.filter));
+      return;
+    }
     const next = withoutPlayers(state.filter);
-    relaxFilters(relaxPlayers.dataset.removeTime === "true" ? withoutTime(next) : next);
+    relaxFilters(relaxPlayers.dataset.action === "remove-both" ? withoutTime(next) : next);
   });
   document.getElementById("empty-relax-time").addEventListener("click", () => {
     relaxFilters(withoutTime(state.filter));
@@ -2140,6 +2191,13 @@ document.addEventListener("DOMContentLoaded", () => {
     window.location.hash = `game/${gameId}${requestedTab === "rules" ? "?tab=rules" : ""}`;
   }
 
+  // 表示時のアニメーションによる移動を含めず、一覧内での位置を測る。
+  function layoutTop(element) {
+    let top = 0;
+    for (let node = element; node; node = node.offsetParent) top += node.offsetTop;
+    return top;
+  }
+
   function handleRoute() {
     const hash = window.location.hash;
     if (state.activeGameId && hash !== state.activeGameRoute && !state.leaveApproved && needsLeaveConfirmation()) {
@@ -2156,7 +2214,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     state.leaveApproved = false;
-    if (!state.activeGameId && hash.startsWith("#game/")) state.homeScrollY = window.scrollY;
     cleanupActiveTool(); // 前のツールを確実に破棄
     if (hash.startsWith("#game/")) {
       const [rawId, options] = hash.slice("#game/".length).trim().split("?", 2);
@@ -2166,6 +2223,17 @@ document.addEventListener("DOMContentLoaded", () => {
         if (state.activeGameRoute !== hash) state.toolHasProgress = false;
         state.activeGameRoute = hash;
         const params = new URLSearchParams(options);
+        if (!state.activeGameId) {
+          state.homeScrollY = window.scrollY;
+          state.homeAnchor = null;
+          if (params.get("tab") === "rules" && game.section === "C") {
+            const card = classicRulesPanel.querySelector(`.classic-rule-card[data-id="${game.id}"]`);
+            const rect = card?.getBoundingClientRect();
+            if (rect && rect.bottom > 0 && rect.top < window.innerHeight) {
+              state.homeAnchor = { card, top: layoutTop(card) };
+            }
+          }
+        }
         const topicNumber = params.get("topic");
         const spotlightIdx = params.get("spotlight");
         if (typeof ASOBI_ARTICLE_TOPICS !== "undefined" && /^[1-9]\d{0,2}$/.test(topicNumber)) {
@@ -2219,7 +2287,18 @@ document.addEventListener("DOMContentLoaded", () => {
     viewHome.classList.remove("hidden");
     viewDetail.classList.add("hidden");
     renderGrid();
-    requestAnimationFrame(() => window.scrollTo({ top: state.homeScrollY, behavior: "instant" }));
+    // 「最近開いた遊び」が増えても、選んだ定番のカードを同じ高さに戻す。
+    const anchor = state.homeAnchor;
+    state.homeAnchor = null;
+    requestAnimationFrame(() => {
+      if (state.activeGameId) return;
+      let top = state.homeScrollY;
+      if (anchor?.card.offsetHeight) {
+        top += layoutTop(anchor.card) - anchor.top;
+        anchor.card.focus({ preventScroll: true });
+      }
+      window.scrollTo({ top, behavior: "instant" });
+    });
   }
 
   function updateDetailFavButton(pop = false) {
