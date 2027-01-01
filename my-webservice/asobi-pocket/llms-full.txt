@@ -281,7 +281,7 @@
 
 - [教室レク 進行しやすさ比較表](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html#table-1)
 - [20・30・40人での班分けの例](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html#table-2)
-- [小学生や中学生のクラスでも遊べますか？](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html#question-1)　学校の端末利用ルールを守り、学年に合った身近なお題を選びます。こどもモードは現在ゲーム名のふりがな表示に対応しています。参加・発言は無理強いしません。
+- [小学生や中学生のクラスでも遊べますか？](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html#question-1)　学校の端末利用ルールを守り、学年に合った身近なお題を選びます。こどもモードをオンにすると、ゲーム名や遊び方、ゲーム中の対応する案内にふりがなが表示されます。参加・発言は無理強いしません。
 - [席替えなし・机を動かさずにできるレクは？](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html#question-2)　山手線ゲーム、究極の2択、20の扉、朝までそれ正解などは席に座って全員で参加できます。班ごとに相談する形式にすることもできます。
 - [10分〜15分のスキマ時間に合うのは？](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html#question-3)　究極の2択や朝までそれ正解など、問題数を決めて終わる遊びがおすすめです。終了時刻を事前に伝え、余裕を持って区切ります。
 - [先生の端末1台で40人でも遊べますか？](https://katakatalab.com/asobi-pocket/seo/classroom-recreation-games.html#question-4)　全員に同じお題を見せる2択や朝までそれ正解なら進行できます。秘密のお題を配るワードウルフや数字を隠すitoは班ごとの端末を使うか、順番に進行します。
