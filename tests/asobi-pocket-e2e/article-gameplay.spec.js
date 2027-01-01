@@ -160,3 +160,21 @@ test('車内ゲームの比較表は幅320pxで項目を読め、ゲーム名で
   await expect(page).toHaveURL(/#game\/word-chain-limit$/);
   await expect(page.locator('#btn-timer-toggle')).toBeVisible();
 });
+
+test('教室レクのふりがな対応説明は狭い画面からPCまで読めてFAQと一致する', async ({ page }) => {
+  const updated = 'こどもモードをオンにすると、ゲーム名や遊び方、ゲーム中の対応する案内にふりがなが表示されます。';
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  for (const width of [390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/seo/classroom-recreation-games.html?asobi_test=1#question-1');
+    const answer = page.locator('#question-1 + p');
+    await expect(answer).toBeVisible();
+    await expect(answer).toContainText(updated);
+    expect(await answer.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+    const faq = await page.locator('script[type="application/ld+json"]').evaluateAll(nodes => nodes.map(node => JSON.parse(node.textContent)).find(item => item['@type'] === 'FAQPage'));
+    expect(faq.mainEntity.find(item => item.name === '小学生や中学生のクラスでも遊べますか？').acceptedAnswer.text).toContain(updated);
+  }
+  expect(errors).toEqual([]);
+});
